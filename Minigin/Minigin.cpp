@@ -14,7 +14,6 @@
 #include "Renderer.h"
 #include "ResourceManager.h"
 #include "Timer.h"
-#include "ServerConnector.h"
 
 using namespace dae;
 
@@ -70,9 +69,6 @@ Minigin::Minigin(const std::string &dataPath)
 		throw std::runtime_error(std::string("SDL_CreateWindow Error: ") + SDL_GetError());
 	}
 
-	m_RandomSeed = static_cast<unsigned int>(std::chrono::system_clock::now().time_since_epoch().count());
-	std::srand(m_RandomSeed);
-
 	Renderer::GetInstance().Init(g_window);
 
 	ResourceManager::GetInstance().Init(dataPath);
@@ -80,8 +76,6 @@ Minigin::Minigin(const std::string &dataPath)
 	Time::GetInstance().Init();
 
 	mpSceneManager = &SceneManager::GetInstance();
-
-	ServerConnector::GetInstance().Init();
 }
 
 Minigin::~Minigin()
@@ -115,16 +109,6 @@ void Minigin::Run()
 	{
 		const auto frameStart{ std::chrono::high_resolution_clock::now() };
 
-		//use a mutex so that the multiplayer thread wont interfere during gameplay
-		LockMutex();
-
-		//do all tasks for the main thread now (other threads give tasks to main thread)
-		while (!s_Tasks.empty())
-		{
-			s_Tasks.front()();
-			s_Tasks.pop();
-		}
-
 		time.Update();
 		lag += time.GetDelta();
 
@@ -146,8 +130,6 @@ void Minigin::Run()
 		renderer.Render();
 
 		ResourceManager::GetInstance().CheckForDeletedTextures();
-
-		UnlockMutex();
 
 		const float frameTime{ std::chrono::duration<float>(std::chrono::high_resolution_clock::now() - frameStart).count() };
 		const float sleepTime{ maxFrameTime - frameTime };

@@ -6,6 +6,8 @@ unsigned int Scene::m_idCounter = 0;
 
 Scene::Scene(const std::string& name) : m_name(name) {}
 
+Scene::~Scene() = default;
+
 void Scene::Add(std::unique_ptr<GameObject> object)
 {
 	m_objects.emplace_back(std::move(object));
@@ -65,95 +67,12 @@ void Scene::UpdateCleanup()
 		}), end(m_objects));
 }
 
-const std::string& Scene::GetName() const
+const std::string& dae::Scene::GetName() const
 {
 	return m_name;
 }
 
-void Scene::SetName(const std::string& name)
+void dae::Scene::SetName(const std::string& name)
 {
 	m_name = name;
-}
-
-rapidjson::Document Scene::SerializeScene() const
-{
-	rapidjson::Document doc;
-	doc.SetObject();
-
-	rapidjson::Document::AllocatorType& allocator = doc.GetAllocator();
-
-	// Serialize scene name
-	doc.AddMember("name", rapidjson::Value(m_name.c_str(), allocator), allocator);
-
-	// Serialize game objects
-	rapidjson::Value objects(rapidjson::kArrayType);
-	for (const auto& object : m_objects)
-	{
-		if (object->IsMarkedAsDead() == false)
-			objects.PushBack(object->Serialize(allocator), allocator);
-	}
-	doc.AddMember("objects", objects, allocator);
-
-	return doc;
-}
-
-void Scene::Deserialize(const rapidjson::Document& doc)
-{
-	//TODO: Assuming the Scene name is not changed during runtime and does not need deserialization
-
-	// Deserialize all game objects
-	const rapidjson::Value& objects = doc["objects"];
-	assert(objects.IsArray());
-
-
-	auto& allObj = GetAllObjects();
-
-	std::vector<int> objIds{};
-
-	for (const auto& jsonObj : objects.GetArray())
-	{
-		if ((jsonObj.HasMember("id") && jsonObj["id"].IsInt()) == false)
-			continue;
-
-		objIds.push_back(jsonObj["id"].GetInt());
-
-		bool foundObj{ false };
-		for (const auto& gameObj : allObj)
-		{
-			if (gameObj->GetId() == jsonObj["id"].GetInt() && gameObj->IsMarkedAsDead() == false)
-			{
-				foundObj = true;
-				gameObj->Deserialize(jsonObj);
-				break;
-			}
-		}
-
-		if (foundObj == false)
-		{
-			//TODO: MAKE THE OBJ
-		}
-
-	}
-
-	
-	// - Deleting game objects that exist in the current scene but not in the received data
-	for (const auto& gameObj : allObj)
-	{
-		bool foundObj{ false };
-		for (const auto& jsonObj : objects.GetArray())
-		{
-			if ((jsonObj.HasMember("id") && jsonObj["id"].IsInt()) == false)
-				continue;
-
-			if (gameObj->GetId() == jsonObj["id"].GetInt())
-			{
-				foundObj = true;
-				break;
-			}
-		}
-		if (foundObj == false)
-		{
-			gameObj->Destroy();
-		}
-	}
 }

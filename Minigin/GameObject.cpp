@@ -4,12 +4,6 @@
 
 using namespace dae;
 
-GameObject::GameObject()
-	:m_Id{s_IdCounter}
-{
-	++s_IdCounter;
-}
-
 void GameObject::Init()
 {
 	m_pTransform = AddComponent<Transform>();
@@ -131,71 +125,4 @@ GameObject* GameObject::CreateGameObject()
 	m_pChildren.push_back(std::move(pGameObject));
 
 	return pGameObjectPtr;
-}
-
-rapidjson::Value GameObject::Serialize(rapidjson::Document::AllocatorType& allocator) const
-{
-	rapidjson::Value object(rapidjson::kObjectType);
-
-	// Serialize Id
-	object.AddMember("id", rapidjson::Value(m_Id), allocator);
-
-	// Serialize Transform
-	object.AddMember("transform", m_pTransform->Serialize(allocator), allocator);
-
-	// Serialize Components
-	rapidjson::Value components(rapidjson::kArrayType);
-	for (const auto& component : m_Components)
-	{
-		components.PushBack(component->Serialize(allocator), allocator);
-	}
-	object.AddMember("components", components, allocator);
-
-	// Serialize children
-	rapidjson::Value children(rapidjson::kArrayType);
-	for (const auto& child : m_pChildren)
-	{
-		children.PushBack(child->Serialize(allocator), allocator);
-	}
-	object.AddMember("children", children, allocator);
-
-	return object;
-}
-
-void GameObject::Deserialize(const rapidjson::Value& value)
-{
-	// Deserialize Transform
-	if (value.HasMember("transform"))
-	{
-		m_pTransform->Deserialize(value["transform"]);
-	}
-
-	// Deserialize Components (this assumes you have a way of creating components by type)
-	if (value.HasMember("components"))
-	{
-		const rapidjson::Value& components = value["components"];
-		assert(components.IsArray());
-
-		int it{};
-		for (const auto& comp : components.GetArray())
-		{
-			// You'll need logic here to determine the type of component to create/add
-			m_Components[it]->Deserialize(comp);
-			++it;
-		}
-	}
-
-	// Deserialize Children
-	if (value.HasMember("children"))
-	{
-		const rapidjson::Value& children = value["children"];
-		assert(children.IsArray());
-
-		for (const auto& child : children.GetArray())
-		{
-			GameObject* childObject = CreateGameObject();
-			childObject->SetParent(this);
-			childObject->Deserialize(child);
-		}
-	}
 }
