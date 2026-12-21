@@ -4,7 +4,9 @@ Arche is my own 2D game engine in C++20. It is small, clean, and built around th
 
 - Scenes made of game objects, components and parent-child transforms
 - Physics with gravity, collisions, platforms and overlap events
-- Sprite animation, textures and text
+- Crisp pixel art: the game draws at its own low resolution, and the window shows it a whole number of times larger
+- A camera that follows an object, and layers that draw closer objects in front
+- Sprite animation, textures, and text from font files or pixel fonts
 - Keyboard and controller input through commands
 - Events through an event queue, subjects and observers
 - Sound on its own thread, behind a service locator
@@ -34,7 +36,7 @@ GitHub builds every configuration on each push to `main`.
 ```cpp
 ServiceLocator::InitDefault();
 
-Arche engine{ "../Data/", "My game" };
+Arche engine{ "../Data/", "My game", { 480, 270 } }; // the resolution the game draws at
 // Create your first scene here
 engine.Run();
 ```

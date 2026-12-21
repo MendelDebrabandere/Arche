@@ -5,6 +5,7 @@
 #include "Renderer.h"
 #include "Texture2D.h"
 #include "Font.h"
+#include "BitmapFont.h"
 
 using namespace arche;
 
@@ -22,6 +23,7 @@ void ResourceManager::Destroy()
 {
 	m_Textures.clear();
 	m_Fonts.clear();
+	m_BitmapFonts.clear();
 	TTF_Quit();
 }
 
@@ -31,6 +33,7 @@ void ResourceManager::CheckForDeletedTextures()
 
 	std::erase_if(m_Textures, isUnused);
 	std::erase_if(m_Fonts, isUnused);
+	std::erase_if(m_BitmapFonts, isUnused);
 }
 
 std::shared_ptr<Texture2D> ResourceManager::LoadTexture(const std::string& file)
@@ -57,6 +60,15 @@ std::shared_ptr<Font> ResourceManager::LoadFont(const std::string& file, unsigne
 	auto& pFont{ m_Fonts[{ file, size }] };
 	if (!pFont)
 		pFont = std::make_shared<Font>(m_dataPath + file, size);
+
+	return pFont;
+}
+
+std::shared_ptr<BitmapFont> ResourceManager::LoadBitmapFont(const std::string& file)
+{
+	auto& pFont{ m_BitmapFonts[file] };
+	if (!pFont)
+		pFont = std::make_shared<BitmapFont>(m_dataPath + file);
 
 	return pFont;
 }

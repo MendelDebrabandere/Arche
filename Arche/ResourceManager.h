@@ -10,6 +10,7 @@ namespace arche
 {
 	class Texture2D;
 	class Font;
+	class BitmapFont;
 	class ResourceManager final : public Singleton<ResourceManager>
 	{
 	public:
@@ -20,6 +21,7 @@ namespace arche
 
 		std::shared_ptr<Texture2D> LoadTexture(const std::string& file);
 		std::shared_ptr<Font> LoadFont(const std::string& file, unsigned int size);
+		std::shared_ptr<BitmapFont> LoadBitmapFont(const std::string& file);
 	private:
 		friend class Singleton<ResourceManager>;
 		ResourceManager() = default;
@@ -27,5 +29,6 @@ namespace arche
 
 		std::unordered_map<std::string, std::shared_ptr<Texture2D>> m_Textures{};
 		std::map<std::pair<std::string, unsigned int>, std::shared_ptr<Font>> m_Fonts{};
+		std::unordered_map<std::string, std::shared_ptr<BitmapFont>> m_BitmapFonts{};
 	};
 }

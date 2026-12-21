@@ -1,11 +1,13 @@
 #include <stdexcept>
-#define WIN32_LEAN_AND_MEAN 
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
 #include <windows.h>
 #include <SDL.h>
 #include <SDL_image.h>
 #include <SDL_ttf.h>
 #include "Arche.h"
 
+#include <algorithm>
 #include <chrono>
 #include <thread>
 
@@ -50,29 +52,45 @@ void PrintSDLVersion()
 		version.major, version.minor, version.patch);
 }
 
-Arche::Arche(const std::string& dataPath, const std::string& windowTitle)
+// How many whole times the resolution fits on the screen, with room left for the title bar and task bar
+int GetWindowScale(const glm::ivec2& resolution)
+{
+	constexpr int titleBarHeight{ 40 };
+
+	SDL_Rect screen{};
+	if (SDL_GetDisplayUsableBounds(0, &screen) != 0)
+		return 1;
+
+	return std::max(1, std::min(screen.w / resolution.x, (screen.h - titleBarHeight) / resolution.y));
+}
+
+Arche::Arche(const std::string& dataPath, const std::string& windowTitle, const glm::ivec2& resolution)
 {
 	PrintSDLVersion();
-	
+
+	// Without this, Windows stretches the window on screens with display scaling and blurs the pixels
+	SDL_SetHint(SDL_HINT_WINDOWS_DPI_AWARENESS, "permonitorv2");
+
 	if (SDL_Init(SDL_INIT_VIDEO) != 0) 
 	{
 		throw std::runtime_error(std::string("SDL_Init Error: ") + SDL_GetError());
 	}
 
+	const int windowScale{ GetWindowScale(resolution) };
 	g_window = SDL_CreateWindow(
 		windowTitle.c_str(),
 		SDL_WINDOWPOS_CENTERED,
 		SDL_WINDOWPOS_CENTERED,
-		1280,
-		800,
-		SDL_WINDOW_OPENGL
+		resolution.x * windowScale,
+		resolution.y * windowScale,
+		SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
 	);
 	if (g_window == nullptr) 
 	{
 		throw std::runtime_error(std::string("SDL_CreateWindow Error: ") + SDL_GetError());
 	}
 
-	Renderer::GetInstance().Init(g_window);
+	Renderer::GetInstance().Init(g_window, resolution);
 
 	ResourceManager::GetInstance().Init(dataPath);
 

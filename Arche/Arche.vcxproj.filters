@@ -132,6 +132,15 @@
     <ClInclude Include="SpriteDataPreset.h">
       <Filter>Component</Filter>
     </ClInclude>
+    <ClInclude Include="RenderLayer.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="CameraComponent.h">
+      <Filter>Component</Filter>
+    </ClInclude>
+    <ClInclude Include="BitmapFont.h">
+      <Filter>Resource</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="InputManager.cpp">
@@ -199,6 +208,12 @@
     </ClCompile>
     <ClCompile Include="EventListener.cpp">
       <Filter>Events</Filter>
+    </ClCompile>
+    <ClCompile Include="CameraComponent.cpp">
+      <Filter>Component</Filter>
+    </ClCompile>
+    <ClCompile Include="BitmapFont.cpp">
+      <Filter>Resource</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

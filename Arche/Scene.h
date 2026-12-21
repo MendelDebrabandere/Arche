@@ -27,6 +27,10 @@ namespace arche
 
 		void UpdateCleanup();
 
+		// The top left corner of what the screen shows
+		void SetCameraPosition(const glm::vec2& position) { m_CameraPosition = position; }
+		const glm::vec2& GetCameraPosition() const { return m_CameraPosition; }
+
 		const std::string& GetName() const;
 		void SetName(const std::string& name);
 
@@ -44,6 +48,8 @@ namespace arche
 
 		std::string m_name;
 		std::vector<std::unique_ptr<GameObject>> m_objects{};
+
+		glm::vec2 m_CameraPosition{};
 
 		bool m_IsIterating{};
 		std::vector<std::unique_ptr<GameObject>> m_PendingObjects{};

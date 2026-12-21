@@ -254,6 +254,9 @@
     <ClInclude Include="Timer.h" />
     <ClInclude Include="Transform.h" />
     <ClInclude Include="XBox360Controller.h" />
+    <ClInclude Include="RenderLayer.h" />
+    <ClInclude Include="CameraComponent.h" />
+    <ClInclude Include="BitmapFont.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ColliderComponent.cpp" />
@@ -278,6 +281,8 @@
     <ClCompile Include="Timer.cpp" />
     <ClCompile Include="Transform.cpp" />
     <ClCompile Include="XBox360Controller.cpp" />
+    <ClCompile Include="CameraComponent.cpp" />
+    <ClCompile Include="BitmapFont.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

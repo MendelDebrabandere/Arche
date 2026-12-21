@@ -2,6 +2,8 @@
 
 #include <algorithm>
 
+#include "Renderer.h"
+
 using namespace arche;
 
 unsigned int Scene::m_idCounter = 0;
@@ -108,9 +110,26 @@ void Scene::ApplyPendingChanges()
 
 void Scene::Render() const
 {
+	std::vector<GameObject*> pSortedObjects{};
 	for (const auto& object : m_objects)
 	{
-		object->Render();
+		pSortedObjects.push_back(object.get());
+	}
+
+	std::ranges::stable_sort(pSortedObjects, [](const GameObject* pLeft, const GameObject* pRight)
+		{
+			if (pLeft->GetRenderLayer() != pRight->GetRenderLayer())
+				return pLeft->GetRenderLayer() < pRight->GetRenderLayer();
+
+			return pLeft->GetRenderLayer() == RenderLayer::World
+				&& pLeft->GetTransform()->GetWorldPosition().y < pRight->GetTransform()->GetWorldPosition().y;
+		});
+
+	auto& renderer{ Renderer::GetInstance() };
+	for (const GameObject* pObject : pSortedObjects)
+	{
+		renderer.SetCameraPosition(pObject->GetRenderLayer() == RenderLayer::Interface ? glm::vec2{} : m_CameraPosition);
+		pObject->Render();
 	}
 }
 

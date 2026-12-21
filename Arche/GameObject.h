@@ -3,6 +3,7 @@
 #include <vector>
 #include <iostream>
 
+#include "RenderLayer.h"
 #include "Transform.h"
 
 namespace arche
@@ -39,6 +40,12 @@ namespace arche
 		GameObject* CreateGameObject();
 
 		void SetScene(Scene* pScene);
+		Scene* GetScene() const { return m_pScene; }
+
+		// Only matters for root objects
+		void SetRenderLayer(RenderLayer layer) { m_RenderLayer = layer; }
+		RenderLayer GetRenderLayer() const { return m_RenderLayer; }
+
 		void RemoveDeadChildren();
 
 		template <class T>
@@ -63,6 +70,8 @@ namespace arche
 		Transform* m_pTransform{};
 
 		std::vector<std::unique_ptr<Component>> m_Components{};
+
+		RenderLayer m_RenderLayer{ RenderLayer::Background };
 
 		bool m_IsMarkedDead{};
 	};
