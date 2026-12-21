@@ -1,26 +1,45 @@
-# Minigin-BubbleBobble
-GitHub repo: https://github.com/MendelDebrabandere/Arche/tree/Minigin-BubbleBobble
+# Arche
 
-A game engine made myself in the Programming 4 course in DAE:
-![BubbleBobble](https://github.com/MendelDebrabandere/Minigin-BubbleBobble/assets/95921047/ada02a54-47c9-4378-bb1b-a12e8a51baaa)
+Arche is my own 2D game engine in C++20. It is small, clean, and built around the patterns from [Game Programming Patterns](https://gameprogrammingpatterns.com) by Robert Nystrom.
 
-## Minigin
-This is the engine part of the project. It is written and designed in a way that it is a self-sufficient engine, as if it was made for publishing.
-It is by no means a big or impressive engine like Unreal or Unity, but it is a simple and clean 2D engine that uses some core game programming patterns.
-Most of the patterns come from the book "Game Programming Patterns" by Robert Nystrom (https://gameprogrammingpatterns.com).
-As said in the beginning, this is a project that was made for the programming 4 course in DAE where we learned about the patterns of the book in class.
+- Scenes made of game objects, components and parent-child transforms
+- Physics with gravity, collisions, platforms and overlap events
+- Sprite animation, textures and text
+- Keyboard and controller input through commands
+- Events through an event queue, subjects and observers
+- Sound on its own thread, behind a service locator
+- Fixed time step for physics, separate from rendering
 
-Here is a list of the patterns the game engine contains:
-- Command
-- Observer
-- Singleton
-- State
-- Game Loop
-- Component
-- Event Queue
-- Service Locator
+It uses SDL2 for the window, rendering, fonts and sound, plus glm. All of them are included in `3rdParty`.
 
-## Bubble Bobble
-This is the game I made on the engine. It is a partial remake of the original Bubble Bobble by Taito Corporation.
-This is made as test/proof that the features of the engine actually work, for what is a game engine if no games are made using it.
-The game can be played singleplayer, co-op multiplayer or versus multiplayer. In all 3 cases it supports controller input.
+## Building
+You need Windows and Visual Studio 2026 with the "Desktop development with C++" workload. Rider works too, as long as those build tools are installed.
+
+Open `Arche.sln`, pick a configuration and build. The engine is a static library, so it needs a game to run.
+
+| Configuration | Use it for |
+| --- | --- |
+| Debug | Everyday work. No optimizations, with all debug checks on. |
+| ASan (x64) | Finding invalid memory use, such as reading an object after it is deleted. Needs the "C++ AddressSanitizer" component in Visual Studio. |
+| Release | Playing and sharing. |
+
+GitHub builds every configuration on each push to `main`.
+
+## Using it in a game
+1. Add this repository to your game's repository as a submodule named `Arche`.
+2. Add `Arche/Arche/Arche.vcxproj` to your solution, and make your game project depend on it.
+3. In your game project, import `Arche/sdl.props`, add `Arche/Arche` to the include directories, and link `Arche.lib`. For an ASan configuration, import `Arche/asan.props` too.
+4. Create the engine and run it:
+
+```cpp
+ServiceLocator::InitDefault();
+
+Arche engine{ "../Data/", "My game" };
+// Create your first scene here
+engine.Run();
+```
+
+The Minigin-BubbleBobble branch below is a complete game to look at.
+
+## History
+The engine started as Minigin, my project for the Programming 4 course at DAE, with a partial remake of Bubble Bobble as the game. That version is finished: play it from the [v1.1 release](https://github.com/MendelDebrabandere/Arche/releases/tag/v1.1), or read the code on the [Minigin-BubbleBobble branch](https://github.com/MendelDebrabandere/Arche/tree/Minigin-BubbleBobble).
