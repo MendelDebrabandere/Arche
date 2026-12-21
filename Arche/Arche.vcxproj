@@ -257,6 +257,11 @@
     <ClInclude Include="RenderLayer.h" />
     <ClInclude Include="CameraComponent.h" />
     <ClInclude Include="BitmapFont.h" />
+    <ClInclude Include="ReflectionComponent.h" />
+    <ClInclude Include="ShadowComponent.h" />
+    <ClInclude Include="RainComponent.h" />
+    <ClInclude Include="WalkComponent.h" />
+    <ClInclude Include="FadeComponent.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ColliderComponent.cpp" />
@@ -283,6 +288,11 @@
     <ClCompile Include="XBox360Controller.cpp" />
     <ClCompile Include="CameraComponent.cpp" />
     <ClCompile Include="BitmapFont.cpp" />
+    <ClCompile Include="ReflectionComponent.cpp" />
+    <ClCompile Include="ShadowComponent.cpp" />
+    <ClCompile Include="RainComponent.cpp" />
+    <ClCompile Include="WalkComponent.cpp" />
+    <ClCompile Include="FadeComponent.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

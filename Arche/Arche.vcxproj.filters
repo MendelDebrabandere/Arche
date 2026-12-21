@@ -141,6 +141,21 @@
     <ClInclude Include="BitmapFont.h">
       <Filter>Resource</Filter>
     </ClInclude>
+    <ClInclude Include="ReflectionComponent.h">
+      <Filter>Component</Filter>
+    </ClInclude>
+    <ClInclude Include="ShadowComponent.h">
+      <Filter>Component</Filter>
+    </ClInclude>
+    <ClInclude Include="RainComponent.h">
+      <Filter>Component</Filter>
+    </ClInclude>
+    <ClInclude Include="WalkComponent.h">
+      <Filter>Component</Filter>
+    </ClInclude>
+    <ClInclude Include="FadeComponent.h">
+      <Filter>Component</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="InputManager.cpp">
@@ -214,6 +229,21 @@
     </ClCompile>
     <ClCompile Include="BitmapFont.cpp">
       <Filter>Resource</Filter>
+    </ClCompile>
+    <ClCompile Include="ReflectionComponent.cpp">
+      <Filter>Component</Filter>
+    </ClCompile>
+    <ClCompile Include="ShadowComponent.cpp">
+      <Filter>Component</Filter>
+    </ClCompile>
+    <ClCompile Include="RainComponent.cpp">
+      <Filter>Component</Filter>
+    </ClCompile>
+    <ClCompile Include="WalkComponent.cpp">
+      <Filter>Component</Filter>
+    </ClCompile>
+    <ClCompile Include="FadeComponent.cpp">
+      <Filter>Component</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

@@ -1,0 +1,69 @@
+#pragma once
+#include <optional>
+#include <SDL_rect.h>
+#include <glm/vec2.hpp>
+
+#include "Component.h"
+
+namespace arche
+{
+	class SpriteComponent;
+
+	// The rows of a walking sprite sheet
+	enum class WalkDirection
+	{
+		Down,
+		Right,
+		Left,
+		Up
+	};
+
+	/**
+	 * Walks its owner around a world seen from above, and animates its sprite.
+	 * The sprite sheet has a row for each direction, and its first column is standing still.
+	 */
+	class WalkComponent final : public Component
+	{
+	public:
+		WalkComponent() = default;
+		~WalkComponent() override = default;
+
+		WalkComponent(const WalkComponent& other) = delete;
+		WalkComponent(WalkComponent&& other) = delete;
+		WalkComponent& operator=(const WalkComponent& other) = delete;
+		WalkComponent& operator=(WalkComponent&& other) = delete;
+
+		void Update() override;
+
+		// Walks this way during the next update. Call it every frame to keep walking.
+		void Walk(const glm::vec2& direction) { m_Input += direction; }
+
+		// Walks to this position by itself
+		void WalkTo(const glm::vec2& position) { m_Destination = position; }
+		bool HasArrived() const { return !m_Destination.has_value(); }
+
+		void Face(WalkDirection direction) { m_Direction = direction; }
+
+		// Walk doesn't leave this area, but WalkTo can
+		void SetBounds(const SDL_FRect& bounds) { m_Bounds = bounds; }
+
+		// How many frames one direction has, and how long each of them shows
+		void SetAnimation(int frameCount, float frameTime);
+
+	private:
+		void Move(const glm::vec2& direction);
+		void Animate(bool isWalking);
+
+		glm::vec2 m_Input{};
+		std::optional<glm::vec2> m_Destination{};
+		SDL_FRect m_Bounds{};
+
+		WalkDirection m_Direction{ WalkDirection::Down };
+		int m_FrameCount{ 4 };
+		float m_FrameTime{ 0.13f };
+
+		// What the sprite is showing, to only restart the animation when it changes
+		std::optional<WalkDirection> m_ShownDirection{};
+		bool m_IsShownWalking{};
+	};
+}

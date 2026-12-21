@@ -35,6 +35,11 @@ namespace arche
 
 		glm::vec2 GetSize() const;
 		void SetRenderOffset(const glm::vec2& offset);
+		const glm::vec2& GetRenderOffset() const { return m_RenderOffset; }
+
+		// The frame that is showing right now
+		const Texture2D& GetTexture() const { return *m_Texture; }
+		const SDL_Rect& GetFrame() const { return m_Rect; }
 	private:
 		std::shared_ptr<Texture2D> m_Texture{};
 		float m_RenderWidth{};
