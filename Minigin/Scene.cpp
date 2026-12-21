@@ -1,5 +1,7 @@
 #include "Scene.h"
 
+#include <algorithm>
+
 using namespace dae;
 
 unsigned int Scene::m_idCounter = 0;
@@ -10,7 +12,28 @@ Scene::~Scene() = default;
 
 void Scene::Add(std::unique_ptr<GameObject> object)
 {
-	m_objects.emplace_back(std::move(object));
+	object->SetScene(this);
+
+	// Adding to m_objects while looping over it would invalidate that loop
+	if (m_IsIterating)
+		m_PendingObjects.emplace_back(std::move(object));
+	else
+		m_objects.emplace_back(std::move(object));
+}
+
+std::unique_ptr<GameObject> Scene::Release(const GameObject* pObject)
+{
+	const auto it{ std::ranges::find(m_objects, pObject, &std::unique_ptr<GameObject>::get) };
+	if (it == m_objects.end()) return nullptr;
+
+	auto pReleased{ std::move(*it) };
+	m_objects.erase(it);
+	return pReleased;
+}
+
+void Scene::DeferSetParent(GameObject* pObject, GameObject* pParent)
+{
+	m_PendingParents.emplace_back(pObject, pParent);
 }
 
 void Scene::Remove(std::unique_ptr<GameObject> object)
@@ -20,6 +43,16 @@ void Scene::Remove(std::unique_ptr<GameObject> object)
 
 void Scene::RemoveAll()
 {
+	if (m_IsIterating)
+	{
+		// Let UpdateCleanup remove them once the loop is done
+		for (const auto& object : m_objects)
+			object->Destroy();
+		for (const auto& object : m_PendingObjects)
+			object->Destroy();
+		return;
+	}
+
 	m_objects.clear();
 }
 
@@ -36,18 +69,41 @@ GameObject* Scene::CreateGameObject()
 
 void Scene::FixedUpdate()
 {
+	m_IsIterating = true;
 	for (auto& object : m_objects)
 	{
 		object->FixedUpdate();
 	}
+	m_IsIterating = false;
+
+	ApplyPendingChanges();
 }
 
 void Scene::Update()
 {
+	m_IsIterating = true;
 	for(auto& object : m_objects)
 	{
 		object->Update();
 	}
+	m_IsIterating = false;
+
+	ApplyPendingChanges();
+}
+
+void Scene::ApplyPendingChanges()
+{
+	for (auto& object : m_PendingObjects)
+	{
+		m_objects.emplace_back(std::move(object));
+	}
+	m_PendingObjects.clear();
+
+	for (const auto& [pObject, pParent] : m_PendingParents)
+	{
+		pObject->SetParent(pParent);
+	}
+	m_PendingParents.clear();
 }
 
 void Scene::Render() const
@@ -65,6 +121,11 @@ void Scene::UpdateCleanup()
 		{
 			return pGameObject->IsMarkedAsDead();
 		}), end(m_objects));
+
+	for (const auto& object : m_objects)
+	{
+		object->RemoveDeadChildren();
+	}
 }
 
 const std::string& dae::Scene::GetName() const

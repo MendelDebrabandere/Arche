@@ -75,5 +75,8 @@ namespace dae
 		std::map<InputDataKeyboard, std::unique_ptr<Command>> m_KeyboardActionMap{};
 
 		std::vector<unsigned int> m_PressedKeys{};
+
+		std::vector<std::unique_ptr<Command>> m_RetiredCommands{};
+		bool m_InputsRemoved{};
 	};
 }

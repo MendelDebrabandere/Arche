@@ -30,6 +30,7 @@ public:
         {
             Mix_FreeChunk(file.second);
         }
+        Mix_CloseAudio();
         Mix_Quit();
     }
     SDL_MixerImpl(const SDL_MixerImpl& other) = delete;

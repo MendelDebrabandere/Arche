@@ -71,3 +71,8 @@ void SceneManager::UpdateCleanup()
 	}
 }
 
+void SceneManager::RemoveAllScenes()
+{
+	m_ActiveSceneIdx = -1;
+	m_Scenes.clear();
+}

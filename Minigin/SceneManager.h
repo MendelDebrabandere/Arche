@@ -24,6 +24,8 @@ namespace dae
 		void Render() const;
 		void UpdateCleanup();
 
+		void RemoveAllScenes();
+
 	private:
 		std::vector<std::shared_ptr<Scene>> m_Scenes;
 		int m_ActiveSceneIdx{-1};

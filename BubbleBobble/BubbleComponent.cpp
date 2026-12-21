@@ -1,5 +1,6 @@
 #include "BubbleComponent.h"
 #include <SDL_stdinc.h>
+#include <glm/common.hpp>
 
 #include "AvatarComponent.h"
 #include "ColliderComponent.h"
@@ -8,7 +9,6 @@
 #include "Timer.h"
 #include "Transform.h"
 #include "GameObject.h"
-#include "InputManager.h"
 #include "Maita.h"
 #include "PhysicsComponent.h"
 #include "SceneManager.h"
@@ -59,9 +59,9 @@ void BubbleComponent::Initialize()
 					dae::ColliderComponent* myColl = m_pOwner->GetComponent<dae::ColliderComponent>();
 					if (avatarComp && playerColl && myColl)
 					{
-						//if the player hits it from the top && the player is holding down spacebar
+						//if the player hits it from the top && the player is holding down jump
 						if (myColl->IsOverlappingWithDirectional(playerColl).first == dae::ColliderComponent::OverlapData::Top
-							&& dae::InputManager::GetInstance().IsKeyboardKeyDown('w'))
+							&& avatarComp->IsHoldingJump())
 						{
 							//set the physics to grounded so that the player can jump
 							dae::PhysicsComponent* playerPhysics = overlappingActor->GetComponent<dae::PhysicsComponent>(); \
@@ -171,12 +171,9 @@ void BubbleComponent::Update()
 			m_pOwner->Destroy();
 		}
 
-		if (abs(currPos.x - m_RandomGoToPos.x) <= 1.f == false)
-			posDelta.x = m_RandomGoToPos.x - currPos.x < 0 ? -1.f : 1.f;
-		if (abs(currPos.y - m_RandomGoToPos.y) <= 1.f == false)
-			posDelta.y = m_RandomGoToPos.y - currPos.y < 0 ? -1.f : 1.f;
-
-		posDelta *= 250 * deltaTime;
+		//Never step past the target, otherwise it can keep jumping over it
+		const float maxStep{ 250 * deltaTime };
+		posDelta = glm::clamp(m_RandomGoToPos - currPos, -maxStep, maxStep);
 
 		break;
 	}

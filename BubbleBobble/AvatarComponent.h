@@ -36,6 +36,10 @@ public:
 	void SetColor(AvatarColor color);
 	AvatarColor GetColor() const;
 
+	//Called every frame that the player holds the jump button, on any input device
+	void HoldJump() { m_HoldingJump = true; }
+	bool IsHoldingJump() const { return m_HoldingJump; }
+
 	void PickedUpFood(FoodComponent::FoodType type);
 
 	dae::Subject<FoodComponent::FoodType> m_FoodPickup;
@@ -49,6 +53,8 @@ private:
 	glm::vec2 m_LastPos{};
 
 	float m_Timer{};
+
+	bool m_HoldingJump{};
 
 	float m_MaxRespawmTimer{ 3.f };
 

@@ -32,6 +32,10 @@ void EnemyComponent::Update()
 	if (m_pAvatarTransform == nullptr)
 	{
 		Initialize();
+
+		//there is nobody to chase
+		if (m_pAvatarTransform == nullptr)
+			return;
 	}
 
 	//get data variables

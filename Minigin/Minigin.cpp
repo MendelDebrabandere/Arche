@@ -7,12 +7,15 @@
 #include "Minigin.h"
 
 #include <chrono>
+#include <thread>
 
 #include "EventQueue.h"
 #include "InputManager.h"
 #include "SceneManager.h"
 #include "Renderer.h"
 #include "ResourceManager.h"
+#include "ServiceLocator.h"
+#include "SoundSystem.h"
 #include "Timer.h"
 
 using namespace dae;
@@ -80,6 +83,12 @@ Minigin::Minigin(const std::string &dataPath)
 
 Minigin::~Minigin()
 {
+	// Everything that holds SDL resources has to let go of them before SDL shuts down
+	InputManager::GetInstance().RemoveAllInputs();
+	SceneManager::GetInstance().RemoveAllScenes();
+	ResourceManager::GetInstance().Destroy();
+	ServiceLocator::RegisterSoundSystem(nullptr);
+
 	Renderer::GetInstance().Destroy();
 	SDL_DestroyWindow(g_window);
 	g_window = nullptr;

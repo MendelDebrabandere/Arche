@@ -39,7 +39,6 @@ namespace dae
 		std::shared_ptr<Texture2D> m_Texture{};
 		float m_RenderWidth{};
 		float m_RenderHeight{};
-		glm::vec2 m_RenderPos{};
 
 		SDL_Rect m_Rect{};
 		int m_Rows{};

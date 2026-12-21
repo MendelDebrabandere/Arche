@@ -12,6 +12,13 @@ namespace dae
 		void Remove(std::unique_ptr<GameObject> object);
 		void RemoveAll();
 
+		// Hands over ownership of a root object, or returns nullptr if it isn't one
+		std::unique_ptr<GameObject> Release(const GameObject* pObject);
+
+		// True while the objects are being updated. New objects and parent changes wait until that is done.
+		bool IsIterating() const { return m_IsIterating; }
+		void DeferSetParent(GameObject* pObject, GameObject* pParent);
+
 		GameObject* CreateGameObject();
 
 		void FixedUpdate();
@@ -33,8 +40,14 @@ namespace dae
 
 	private: 
 
+		void ApplyPendingChanges();
+
 		std::string m_name;
 		std::vector<std::unique_ptr<GameObject>> m_objects{};
+
+		bool m_IsIterating{};
+		std::vector<std::unique_ptr<GameObject>> m_PendingObjects{};
+		std::vector<std::pair<GameObject*, GameObject*>> m_PendingParents{};
 
 		static unsigned int m_idCounter; 
 	};

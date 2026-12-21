@@ -8,5 +8,6 @@ public:
 
 	void Execute() override;
 private:
-	bool m_SoundIsOn{ true };
+	//Every scene makes a new command, so remember this between them
+	inline static bool m_SoundIsOn{ true };
 };

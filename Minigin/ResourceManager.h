@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <map>
 #include <memory>
 #include <unordered_map>
 
@@ -13,6 +14,7 @@ namespace dae
 	{
 	public:
 		void Init(const std::string& data);
+		void Destroy();
 
 		void CheckForDeletedTextures();
 
@@ -24,6 +26,6 @@ namespace dae
 		std::string m_dataPath;
 
 		std::unordered_map<std::string, std::shared_ptr<Texture2D>> m_Textures{};
-		std::unordered_map<std::string, std::shared_ptr<Font>> m_Fonts{};
+		std::map<std::pair<std::string, unsigned int>, std::shared_ptr<Font>> m_Fonts{};
 	};
 }

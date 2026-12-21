@@ -9,6 +9,7 @@
 #include "HighScoreScene.h"
 #include "LevelLoader.h"
 #include "MainMenuScene.h"
+#include "PlayerMaitaComponent.h"
 #include "SceneManager.h"
 #include "ScoreDisplay.h"
 #include "ServiceLocator.h"
@@ -36,15 +37,16 @@ void SceneSwapper::SkipLevel()
 		auto* pGameScene = sceneManager.GetActiveScene();
 		auto& name = pGameScene->GetName();
 
-		//Remove everything that doesnt have the avatar component
+		//Remove everything except the players and their score and health
 		auto& objVec = pGameScene->GetAllObjects();
 		objVec.erase(std::remove_if(objVec.begin(), objVec.end(), [](std::unique_ptr<dae::GameObject>& go) {
 			return (go->GetComponent<AvatarComponent>() == nullptr &&
+				go->GetComponent<PlayerMaitaComponent>() == nullptr &&
 				go->GetComponent<ScoreDisplay>() == nullptr &&
 				go->GetComponent<HealthDisplay>() == nullptr);
 			}), objVec.end());
 
-		//keep inputs since the avatar doesnt get deleted
+		//keep inputs since the players dont get deleted
 		//dae::InputManager::GetInstance().RemoveAllInputs();
 
 		if (std::isdigit(name[0]))
@@ -56,6 +58,16 @@ void SceneSwapper::SkipLevel()
 				pGameScene->SetName(std::to_string(levelNr + 1));
 				LevelLoader::LoadLevel(pGameScene, levelNr + 1);
 				sceneManager.SetActiveScene(pGameScene);
+
+				//remove all enemies, since we dont want other enemies in versus mode
+				if (m_State == GameState::Versus)
+				{
+					for (auto& go : pGameScene->GetAllObjects())
+					{
+						if (go->GetComponent<EnemyComponent>())
+							go->Destroy();
+					}
+				}
 			}
 			else
 			{
@@ -79,6 +91,10 @@ void SceneSwapper::OnEvent(const dae::Event& e)
 	//PLAYER DIED
 	if (e.name ==  "PlayerDied")
 	{
+		//Both players can die in the same frame, but the game only ends once
+		if (m_State == GameState::Menu || m_State == GameState::SetHighScore)
+			return;
+
 		dae::ServiceLocator::GetSoundSystem().ToggleMusic(false);
 		
 		if (m_State == GameState::SinglePlayer || m_State == GameState::Coop)

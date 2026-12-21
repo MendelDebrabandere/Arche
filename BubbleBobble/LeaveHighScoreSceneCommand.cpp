@@ -21,6 +21,9 @@ void LeaveHighScoreSceneCommand::Execute()
 			name = typer->GetInput();
 	}
 
+	if (name.empty())
+		name = "player";
+
 	//save highscore
 	HighScoreLoader::AddHighScore(name, m_Score);
 

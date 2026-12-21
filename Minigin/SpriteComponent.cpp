@@ -9,8 +9,6 @@ using namespace dae;
 
 void SpriteComponent::Update()
 {
-	m_RenderPos = m_pOwner->GetTransform()->GetWorldPosition();
-
 	if (!m_Pause || m_DoOnceAnim) // if not paused or DoOnce is true, update animation
 	{
 		m_CurrTime += Time::GetInstance().GetDelta();
@@ -44,17 +42,18 @@ void SpriteComponent::Render() const
 {
 	if (m_Show)
 	{
+		const glm::vec2 pos{ m_pOwner->GetTransform()->GetWorldPosition() };
 		if (m_FlipTexture == false)
 			Renderer::GetInstance().RenderTexture(*m_Texture,
-													m_RenderPos.x + m_RenderOffset.x,
-													m_RenderPos.y + m_RenderOffset.y,
+													pos.x + m_RenderOffset.x,
+													pos.y + m_RenderOffset.y,
 													m_RenderWidth,
 													m_RenderHeight,
 													&m_Rect);
 		else
 			Renderer::GetInstance().RenderTexture(*m_Texture,
-													m_RenderPos.x + m_RenderOffset.x,
-													m_RenderPos.y + m_RenderOffset.y,
+													pos.x + m_RenderOffset.x,
+													pos.y + m_RenderOffset.y,
 													m_RenderWidth,
 													m_RenderHeight,
 													&m_Rect,

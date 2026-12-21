@@ -1,5 +1,7 @@
 #include "Timer.h"
 
+#include <algorithm>
+
 using namespace dae;
 
 void Time::Init()
@@ -15,7 +17,9 @@ void Time::Update()
 	const auto currTime{ std::chrono::high_resolution_clock::now() };
 
 	// Update m_DeltaTime and m_TotalTime
-	m_DeltaTime = std::chrono::duration<float>(currTime - m_LastTime).count();
+	// A long frame, such as while the window is dragged, may not make objects jump through walls
+	constexpr float maxDeltaTime{ 0.05f };
+	m_DeltaTime = std::min(std::chrono::duration<float>(currTime - m_LastTime).count(), maxDeltaTime);
 	m_TotalTime = std::chrono::duration<float>(currTime - m_StartTime).count();
 
 	// Store the time for next frame

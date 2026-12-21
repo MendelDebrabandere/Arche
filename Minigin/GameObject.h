@@ -9,6 +9,7 @@ namespace dae
 {
 	class Texture2D;
 	class Component;
+	class Scene;
 
 	class GameObject final
 	{
@@ -26,6 +27,8 @@ namespace dae
 		void Render() const;
 
 		Transform* GetTransform() const { return m_pTransform; }
+		// Keeps the world position. Pass nullptr to make this a root object of the scene again.
+		// When called during an update, the change happens at the end of that update.
 		void SetParent(GameObject* pParent);
 		GameObject* GetParent() const;
 		const std::vector<std::unique_ptr<GameObject>>& GetChildren() const { return m_pChildren; }
@@ -34,6 +37,9 @@ namespace dae
 		bool IsMarkedAsDead() const { return m_IsMarkedDead; }
 
 		GameObject* CreateGameObject();
+
+		void SetScene(Scene* pScene);
+		void RemoveDeadChildren();
 
 		template <class T>
 		T* AddComponent();
@@ -48,6 +54,9 @@ namespace dae
 		bool HasComponent() const;
 
 	private:
+		std::unique_ptr<GameObject> ReleaseChild(const GameObject* pChild);
+
+		Scene* m_pScene{};
 		GameObject* m_pParent{};
 		std::vector<std::unique_ptr<GameObject>> m_pChildren{};
 

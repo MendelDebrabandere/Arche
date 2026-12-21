@@ -34,6 +34,7 @@ void PlayerMaitaComponent::Initialize()
 						bubbleComp->Pop(false);
 						{
 							m_CurrentState = PlayerMaitaState::Hit;
+							m_Throwing = false;
 							dae::ServiceLocator::GetSoundSystem().PlaySound("../Data/Sound/Damaged.wav", 100, 0);
 							dae::SpriteComponent* spriteComp = m_pOwner->GetComponent<dae::SpriteComponent>();
 							if (spriteComp)

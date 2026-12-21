@@ -18,32 +18,19 @@ void ResourceManager::Init(const std::string& dataPath)
 	}
 }
 
+void ResourceManager::Destroy()
+{
+	m_Textures.clear();
+	m_Fonts.clear();
+	TTF_Quit();
+}
+
 void ResourceManager::CheckForDeletedTextures()
 {
-	std::string deleteStr{};
-	for (const auto& pair: m_Textures)
-	{
-		if (pair.second.use_count() <= 1)
-		{
-			deleteStr = pair.first;
-			break;
-		}
-	}
-	if (!deleteStr.empty())
-		m_Textures.erase(deleteStr);
+	const auto isUnused = [](const auto& pair) { return pair.second.use_count() <= 1; };
 
-	deleteStr = std::string();
-	for (const auto& pair : m_Fonts)
-	{
-		if (pair.second.use_count() <= 1)
-		{
-			deleteStr = pair.first;
-			break;
-		}
-	}
-	if (!deleteStr.empty())
-		m_Fonts.erase(deleteStr);
-
+	std::erase_if(m_Textures, isUnused);
+	std::erase_if(m_Fonts, isUnused);
 }
 
 std::shared_ptr<Texture2D> ResourceManager::LoadTexture(const std::string& file)
@@ -66,12 +53,10 @@ std::shared_ptr<Texture2D> ResourceManager::LoadTexture(const std::string& file)
 
 std::shared_ptr<Font> ResourceManager::LoadFont(const std::string& file, unsigned int size)
 {
-	if (m_Fonts.contains(file))
-	{
-		return m_Fonts[file];
-	}
+	// The same file at another size is another font
+	auto& pFont{ m_Fonts[{ file, size }] };
+	if (!pFont)
+		pFont = std::make_shared<Font>(m_dataPath + file, size);
 
-	m_Fonts[file] = std::make_shared<Font>(m_dataPath + file, size);
-
-	return m_Fonts[file];
+	return pFont;
 }

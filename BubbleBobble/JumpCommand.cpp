@@ -10,6 +10,9 @@ void JumpCommand::Execute()
 {
 	AvatarComponent* avatarComp = m_pGo->GetComponent<AvatarComponent>();
 	PlayerMaitaComponent* maitaComp = m_pGo->GetComponent<PlayerMaitaComponent>();
+	if (avatarComp)
+		avatarComp->HoldJump();
+
 	if (avatarComp && avatarComp->GetCurrState() != AvatarComponent::AvatarState::Moving)
 		return;
 	if (maitaComp && maitaComp->GetCurrState() != PlayerMaitaComponent::PlayerMaitaState::Moving)

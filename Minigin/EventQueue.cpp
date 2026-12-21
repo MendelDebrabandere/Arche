@@ -1,5 +1,7 @@
 #include "EventQueue.h"
 
+#include <algorithm>
+
 using namespace dae;
 
 void EventQueue::SendEvent(const Event& event)
@@ -12,9 +14,12 @@ void EventQueue::NotifyListeners()
 	Event e{};
 	while (PollEvent(e))
 	{
-		for (auto listener : m_Listeners)
+		// Loop over a copy, since a listener can add or remove listeners while handling the event
+		const auto listeners{ m_Listeners };
+		for (auto listener : listeners)
 		{
-			listener->OnEvent(e);
+			if (std::ranges::find(m_Listeners, listener) != m_Listeners.end())
+				listener->OnEvent(e);
 		}
 	}
 }
@@ -48,4 +53,4 @@ void EventQueue::RemoveListener(int listenerId)
 	}
 
 	m_Listeners = newListeners;
-}
+}

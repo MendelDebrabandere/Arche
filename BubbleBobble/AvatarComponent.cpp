@@ -64,6 +64,9 @@ void AvatarComponent::Initialize()
 
 void AvatarComponent::Update()
 {
+	//The jump command sets this again next frame if the button is still down
+	m_HoldingJump = false;
+
 	switch(m_CurrentState)
 	{
 	case AvatarState::Moving:

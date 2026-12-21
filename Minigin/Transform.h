@@ -34,6 +34,6 @@ namespace dae
 
 		bool m_FacingRight{true};
 
-		bool m_HasChanged{};
+		bool m_HasChanged{true};
 	};
 }
