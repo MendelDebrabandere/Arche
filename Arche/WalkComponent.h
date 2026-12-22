@@ -1,5 +1,6 @@
 #pragma once
 #include <optional>
+#include <vector>
 #include <SDL_rect.h>
 #include <glm/vec2.hpp>
 
@@ -48,16 +49,26 @@ namespace arche
 		// Walk doesn't leave this area, but WalkTo can
 		void SetBounds(const SDL_FRect& bounds) { m_Bounds = bounds; }
 
+		// Walk goes around these areas of the ground, but WalkTo can go through them
+		void SetObstacles(const std::vector<SDL_FRect>& obstacles) { m_Obstacles = obstacles; }
+
+		// How much ground the owner takes up, with its position in the middle
+		void SetFootprint(const glm::vec2& size) { m_Footprint = size; }
+
 		// How many frames one direction has, and how long each of them shows
 		void SetAnimation(int frameCount, float frameTime);
 
 	private:
 		void Move(const glm::vec2& direction);
+		glm::vec2 SlideAlongObstacles(const glm::vec2& from, const glm::vec2& to) const;
+		bool IsBlocked(const glm::vec2& from, const glm::vec2& to) const;
 		void Animate(bool isWalking);
 
 		glm::vec2 m_Input{};
 		std::optional<glm::vec2> m_Destination{};
 		SDL_FRect m_Bounds{};
+		std::vector<SDL_FRect> m_Obstacles{};
+		glm::vec2 m_Footprint{ 12.f, 4.f };
 
 		WalkDirection m_Direction{ WalkDirection::Down };
 		int m_FrameCount{ 4 };

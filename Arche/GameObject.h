@@ -46,6 +46,11 @@ namespace arche
 		void SetRenderLayer(RenderLayer layer) { m_RenderLayer = layer; }
 		RenderLayer GetRenderLayer() const { return m_RenderLayer; }
 
+		// Parallax: how far this moves when the camera moves. Far away things scroll slower than 1, and close ones faster.
+		// Only matters for root objects outside of the interface layer
+		void SetScrollFactor(float factor) { m_ScrollFactor = factor; }
+		float GetScrollFactor() const { return m_ScrollFactor; }
+
 		void RemoveDeadChildren();
 
 		template <class T>
@@ -72,6 +77,7 @@ namespace arche
 		std::vector<std::unique_ptr<Component>> m_Components{};
 
 		RenderLayer m_RenderLayer{ RenderLayer::Background };
+		float m_ScrollFactor{ 1.f };
 
 		bool m_IsMarkedDead{};
 	};

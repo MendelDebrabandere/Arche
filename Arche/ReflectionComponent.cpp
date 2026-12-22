@@ -32,7 +32,7 @@ void ReflectionComponent::Render() const
 		if (y < static_cast<float>(m_Surface.y) || y >= static_cast<float>(m_Surface.y + m_Surface.h))
 			continue;
 
-		const float ripple{ std::round(std::sin(time * rippleSpeed + y * rippleDensity)) };
+		const float ripple{ std::round(std::sin(time * rippleSpeed + y * rippleDensity) * m_RippleWidth) };
 		const float fade{ 1.f - static_cast<float>(row) / static_cast<float>(height) };
 		const SDL_Rect source{ frame.x, frame.y + height - 1 - row, frame.w, 1 };
 

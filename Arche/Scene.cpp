@@ -128,7 +128,8 @@ void Scene::Render() const
 	auto& renderer{ Renderer::GetInstance() };
 	for (const GameObject* pObject : pSortedObjects)
 	{
-		renderer.SetCameraPosition(pObject->GetRenderLayer() == RenderLayer::Interface ? glm::vec2{} : m_CameraPosition);
+		const float scrollFactor{ pObject->GetRenderLayer() == RenderLayer::Interface ? 0.f : pObject->GetScrollFactor() };
+		renderer.SetCameraPosition(m_CameraPosition * scrollFactor);
 		pObject->Render();
 	}
 }

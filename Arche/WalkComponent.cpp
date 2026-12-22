@@ -1,5 +1,6 @@
 #include "WalkComponent.h"
 
+#include <algorithm>
 #include <cmath>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -33,7 +34,8 @@ void WalkComponent::Update()
 
 		const glm::vec2 topLeft{ m_Bounds.x, m_Bounds.y };
 		const glm::vec2 bottomRight{ m_Bounds.x + m_Bounds.w, m_Bounds.y + m_Bounds.h };
-		pTransform->SetWorldPosition(glm::clamp(pTransform->GetWorldPosition(), topLeft, bottomRight));
+		const glm::vec2 newPosition{ glm::clamp(pTransform->GetWorldPosition(), topLeft, bottomRight) };
+		pTransform->SetWorldPosition(SlideAlongObstacles(oldPosition, newPosition));
 	}
 
 	Animate(pTransform->GetWorldPosition() != oldPosition);
@@ -65,6 +67,36 @@ void WalkComponent::Move(const glm::vec2& direction)
 		m_Direction = direction.x > 0.f ? WalkDirection::Right : WalkDirection::Left;
 	else
 		m_Direction = direction.y > 0.f ? WalkDirection::Down : WalkDirection::Up;
+}
+
+glm::vec2 WalkComponent::SlideAlongObstacles(const glm::vec2& from, const glm::vec2& to) const
+{
+	// One axis at a time, so that an obstacle on one of them doesn't stop the other
+	glm::vec2 position{ from };
+	for (int axis{}; axis < 2; ++axis)
+	{
+		glm::vec2 next{ position };
+		next[axis] = to[axis];
+		if (!IsBlocked(position, next))
+			position = next;
+	}
+	return position;
+}
+
+bool WalkComponent::IsBlocked(const glm::vec2& from, const glm::vec2& to) const
+{
+	const auto isTouching = [this](const glm::vec2& position, const SDL_FRect& obstacle)
+		{
+			const glm::vec2 topLeft{ position - m_Footprint / 2.f };
+			const SDL_FRect footprint{ topLeft.x, topLeft.y, m_Footprint.x, m_Footprint.y };
+			return SDL_HasIntersectionF(&footprint, &obstacle) == SDL_TRUE;
+		};
+
+	// WalkTo can stop on top of an obstacle, and then it has to be possible to walk away
+	return std::ranges::any_of(m_Obstacles, [&](const SDL_FRect& obstacle)
+		{
+			return isTouching(to, obstacle) && !isTouching(from, obstacle);
+		});
 }
 
 void WalkComponent::Animate(bool isWalking)
