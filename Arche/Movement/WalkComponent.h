@@ -1,4 +1,5 @@
 #pragma once
+#include <functional>
 #include <optional>
 #include <vector>
 #include <SDL_rect.h>
@@ -53,11 +54,15 @@ namespace arche
 		// How many frames one direction has, and how long each of them shows
 		void SetAnimation(int frameCount, float frameTime);
 
+		// Happens each time a foot comes down, which is twice in the animation of a direction
+		void SetStepHandler(const std::function<void()>& handler) { m_StepHandler = handler; }
+
 	private:
 		void Move(const glm::vec2& direction);
 		glm::vec2 SlideAlongObstacles(const glm::vec2& from, const glm::vec2& to) const;
 		bool IsBlocked(const glm::vec2& from, const glm::vec2& to) const;
 		void Animate(bool isWalking);
+		void CountSteps(bool isWalking);
 
 		glm::vec2 m_Input{};
 		std::optional<glm::vec2> m_Destination{};
@@ -69,6 +74,8 @@ namespace arche
 		float m_Speed{ 1.f };
 		int m_FrameCount{ 4 };
 		float m_FrameTime{ 0.13f };
+		std::function<void()> m_StepHandler{};
+		float m_StepTime{};
 
 		// What the sprite is showing, to only restart the animation when it changes
 		std::optional<WalkDirection> m_ShownDirection{};

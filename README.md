@@ -15,7 +15,8 @@ Arche is my own 2D game engine in C++20. It is small, clean, and built around th
 - Sprite animation, textures, and text from font files or pixel fonts
 - Keyboard and controller input through commands
 - Events through an event queue, subjects and observers
-- Sound on its own thread, behind a service locator
+- Overlapping sounds, loops that fade into each other, and a volume for music, ambience, effects and voices each. Sound runs on its own thread, behind a service locator.
+- Talking sounds and footsteps that follow the text and the walking animation
 - Fixed time step for physics, separate from rendering
 
 It uses SDL2 for the window, rendering, fonts and sound, plus glm. All of them are included in `3rdParty`.

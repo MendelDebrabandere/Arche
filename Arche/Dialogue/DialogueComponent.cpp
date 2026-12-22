@@ -74,14 +74,28 @@ void DialogueComponent::CheckScript() const
 	{
 		for (const DialogueStep& step : section)
 		{
-			const auto pLine{ std::get_if<DialogueLine>(&step) };
-			if (pLine && !m_Speakers.contains(pLine->Speaker))
-				throw std::runtime_error(pLine->Location + ": There is no speaker called " + pLine->Speaker);
+			if (const auto pLine{ std::get_if<DialogueLine>(&step) })
+				CheckLine(*pLine);
 
 			const auto pCommand{ std::get_if<DialogueCommand>(&step) };
 			if (pCommand && !m_Commands.contains(pCommand->Name))
 				throw std::runtime_error(pCommand->Location + ": There is no command called @" + pCommand->Name);
 		}
+	}
+}
+
+void DialogueComponent::CheckLine(const DialogueLine& line) const
+{
+	if (!m_Speakers.contains(line.Speaker))
+		throw std::runtime_error(line.Location + ": There is no speaker called " + line.Speaker);
+
+	try
+	{
+		ParseStyledText(line.Text, m_TextStyles);
+	}
+	catch (const std::exception& error)
+	{
+		throw std::runtime_error(line.Location + ": " + error.what());
 	}
 }
 

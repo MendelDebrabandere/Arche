@@ -8,6 +8,7 @@
 #include "Arche/Dialogue/DialogueScript.h"
 #include "Arche/Dialogue/DialogueSpeaker.h"
 #include "Arche/Scene/Component.h"
+#include "Arche/Text/StyledText.h"
 
 namespace arche
 {
@@ -23,8 +24,10 @@ namespace arche
 
 		void AddSpeaker(const std::string& name, const DialogueSpeaker& speaker) { m_Speakers[name] = speaker; }
 		void AddCommand(const std::string& name, const CommandHandler& handler) { m_Commands[name] = handler; }
+		// For the {tags} in the lines, see ParseStyledText
+		void AddTextStyle(const std::string& name, const TextStyle& style) { m_TextStyles[name] = style; }
 
-		// Add the speakers and commands first, because this checks that the script only uses known ones
+		// Add the speakers, commands and text styles first, because this checks that the script only uses known ones
 		void SetScript(DialogueScript script);
 
 		// Can also be used to leave a command that is still waiting
@@ -45,6 +48,7 @@ namespace arche
 		const DialogueChoices* GetChoices() const { return m_Choices.empty() ? nullptr : &m_Choices; }
 
 		const DialogueSpeaker& GetSpeaker(const std::string& name) const { return m_Speakers.at(name); }
+		const TextStyles& GetTextStyles() const { return m_TextStyles; }
 
 		// The conditions in the script are about this
 		DialogueMemory& GetMemory() { return m_Memory; }
@@ -58,6 +62,7 @@ namespace arche
 
 		void GoTo(const Bookmark& bookmark);
 		void CheckScript() const;
+		void CheckLine(const DialogueLine& line) const;
 
 		void Execute(const DialogueLine& line);
 		void Execute(const DialogueChoices& choices);
@@ -67,6 +72,7 @@ namespace arche
 		DialogueScript m_Script{};
 		std::unordered_map<std::string, DialogueSpeaker> m_Speakers{};
 		std::unordered_map<std::string, CommandHandler> m_Commands{};
+		TextStyles m_TextStyles{};
 
 		DialogueMemory m_Memory{};
 

@@ -7,6 +7,7 @@
 #include "Arche/Dialogue/DialogueSpeaker.h"
 #include "Arche/Rendering/Panel.h"
 #include "Arche/Scene/Component.h"
+#include "Arche/Text/StyledText.h"
 
 namespace arche
 {
@@ -16,10 +17,9 @@ namespace arche
 	struct DialogueStyle
 	{
 		std::shared_ptr<BitmapFont> pFont{};
-		PanelStyle Box{};
+		PanelStyle Box{}; // The edge gets the accent color of the speaker
 		PanelStyle Choice{};
 		PanelStyle SelectedChoice{};
-		SDL_Color NamePlate{};
 		SDL_Color Name{};
 		SDL_Color Emphasis{}; // For text between [square brackets]
 
@@ -34,7 +34,8 @@ namespace arche
 	/**
 	 * Shows the DialogueComponent of the same object: text that types itself, portraits and choices.
 	 * A speaker without a name has no name plate, which suits a narrator.
-	 * A portrait on the right stands behind the text box, and a portrait on the left stands on top of it.
+	 * The portraits stand behind the text box, and whoever is listening is darker and a little lower.
+	 * Tags in the text can give words a color and make them move, see ParseStyledText.
 	 */
 	class DialogueBoxComponent final : public Component
 	{
@@ -54,38 +55,62 @@ namespace arche
 
 		// Everything has been typed, and the player isn't picking an answer
 		bool IsWaiting() const { return m_pLine && !IsTyping() && !IsChoosing(); }
+		// The player is picking an answer
+		bool IsChoosing() const;
 
 	private:
+		// A letter that has its place in the text box
+		struct Letter
+		{
+			char Character{};
+			SDL_Color Color{};
+			TextMotion Motion{};
+			size_t Page{};
+			glm::vec2 Position{}; // From the top left of the text
+			float TypingTime{}; // When it shows up on its page, counted in letters at the normal speed
+		};
+
 		// A portrait that slides in while someone is talking
 		struct Slot
 		{
 			std::shared_ptr<DialoguePortrait> pPortrait{};
 			int Expression{};
 			float Slide{};
+			float Focus{}; // 1 while speaking, 0 while listening
 		};
 
 		void ShowLine();
+		void LayOutText();
 		void ShowPortrait(const DialogueSpeaker& speaker, const std::string& expression);
 
-		std::string GetPageText() const;
-		// How many characters of the page show up right now
-		size_t GetTypedCount() const;
+		void ShowPage(size_t page);
+		// The typing time at which the whole page is there
+		float GetPageEnd() const;
+		// How long it takes to read the page
+		float GetReadingTime() const;
 		bool IsTyping() const;
+		// A letter just showed up, so this isn't a silence
+		bool IsMouthMoving() const;
 		bool IsLastPage() const;
-		bool IsChoosing() const;
+		void PlayVoice(float timeBefore) const;
+
+		const DialogueSpeaker& GetSpeaker() const;
+		bool IsSpeaking(const Slot& slot) const;
 
 		void RenderPortrait(const Slot& slot) const;
 		void RenderBox() const;
-		void RenderText(glm::vec2 position, const SDL_Color& color) const;
+		void RenderEdge(const SDL_Rect& box, const DialogueSpeaker& speaker) const;
+		void RenderNamePlate(const SDL_Rect& box, const DialogueSpeaker& speaker) const;
+		void RenderText(const glm::vec2& position) const;
 		void RenderChoices() const;
 
 		DialogueComponent* m_pDialogue{};
 		DialogueStyle m_Style{};
 
 		const DialogueLine* m_pLine{};
-		std::vector<std::string> m_TextLines{};
-		size_t m_FirstTextLine{};
-		float m_TypedCharacters{};
+		std::vector<Letter> m_Letters{};
+		size_t m_Page{};
+		float m_TypingTime{};
 		float m_WaitingTime{};
 		bool m_IsAutomatic{};
 		int m_SelectedChoice{};
@@ -93,5 +118,6 @@ namespace arche
 		Slot m_LeftSlot{};
 		Slot m_RightSlot{};
 		float m_BoxSlide{};
+		SDL_Color m_Accent{};
 	};
 }

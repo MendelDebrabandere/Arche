@@ -20,11 +20,20 @@ namespace arche
 		bool CanBlink{ true };
 	};
 
+	// Short sounds that play while the text types itself. The same letter always has the same sound.
+	struct DialogueVoice
+	{
+		std::vector<std::string> Files{};
+		int Volume{ 100 };
+	};
+
 	struct DialogueSpeaker
 	{
 		std::string Name{};
 		SDL_Color TextColor{};
+		SDL_Color Accent{}; // For the name plate and the edge of the text box
 		std::shared_ptr<DialoguePortrait> pPortrait{}; // Optional
 		bool IsThinking{}; // Thinking doesn't move the mouth
+		DialogueVoice Voice{}; // Optional
 	};
 }

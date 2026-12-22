@@ -1,14 +1,17 @@
 #include "Arche/Dialogue/DialogueBoxComponent.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <stdexcept>
 
+#include "Arche/Core/ServiceLocator.h"
 #include "Arche/Core/Timer.h"
 #include "Arche/Dialogue/DialogueComponent.h"
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Rendering/Texture2D.h"
 #include "Arche/Scene/GameObject.h"
+#include "Arche/Sound/SoundSystem.h"
 #include "Arche/Text/BitmapFont.h"
 
 using namespace arche;
@@ -22,6 +25,12 @@ namespace
 	constexpr size_t g_LinesPerPage{ 3 };
 	constexpr float g_TypingSpeed{ 45.f };
 	constexpr float g_SlideSpeed{ 4.f };
+	constexpr float g_FocusSpeed{ 6.f };
+
+	// Silences in the text, in letters that could have been typed in that time
+	constexpr float g_ShortPause{ 5.f };
+	constexpr float g_SentencePause{ 10.f };
+	constexpr float g_LongPause{ 28.f };
 
 	// Moves fast at first and then slows down
 	float EaseOut(float progress)
@@ -29,10 +38,11 @@ namespace
 		return 1.f - std::pow(1.f - progress, 3.f);
 	}
 
-	void MoveSlide(float& slide, bool isShown)
+	// Moves a value between 0 and 1
+	void MoveTowards(float& value, bool isGoingUp, float speed)
 	{
-		const float step{ g_SlideSpeed * Time::GetInstance().GetDelta() };
-		slide = std::clamp(slide + (isShown ? step : -step), 0.f, 1.f);
+		const float step{ speed * Time::GetInstance().GetDelta() };
+		value = std::clamp(value + (isGoingUp ? step : -step), 0.f, 1.f);
 	}
 
 	// Switches between 0 and 1
@@ -41,9 +51,87 @@ namespace
 		return static_cast<int>(Time::GetInstance().GetTotal() / interval) % 2;
 	}
 
-	float GetReadingTime(const std::string& text)
+	// How long to wait after this letter before the next one is typed
+	float GetPauseAfter(char character)
 	{
-		return 1.f + 0.03f * static_cast<float>(text.size());
+		switch (character)
+		{
+		case ',':
+		case ';':
+		case ':':
+			return g_ShortPause;
+		case '.':
+		case '!':
+		case '?':
+			return g_SentencePause;
+		default:
+			return 0.f;
+		}
+	}
+
+	// A number from 0 to 99 that looks random, and stays the same for the same input
+	int GetNoise(int seed, int otherSeed)
+	{
+		const unsigned int mixed{ static_cast<unsigned int>(seed) * 73856093u ^ static_cast<unsigned int>(otherSeed) * 19349663u };
+		return static_cast<int>((mixed ^ mixed >> 13) % 100u);
+	}
+
+	// A part of time, which has another number every interval
+	int GetTick(float interval)
+	{
+		return static_cast<int>(Time::GetInstance().GetTotal() / interval);
+	}
+
+	// How far a letter is away from its place. The age is how long it has been there, in seconds.
+	glm::vec2 GetMotionOffset(TextMotion motion, int index, float age)
+	{
+		const float time{ Time::GetInstance().GetTotal() };
+		switch (motion)
+		{
+		case TextMotion::Shake:
+		{
+			const int tick{ GetTick(0.05f) };
+			return { static_cast<float>(GetNoise(tick, index) % 3 - 1), static_cast<float>(GetNoise(index, tick + 7) % 3 - 1) };
+		}
+		case TextMotion::Wave:
+			return { 0.f, std::round(std::sin(time * 6.f - static_cast<float>(index) * 0.7f) * 2.f) };
+		case TextMotion::Bounce:
+		{
+			constexpr float duration{ 0.3f };
+			constexpr float height{ 7.f };
+			const float progress{ std::min(age / duration, 1.f) };
+			return { 0.f, -std::round(height * 4.f * progress * (1.f - progress)) };
+		}
+		default:
+			return {};
+		}
+	}
+
+	// A flickering letter is another one for a moment
+	char GetShownCharacter(char character, TextMotion motion, int index)
+	{
+		constexpr int flickerChance{ 6 };
+		const int noise{ GetNoise(GetTick(0.07f), index) };
+		if (motion != TextMotion::Flicker || character == ' ' || noise >= flickerChance)
+			return character;
+
+		const std::string others{ "#%&/01<>=+" };
+		return others[static_cast<size_t>(index + GetTick(0.07f)) % others.size()];
+	}
+
+	SDL_Color WithAlpha(const SDL_Color& color, Uint8 alpha)
+	{
+		return { color.r, color.g, color.b, alpha };
+	}
+
+	// A box that leans to the right
+	void RenderSlantedRect(const SDL_Rect& rect, const SDL_Color& color)
+	{
+		constexpr int slope{ 3 };
+		for (int row{}; row < rect.h; ++row)
+		{
+			Renderer::GetInstance().RenderRect({ rect.x + (rect.h - 1 - row) / slope, rect.y + row, rect.w, 1 }, color);
+		}
 	}
 }
 
@@ -63,22 +151,27 @@ void DialogueBoxComponent::Update()
 	}
 
 	if (m_pLine && m_BoxSlide >= 1.f)
-		m_TypedCharacters += g_TypingSpeed * Time::GetInstance().GetDelta();
+	{
+		const float timeBefore{ m_TypingTime };
+		m_TypingTime += g_TypingSpeed * Time::GetInstance().GetDelta();
+		PlayVoice(timeBefore);
+	}
 
 	if (IsWaiting())
 	{
 		m_WaitingTime += Time::GetInstance().GetDelta();
-		if (m_IsAutomatic && m_WaitingTime > GetReadingTime(GetPageText()))
+		if (m_IsAutomatic && m_WaitingTime > GetReadingTime())
 			Confirm();
 	}
 
 	if (IsChoosing() && !m_Style.Chooser.empty())
 		ShowPortrait(m_pDialogue->GetSpeaker(m_Style.Chooser), {});
 
-	MoveSlide(m_BoxSlide, m_pLine);
+	MoveTowards(m_BoxSlide, m_pLine, g_SlideSpeed);
 	for (Slot* pSlot : { &m_LeftSlot, &m_RightSlot })
 	{
-		MoveSlide(pSlot->Slide, m_pLine && pSlot->pPortrait);
+		MoveTowards(pSlot->Slide, m_pLine && pSlot->pPortrait, g_SlideSpeed);
+		MoveTowards(pSlot->Focus, IsSpeaking(*pSlot) || IsChoosing(), g_FocusSpeed);
 		if (pSlot->Slide <= 0.f)
 			*pSlot = {};
 	}
@@ -86,14 +179,71 @@ void DialogueBoxComponent::Update()
 
 void DialogueBoxComponent::ShowLine()
 {
-	const auto& renderer{ Renderer::GetInstance() };
-	m_TextLines = m_Style.pFont->Wrap(m_pLine->Text, renderer.GetResolution().x - (g_Margin + g_TextMargin) * 2);
-	m_FirstTextLine = 0;
-	m_TypedCharacters = 0.f;
-	m_WaitingTime = 0.f;
+	LayOutText();
+	ShowPage(0);
 	m_SelectedChoice = 0;
+	m_Accent = GetSpeaker().Accent;
 
-	ShowPortrait(m_pDialogue->GetSpeaker(m_pLine->Speaker), m_pLine->Expression);
+	ShowPortrait(GetSpeaker(), m_pLine->Expression);
+}
+
+void DialogueBoxComponent::LayOutText()
+{
+	const std::vector<StyledLetter> styledLetters{ ParseStyledText(m_pLine->Text, m_pDialogue->GetTextStyles()) };
+	std::string text{};
+	for (const StyledLetter& letter : styledLetters)
+	{
+		text += letter.Character;
+	}
+
+	const BitmapFont& font{ *m_Style.pFont };
+	const int maxWidth{ Renderer::GetInstance().GetResolution().x - (g_Margin + g_TextMargin) * 2 };
+	const std::vector<std::string> lines{ font.Wrap(text, maxWidth) };
+
+	m_Letters.clear();
+	auto itStyled{ styledLetters.begin() };
+	bool isEmphasized{};
+	float typingTime{};
+	for (size_t i{}; i < lines.size(); ++i)
+	{
+		const size_t row{ i % g_LinesPerPage };
+		if (row == 0)
+			typingTime = 0.f;
+
+		glm::vec2 position{ 0, static_cast<int>(row) * g_LineHeight };
+		for (const char character : lines[i])
+		{
+			// The lines have the same letters as the text, but not all of its spaces
+			if (character == ' ')
+			{
+				if (!m_Letters.empty())
+					typingTime += GetPauseAfter(m_Letters.back().Character);
+				position.x += static_cast<float>(font.GetWidth(" "));
+				continue;
+			}
+			itStyled = std::find_if(itStyled, styledLetters.end(), [](const StyledLetter& letter) { return letter.Character != ' '; });
+			const TextStyle& style{ itStyled->Style };
+
+			isEmphasized = isEmphasized || character == '[';
+			if (itStyled->HasPause)
+				typingTime += g_LongPause;
+
+			const SDL_Color color{ isEmphasized ? m_Style.Emphasis : style.Color.value_or(GetSpeaker().TextColor) };
+			m_Letters.push_back({ character, color, style.Motion, i / g_LinesPerPage, position, typingTime });
+
+			typingTime += 1.f / style.Speed;
+			position.x += static_cast<float>(font.GetWidth({ character }));
+			isEmphasized = isEmphasized && character != ']';
+			++itStyled;
+		}
+	}
+}
+
+void DialogueBoxComponent::ShowPage(size_t page)
+{
+	m_Page = page;
+	m_TypingTime = 0.f;
+	m_WaitingTime = 0.f;
 }
 
 void DialogueBoxComponent::ShowPortrait(const DialogueSpeaker& speaker, const std::string& expression)
@@ -121,23 +271,13 @@ void DialogueBoxComponent::Confirm()
 	if (!m_pLine) return;
 
 	if (IsTyping())
-	{
-		m_TypedCharacters = static_cast<float>(GetPageText().size());
-	}
+		m_TypingTime = GetPageEnd();
 	else if (!IsLastPage())
-	{
-		m_FirstTextLine += g_LinesPerPage;
-		m_TypedCharacters = 0.f;
-		m_WaitingTime = 0.f;
-	}
+		ShowPage(m_Page + 1);
 	else if (IsChoosing())
-	{
 		m_pDialogue->Choose(m_SelectedChoice);
-	}
 	else
-	{
 		m_pDialogue->Continue();
-	}
 }
 
 void DialogueBoxComponent::MoveSelection(int amount)
@@ -148,35 +288,66 @@ void DialogueBoxComponent::MoveSelection(int amount)
 	m_SelectedChoice = (m_SelectedChoice + amount + choiceCount) % choiceCount;
 }
 
-std::string DialogueBoxComponent::GetPageText() const
+float DialogueBoxComponent::GetPageEnd() const
 {
-	std::string text{};
-	const size_t end{ std::min(m_FirstTextLine + g_LinesPerPage, m_TextLines.size()) };
-	for (size_t i{ m_FirstTextLine }; i < end; ++i)
-	{
-		text += m_TextLines[i] + '\n';
-	}
-	return text;
+	const auto it{ std::ranges::find(m_Letters.rbegin(), m_Letters.rend(), m_Page, &Letter::Page) };
+	return it == m_Letters.rend() ? 0.f : it->TypingTime;
 }
 
-size_t DialogueBoxComponent::GetTypedCount() const
+float DialogueBoxComponent::GetReadingTime() const
 {
-	return std::min(static_cast<size_t>(m_TypedCharacters), GetPageText().size());
+	return 1.f + 0.035f * static_cast<float>(std::ranges::count(m_Letters, m_Page, &Letter::Page));
 }
 
 bool DialogueBoxComponent::IsTyping() const
 {
-	return GetTypedCount() < GetPageText().size();
+	return m_TypingTime < GetPageEnd();
+}
+
+bool DialogueBoxComponent::IsMouthMoving() const
+{
+	constexpr float talkingTime{ 4.f };
+	return IsTyping() && std::ranges::any_of(m_Letters, [this](const Letter& letter)
+		{
+			return letter.Page == m_Page && letter.TypingTime <= m_TypingTime && letter.TypingTime > m_TypingTime - talkingTime;
+		});
 }
 
 bool DialogueBoxComponent::IsLastPage() const
 {
-	return m_FirstTextLine + g_LinesPerPage >= m_TextLines.size();
+	return m_Letters.empty() || m_Page == m_Letters.back().Page;
 }
 
 bool DialogueBoxComponent::IsChoosing() const
 {
 	return m_pLine && m_pDialogue->GetChoices() && IsLastPage() && !IsTyping();
+}
+
+const DialogueSpeaker& DialogueBoxComponent::GetSpeaker() const
+{
+	return m_pDialogue->GetSpeaker(m_pLine->Speaker);
+}
+
+bool DialogueBoxComponent::IsSpeaking(const Slot& slot) const
+{
+	return m_pLine && slot.pPortrait && GetSpeaker().pPortrait == slot.pPortrait;
+}
+
+void DialogueBoxComponent::PlayVoice(float timeBefore) const
+{
+	const DialogueVoice& voice{ GetSpeaker().Voice };
+	if (voice.Files.empty()) return;
+
+	constexpr size_t lettersPerSound{ 4 };
+	for (size_t i{}; i < m_Letters.size(); i += lettersPerSound)
+	{
+		const Letter& letter{ m_Letters[i] };
+		const bool isNew{ letter.Page == m_Page && letter.TypingTime >= timeBefore && letter.TypingTime < m_TypingTime };
+		if (!isNew || !std::isalnum(static_cast<unsigned char>(letter.Character))) continue;
+
+		const std::string& file{ voice.Files[static_cast<size_t>(std::tolower(letter.Character)) % voice.Files.size()] };
+		ServiceLocator::GetSoundSystem().PlaySound(SoundGroup::Voices, file, voice.Volume);
+	}
 }
 
 void DialogueBoxComponent::Render() const
@@ -187,7 +358,7 @@ void DialogueBoxComponent::Render() const
 	const auto& renderer{ Renderer::GetInstance() };
 	const glm::ivec2& screen{ renderer.GetResolution() };
 	constexpr float darkness{ 0.55f };
-	renderer.RenderRect({ 0, 0, screen.x, screen.y }, { 20, 10, 48, static_cast<Uint8>(255.f * darkness * m_RightSlot.Slide) });
+	renderer.RenderRect({ 0, 0, screen.x, screen.y }, { 20, 10, 48, static_cast<Uint8>(255.f * darkness * std::max(m_LeftSlot.Slide, m_RightSlot.Slide)) });
 
 	RenderPortrait(m_RightSlot);
 	RenderPortrait(m_LeftSlot);
@@ -209,11 +380,10 @@ void DialogueBoxComponent::RenderPortrait(const Slot& slot) const
 
 	const glm::ivec2& screen{ Renderer::GetInstance().GetResolution() };
 	const float hidden{ static_cast<float>(size.x) * (1.f - EaseOut(slot.Slide)) };
-	const glm::vec2 position{ portrait.IsOnLeft ? static_cast<float>(g_Margin) - hidden : static_cast<float>(screen.x - size.x) + hidden,
-							portrait.IsOnLeft ? screen.y - g_Margin - g_BoxHeight - size.y : screen.y - size.y };
-
-	const DialogueSpeaker* pSpeaker{ m_pLine ? &m_pDialogue->GetSpeaker(m_pLine->Speaker) : nullptr };
-	const bool isSpeaking{ pSpeaker && pSpeaker->pPortrait == slot.pPortrait };
+	const float focus{ EaseOut(slot.Focus) };
+	constexpr float listeningDepth{ 5.f };
+	const glm::vec2 position{ portrait.IsOnLeft ? -hidden : static_cast<float>(screen.x - size.x) + hidden,
+							static_cast<float>(screen.y - size.y) + std::round(listeningDepth * (1.f - focus)) };
 
 	const Texture2D* pFaces{ portrait.pFaces.get() };
 	int column{};
@@ -222,7 +392,7 @@ void DialogueBoxComponent::RenderPortrait(const Slot& slot) const
 	constexpr float talkInterval{ 0.08f };
 	if (portrait.CanBlink && std::fmod(Time::GetInstance().GetTotal(), blinkInterval) < blinkDuration)
 		column = 2;
-	else if (isSpeaking && !pSpeaker->IsThinking && IsTyping())
+	else if (IsSpeaking(slot) && !GetSpeaker().IsThinking && IsMouthMoving())
 	{
 		// Rest, half open, open, half open
 		const int step{ static_cast<int>(Time::GetInstance().GetTotal() / talkInterval) % 4 };
@@ -233,7 +403,8 @@ void DialogueBoxComponent::RenderPortrait(const Slot& slot) const
 	}
 
 	// Dim whoever is listening
-	const Uint8 brightness{ static_cast<Uint8>(isSpeaking || IsChoosing() || !m_pLine ? 255 : 150) };
+	constexpr float listeningBrightness{ 140.f };
+	const Uint8 brightness{ static_cast<Uint8>(std::lerp(listeningBrightness, 255.f, focus)) };
 	const TextureStyle style{ .Tint = { brightness, brightness, brightness, 255 } };
 	const auto& renderer{ Renderer::GetInstance() };
 	if (portrait.pBody)
@@ -246,26 +417,33 @@ void DialogueBoxComponent::RenderPortrait(const Slot& slot) const
 void DialogueBoxComponent::RenderBox() const
 {
 	const auto& renderer{ Renderer::GetInstance() };
-	const BitmapFont& font{ *m_Style.pFont };
 	const glm::ivec2& screen{ renderer.GetResolution() };
 
 	const int visibleHeight{ static_cast<int>(static_cast<float>(g_BoxHeight + g_Margin) * EaseOut(m_BoxSlide)) };
 	const SDL_Rect box{ g_Margin, screen.y - visibleHeight, screen.x - g_Margin * 2, g_BoxHeight };
-	RenderPanel(box, m_Style.Box);
 
-	if (!m_pLine) return;
-	const DialogueSpeaker& speaker{ m_pDialogue->GetSpeaker(m_pLine->Speaker) };
+	PanelStyle panel{ m_Style.Box };
+	panel.Border = m_Accent;
+	renderer.RenderRect({ box.x + 3, box.y + 3, box.w, box.h }, { 0, 0, 0, 90 });
+	RenderPanel(box, panel);
 
-	// The name overlaps the top of the box
-	if (!speaker.Name.empty())
+	// Dots in the color of the speaker, which get weaker towards the left
+	constexpr int dotSpacing{ 5 };
+	constexpr int dotColumns{ 36 };
+	for (int column{}; column < dotColumns; ++column)
 	{
-		const SDL_Rect plate{ box.x + g_Margin, box.y - 8, font.GetWidth(speaker.Name) + 16, 15 };
-		renderer.RenderRect(plate, m_Style.Box.Outline);
-		renderer.RenderRect({ plate.x + 1, plate.y + 1, plate.w - 2, plate.h - 2 }, m_Style.NamePlate);
-		font.Render(speaker.Name, { plate.x + 8, plate.y + 4 }, m_Style.Name);
+		const Uint8 alpha{ static_cast<Uint8>(46 * (dotColumns - column) / dotColumns) };
+		for (int y{ box.y + 6 + column % 2 * 2 }; y < box.y + box.h - 5; y += dotSpacing)
+			renderer.RenderRect({ box.x + box.w - 7 - column * dotSpacing, y, 2, 2 }, WithAlpha(m_Accent, alpha));
 	}
 
-	RenderText({ box.x + g_TextMargin, box.y + 14 }, speaker.TextColor);
+	if (!m_pLine) return;
+	const DialogueSpeaker& speaker{ GetSpeaker() };
+
+	RenderEdge(box, speaker);
+	if (!speaker.Name.empty())
+		RenderNamePlate(box, speaker);
+	RenderText({ box.x + g_TextMargin, box.y + 14 });
 
 	// A small arrow that asks to go on
 	if (!IsTyping() && !IsChoosing())
@@ -274,42 +452,63 @@ void DialogueBoxComponent::RenderBox() const
 		const int arrowY{ box.y + box.h - 12 + Alternate(0.5f) };
 		for (int row{}; row < arrowHeight; ++row)
 		{
-			renderer.RenderRect({ box.x + box.w - 17 + row, arrowY + row, (arrowHeight - row) * 2 - 1, 1 }, m_Style.NamePlate);
+			renderer.RenderRect({ box.x + box.w - 17 + row, arrowY + row, (arrowHeight - row) * 2 - 1, 1 }, speaker.Accent);
 		}
 	}
 }
 
-void DialogueBoxComponent::RenderText(glm::vec2 position, const SDL_Color& color) const
+void DialogueBoxComponent::RenderEdge(const SDL_Rect& box, const DialogueSpeaker& speaker) const
 {
-	// Brackets that opened on an earlier page still count
-	bool isEmphasized{};
-	for (size_t i{}; i < m_FirstTextLine; ++i)
+	const auto& renderer{ Renderer::GetInstance() };
+	if (!speaker.IsThinking)
 	{
-		for (const char character : m_TextLines[i])
-			isEmphasized = character == '[' || (isEmphasized && character != ']');
+		// A second line on top, which makes the edge a little heavier there
+		renderer.RenderRect({ box.x + 3, box.y + 3, box.w - 6, 1 }, WithAlpha(speaker.Accent, 110));
+		return;
 	}
 
-	const float left{ position.x };
-	const std::string text{ GetPageText().substr(0, GetTypedCount()) };
-	for (const char character : text)
+	// Gaps that move along the edge, because a thought is less solid than a voice
+	constexpr int gapSpacing{ 10 };
+	constexpr int gapSize{ 4 };
+	const int offset{ GetTick(0.12f) % gapSpacing };
+	for (int x{ box.x + 2 + offset }; x < box.x + box.w - 2 - gapSize; x += gapSpacing)
 	{
-		if (character == '\n')
-		{
-			position = { left, position.y + static_cast<float>(g_LineHeight) };
-			continue;
-		}
+		renderer.RenderRect({ x, box.y + 1, gapSize, 1 }, m_Style.Box.Outline);
+		renderer.RenderRect({ box.x * 2 + box.w - x - gapSize, box.y + box.h - 2, gapSize, 1 }, m_Style.Box.Outline);
+	}
+}
 
-		isEmphasized = isEmphasized || character == '[';
-		const std::string letter{ character };
-		m_Style.pFont->Render(letter, position, isEmphasized ? m_Style.Emphasis : color);
-		position.x += static_cast<float>(m_Style.pFont->GetWidth(letter));
-		isEmphasized = isEmphasized && character != ']';
+void DialogueBoxComponent::RenderNamePlate(const SDL_Rect& box, const DialogueSpeaker& speaker) const
+{
+	// The name overlaps the top of the box, on the side of whoever has it
+	constexpr int height{ 15 };
+	const BitmapFont& font{ *m_Style.pFont };
+	const int width{ font.GetWidth(speaker.Name) + 16 };
+	const bool isOnRight{ speaker.pPortrait && !speaker.pPortrait->IsOnLeft };
+	const int x{ isOnRight ? box.x + box.w - g_Margin - width - height / 3 : box.x + g_Margin };
+
+	const SDL_Rect plate{ x, box.y - 9, width, height };
+	RenderSlantedRect({ plate.x - 1, plate.y - 1, plate.w + 2, plate.h + 2 }, m_Style.Box.Outline);
+	RenderSlantedRect(plate, speaker.Accent);
+	font.Render(speaker.Name, { plate.x + 10, plate.y + 4 }, m_Style.Name);
+}
+
+void DialogueBoxComponent::RenderText(const glm::vec2& position) const
+{
+	for (size_t i{}; i < m_Letters.size(); ++i)
+	{
+		const Letter& letter{ m_Letters[i] };
+		if (letter.Page != m_Page || letter.TypingTime > m_TypingTime) continue;
+
+		const int index{ static_cast<int>(i) };
+		const float age{ (m_TypingTime - letter.TypingTime) / g_TypingSpeed };
+		const char character{ GetShownCharacter(letter.Character, letter.Motion, index) };
+		m_Style.pFont->Render({ character }, position + letter.Position + GetMotionOffset(letter.Motion, index, age), letter.Color);
 	}
 }
 
 void DialogueBoxComponent::RenderChoices() const
 {
-	constexpr int left{ 148 };
 	constexpr int rowHeight{ 22 };
 	constexpr int panelHeight{ 19 };
 	const BitmapFont& font{ *m_Style.pFont };
@@ -322,15 +521,18 @@ void DialogueBoxComponent::RenderChoices() const
 		textWidth = std::max(textWidth, font.GetWidth(choice.Text));
 	}
 
+	const glm::ivec2& screen{ Renderer::GetInstance().GetResolution() };
 	const int choiceCount{ static_cast<int>(choices.size()) };
-	const int bottom{ Renderer::GetInstance().GetResolution().y - g_Margin - g_BoxHeight - g_Margin };
+	const int width{ textWidth + markSize + 20 };
+	const int left{ (screen.x - width) / 2 };
+	const int bottom{ screen.y - g_Margin - g_BoxHeight - g_Margin * 2 };
 	for (int i{}; i < choiceCount; ++i)
 	{
 		const DialogueChoice& choice{ choices[i] };
 		const bool isSelected{ i == m_SelectedChoice };
 		const PanelStyle& style{ isSelected ? m_Style.SelectedChoice : m_Style.Choice };
 
-		const SDL_Rect panel{ left + (isSelected ? 6 : 0), bottom - (choiceCount - i) * rowHeight, textWidth + markSize + 20, panelHeight };
+		const SDL_Rect panel{ left + (isSelected ? 6 : 0), bottom - (choiceCount - i) * rowHeight, width, panelHeight };
 		RenderPanel(panel, style);
 
 		const auto it{ std::ranges::find(m_Style.MarkNames, choice.Mark) };

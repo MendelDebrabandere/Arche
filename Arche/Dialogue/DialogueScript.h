@@ -55,7 +55,7 @@ namespace arche
 	 * ? [lie] Me again -> friend if met_guard
 	 *
 	 * # friend
-	 * GUARD: Then come in.
+	 * GUARD: Then come in. {pause} {shake Quickly!}      with tags for how the words look, see ParseStyledText
 	 * -> party if trust >= 3              goes on in another section, with a condition too
 	 * -> inside
 	 */

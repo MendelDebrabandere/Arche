@@ -38,7 +38,9 @@ void WalkComponent::Update()
 		pTransform->SetWorldPosition(SlideAlongObstacles(oldPosition, newPosition));
 	}
 
-	Animate(pTransform->GetWorldPosition() != oldPosition);
+	const bool isWalking{ pTransform->GetWorldPosition() != oldPosition };
+	Animate(isWalking);
+	CountSteps(isWalking);
 	m_Input = {};
 }
 
@@ -97,6 +99,17 @@ bool WalkComponent::IsBlocked(const glm::vec2& from, const glm::vec2& to) const
 		{
 			return isTouching(to, obstacle) && !isTouching(from, obstacle);
 		});
+}
+
+void WalkComponent::CountSteps(bool isWalking)
+{
+	const float timePerStep{ static_cast<float>(m_FrameCount) * m_FrameTime / 2.f };
+	m_StepTime = isWalking ? m_StepTime + Time::GetInstance().GetDelta() : 0.f;
+	if (m_StepTime < timePerStep) return;
+
+	m_StepTime -= timePerStep;
+	if (m_StepHandler)
+		m_StepHandler();
 }
 
 void WalkComponent::Animate(bool isWalking)

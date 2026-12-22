@@ -166,6 +166,9 @@
     <ClInclude Include="Text\BitmapFont.h">
       <Filter>Text</Filter>
     </ClInclude>
+    <ClInclude Include="Text\StyledText.h">
+      <Filter>Text</Filter>
+    </ClInclude>
     <ClInclude Include="Text\Font.h">
       <Filter>Text</Filter>
     </ClInclude>
@@ -269,6 +272,9 @@
       <Filter>Sound</Filter>
     </ClCompile>
     <ClCompile Include="Text\BitmapFont.cpp">
+      <Filter>Text</Filter>
+    </ClCompile>
+    <ClCompile Include="Text\StyledText.cpp">
       <Filter>Text</Filter>
     </ClCompile>
     <ClCompile Include="Text\Font.cpp">

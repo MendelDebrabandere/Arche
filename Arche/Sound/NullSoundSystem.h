@@ -8,9 +8,9 @@ namespace arche
 	public:
 		NullSoundSystem() = default;
 
-		void PlaySound(const std::string&, int, int) override {}
-		void PlayMusic(const std::string&, int, int) override {}
-		void ToggleMusic(bool /*val*/) override {}
-
+		void PlaySound(SoundGroup, const std::string&, int) override {}
+		void PlayLoop(SoundGroup, const std::string&, int, float) override {}
+		void StopLoop(SoundGroup, float) override {}
+		void SetVolume(SoundGroup, int) override {}
 	};
 }

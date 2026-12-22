@@ -1,5 +1,6 @@
 #pragma once
 #include <condition_variable>
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <queue>
@@ -9,46 +10,34 @@
 
 namespace arche
 {
+	// Loads and plays everything on its own thread, so that the game never waits for a file
 	class SDLSoundSystem final : public SoundSystem
 	{
 	public:
 		SDLSoundSystem();
-		~SDLSoundSystem() override ;
+		~SDLSoundSystem() override;
 		SDLSoundSystem(const SDLSoundSystem&) = delete;
 		SDLSoundSystem(SDLSoundSystem&&) = delete;
 		SDLSoundSystem& operator=(const SDLSoundSystem&) = delete;
 		SDLSoundSystem& operator=(SDLSoundSystem&&) = delete;
 
-
-		void PlaySound(const std::string& fileName, int volume, int loops) override;
-		void PlayMusic(const std::string& fileName, int volume, int loops) override;
-		void ToggleMusic(bool val) override;
+		void PlaySound(SoundGroup group, const std::string& fileName, int volume) override;
+		void PlayLoop(SoundGroup group, const std::string& fileName, int volume, float fadeTime) override;
+		void StopLoop(SoundGroup group, float fadeTime) override;
+		void SetVolume(SoundGroup group, int volume) override;
 
 	private:
-		enum class EventType
-		{
-			Sound,
-			Music
-		};
+		class Mixer;
+		using Task = std::function<void(Mixer&)>;
 
-		struct Event
-		{
-			EventType type;
-			std::string fileName;
-			int volume;
-			int loops;
-		};
+		void AddTask(Task task);
+		void RunTasks();
 
-
-		class SDL_MixerImpl;
-		std::unique_ptr<SDL_MixerImpl> m_pSDL_MixerImpl;
-		std::thread m_Thread;
-		std::queue<Event> m_EventQueue;
-		std::mutex m_QueueMutex;
-		std::condition_variable m_ConditionVariable;
-		bool m_Quit = false;
-
-
-		void SoundLoaderThread();
+		std::unique_ptr<Mixer> m_pMixer; // Only the thread uses it
+		std::queue<Task> m_Tasks{};
+		std::mutex m_Mutex{};
+		std::condition_variable m_HasChanged{};
+		bool m_IsQuitting{};
+		std::thread m_Thread{};
 	};
 }

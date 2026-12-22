@@ -138,6 +138,9 @@ DialogueChoice DialogueScript::ParseChoice(const std::string& line)
 
 	std::string text{ Trim(line.substr(1, arrow - 1)) };
 	const std::string mark{ TakeBrackets(text, '[', ']') };
+	if (text.find_first_of("{}") != std::string::npos)
+		throw std::runtime_error("The text of a choice can't have {tags}");
+
 	const DialogueJump jump{ ParseJump(line.substr(arrow + g_Arrow.size())) };
 	return { mark, text, jump.Section, jump.Condition };
 }
