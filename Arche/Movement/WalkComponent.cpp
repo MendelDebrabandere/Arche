@@ -11,6 +11,12 @@
 
 using namespace arche;
 
+namespace
+{
+	WalkDirection GetHorizontal(const glm::vec2& direction) { return direction.x > 0.f ? WalkDirection::Right : WalkDirection::Left; }
+	WalkDirection GetVertical(const glm::vec2& direction) { return direction.y > 0.f ? WalkDirection::Down : WalkDirection::Up; }
+}
+
 void WalkComponent::Update()
 {
 	const auto pTransform{ m_pOwner->GetTransform() };
@@ -18,7 +24,10 @@ void WalkComponent::Update()
 
 	if (m_Destination)
 	{
-		Move(*m_Destination - oldPosition);
+		const glm::vec2 way{ *m_Destination - oldPosition };
+		if (way != glm::vec2{})
+			m_Direction = std::abs(way.x) >= std::abs(way.y) ? GetHorizontal(way) : GetVertical(way);
+		Move(way);
 
 		// Stop exactly on the destination instead of walking past it
 		const glm::vec2 step{ pTransform->GetWorldPosition() - oldPosition };
@@ -30,6 +39,7 @@ void WalkComponent::Update()
 	}
 	else if (m_Input != glm::vec2{})
 	{
+		m_Direction = GetInputDirection();
 		Move(m_Input);
 
 		glm::vec2 newPosition{ pTransform->GetWorldPosition() };
@@ -45,6 +55,7 @@ void WalkComponent::Update()
 	const bool isWalking{ pTransform->GetWorldPosition() != oldPosition };
 	Animate(isWalking);
 	CountSteps(isWalking);
+	m_LastInput = m_Input;
 	m_Input = {};
 }
 
@@ -68,11 +79,20 @@ void WalkComponent::Move(const glm::vec2& direction)
 	constexpr glm::vec2 normalSpeed{ 70.f, 58.f };
 
 	m_pOwner->GetTransform()->Translate(glm::normalize(direction) * normalSpeed * m_Speed * Time::GetInstance().GetDelta());
+}
 
-	if (std::abs(direction.x) >= std::abs(direction.y))
-		m_Direction = direction.x > 0.f ? WalkDirection::Right : WalkDirection::Left;
-	else
-		m_Direction = direction.y > 0.f ? WalkDirection::Down : WalkDirection::Up;
+WalkDirection WalkComponent::GetInputDirection() const
+{
+	const glm::vec2 strength{ glm::abs(m_Input) };
+	if (strength.x != strength.y)
+		return strength.x > strength.y ? GetHorizontal(m_Input) : GetVertical(m_Input);
+
+	// Exactly diagonal, with two keys at once: look the way of the last one
+	if (m_Input.x != m_LastInput.x)
+		return GetHorizontal(m_Input);
+	if (m_Input.y != m_LastInput.y)
+		return GetVertical(m_Input);
+	return m_Direction;
 }
 
 glm::vec2 WalkComponent::SlideAlongObstacles(const glm::vec2& from, const glm::vec2& to) const
@@ -123,13 +143,18 @@ void WalkComponent::Animate(bool isWalking)
 	m_ShownDirection = m_Direction;
 	m_IsShownWalking = isWalking;
 
+	// The first column is standing still, so a walk begins with the step after it
+	const int frameCount{ isWalking ? m_FrameCount : 1 };
+	const int startFrame{ std::min(1, frameCount - 1) };
+
 	constexpr int directionCount{ 4 };
 	m_pOwner->GetComponent<SpriteComponent>()->Play(
 		{
 			.Rows = directionCount,
 			.Columns = m_FrameCount,
 			.FirstFrame = static_cast<int>(m_Direction) * m_FrameCount,
-			.FrameCount = isWalking ? m_FrameCount : 1,
+			.FrameCount = frameCount,
+			.StartFrame = startFrame,
 			.FrameTime = m_FrameTime
 		});
 }

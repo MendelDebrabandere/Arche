@@ -22,8 +22,13 @@ void SpriteComponent::Update()
 		return;
 	}
 
-	m_OneTimeAnimation.reset();
-	Restart();
+	if (IsPlayingOnce())
+	{
+		m_OneTimeAnimation.reset();
+		Restart();
+	}
+	else
+		ShowFrame(animation.FirstFrame);
 }
 
 void SpriteComponent::Render() const
@@ -56,7 +61,7 @@ void SpriteComponent::PlayOnce(const SpriteAnimation& animation)
 
 void SpriteComponent::Restart()
 {
-	ShowFrame(GetAnimation().FirstFrame);
+	ShowFrame(GetAnimation().FirstFrame + GetAnimation().StartFrame);
 }
 
 void SpriteComponent::ShowFrame(int index)

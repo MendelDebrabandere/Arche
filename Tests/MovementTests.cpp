@@ -134,6 +134,41 @@ TEST("The sprite shows which way someone walks")
 	CHECK(pSprite->GetFrame().x == 0);
 }
 
+TEST("Someone who walks diagonally looks the way that was pressed last")
+{
+	Scene scene{ "test" };
+	const auto pWalk{ AddWalker(scene, { 50.f, 50.f }) };
+
+	WalkFor(scene, pWalk, { 1.f, 0.f }, 5);
+	WalkFor(scene, pWalk, { 1.f, 1.f }, 5);
+	CHECK(pWalk->GetDirection() == WalkDirection::Down);
+
+	WalkFor(scene, pWalk, { 0.f, 1.f }, 5);
+	WalkFor(scene, pWalk, { -1.f, 1.f }, 5);
+	CHECK(pWalk->GetDirection() == WalkDirection::Left);
+
+	// A stick is never exactly diagonal
+	WalkFor(scene, pWalk, { -0.6f, -0.7f }, 5);
+	CHECK(pWalk->GetDirection() == WalkDirection::Up);
+}
+
+TEST("A walk begins with a step, and not with standing still")
+{
+	Scene scene{ "test" };
+	const auto pWalk{ AddWalker(scene, { 50.f, 50.f }) };
+	const auto pSprite{ pWalk->GetOwner()->GetComponent<SpriteComponent>() };
+	constexpr int frameWidth{ 8 };
+
+	WalkFor(scene, pWalk, { 1.f, 0.f }, 1);
+	CHECK(pSprite->GetFrame().x == frameWidth);
+	WalkFor(scene, pWalk, { 1.f, 0.f }, 12);
+	CHECK(pSprite->GetFrame().x == 0);
+
+	WalkFor(scene, pWalk, { 1.f, 0.f }, 10);
+	Play(scene, 0.01f);
+	CHECK(pSprite->GetFrame().x == 0);
+}
+
 TEST("A crowd walks around whoever is in the way, and starts again at the other side")
 {
 	Scene scene{ "test" };

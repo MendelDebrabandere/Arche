@@ -38,6 +38,7 @@ namespace arche
 
 		// Stands still, looking this way
 		void Face(WalkDirection direction);
+		WalkDirection GetDirection() const { return m_Direction; }
 
 		// Walk doesn't leave this area, but WalkTo can. Without it, there is no limit.
 		void SetBounds(const SDL_FRect& bounds) { m_Bounds = bounds; }
@@ -59,12 +60,14 @@ namespace arche
 
 	private:
 		void Move(const glm::vec2& direction);
+		WalkDirection GetInputDirection() const;
 		glm::vec2 SlideAlongObstacles(const glm::vec2& from, const glm::vec2& to) const;
 		bool IsBlocked(const glm::vec2& from, const glm::vec2& to) const;
 		void Animate(bool isWalking);
 		void CountSteps(bool isWalking);
 
 		glm::vec2 m_Input{};
+		glm::vec2 m_LastInput{};
 		std::optional<glm::vec2> m_Destination{};
 		std::optional<SDL_FRect> m_Bounds{};
 		std::vector<SDL_FRect> m_Obstacles{};
