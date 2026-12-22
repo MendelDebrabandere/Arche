@@ -21,6 +21,7 @@ namespace arche
 		PanelStyle SelectedChoice{};
 		SDL_Color NamePlate{};
 		SDL_Color Name{};
+		SDL_Color Emphasis{}; // For text between [square brackets]
 
 		// The icons in front of the choices, in a row of squares
 		std::shared_ptr<Texture2D> pMarks{};
@@ -32,6 +33,7 @@ namespace arche
 
 	/**
 	 * Shows the DialogueComponent of the same object: text that types itself, portraits and choices.
+	 * A speaker without a name has no name plate, which suits a narrator.
 	 * A portrait on the right stands behind the text box, and a portrait on the left stands on top of it.
 	 */
 	class DialogueBoxComponent final : public Component
@@ -55,6 +57,12 @@ namespace arche
 		void Confirm();
 		void MoveSelection(int amount);
 
+		// Goes on by itself once there was enough time to read the text
+		void SetAutomatic(bool isAutomatic) { m_IsAutomatic = isAutomatic; }
+
+		// Everything has been typed, and the player isn't picking an answer
+		bool IsWaiting() const { return m_pLine && !IsTyping() && !IsChoosing(); }
+
 	private:
 		// A portrait that slides in while someone is talking
 		struct Slot
@@ -68,12 +76,15 @@ namespace arche
 		void ShowPortrait(const DialogueSpeaker& speaker, const std::string& expression);
 
 		std::string GetPageText() const;
+		// How many characters of the page show up right now
+		size_t GetTypedCount() const;
 		bool IsTyping() const;
 		bool IsLastPage() const;
 		bool IsChoosing() const;
 
 		void RenderPortrait(const Slot& slot) const;
 		void RenderBox() const;
+		void RenderText(glm::vec2 position, const SDL_Color& color) const;
 		void RenderChoices() const;
 
 		DialogueComponent* m_pDialogue{};
@@ -83,6 +94,8 @@ namespace arche
 		std::vector<std::string> m_TextLines{};
 		size_t m_FirstTextLine{};
 		float m_TypedCharacters{};
+		float m_WaitingTime{};
+		bool m_IsAutomatic{};
 		int m_SelectedChoice{};
 
 		Slot m_LeftSlot{};

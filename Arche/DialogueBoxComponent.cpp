@@ -40,6 +40,11 @@ namespace
 	{
 		return static_cast<int>(Time::GetInstance().GetTotal() / interval) % 2;
 	}
+
+	float GetReadingTime(const std::string& text)
+	{
+		return 1.f + 0.03f * static_cast<float>(text.size());
+	}
 }
 
 void DialogueBoxComponent::Initialize()
@@ -60,6 +65,13 @@ void DialogueBoxComponent::Update()
 	if (m_pLine && m_BoxSlide >= 1.f)
 		m_TypedCharacters += g_TypingSpeed * Time::GetInstance().GetDelta();
 
+	if (IsWaiting())
+	{
+		m_WaitingTime += Time::GetInstance().GetDelta();
+		if (m_IsAutomatic && m_WaitingTime > GetReadingTime(GetPageText()))
+			Confirm();
+	}
+
 	if (IsChoosing() && !m_Style.Chooser.empty())
 		ShowPortrait(m_pDialogue->GetSpeaker(m_Style.Chooser), {});
 
@@ -78,6 +90,7 @@ void DialogueBoxComponent::ShowLine()
 	m_TextLines = m_Style.pFont->Wrap(m_pLine->Text, renderer.GetResolution().x - (g_Margin + g_TextMargin) * 2);
 	m_FirstTextLine = 0;
 	m_TypedCharacters = 0.f;
+	m_WaitingTime = 0.f;
 	m_SelectedChoice = 0;
 
 	ShowPortrait(m_pDialogue->GetSpeaker(m_pLine->Speaker), m_pLine->Expression);
@@ -115,6 +128,7 @@ void DialogueBoxComponent::Confirm()
 	{
 		m_FirstTextLine += g_LinesPerPage;
 		m_TypedCharacters = 0.f;
+		m_WaitingTime = 0.f;
 	}
 	else if (IsChoosing())
 	{
@@ -145,9 +159,14 @@ std::string DialogueBoxComponent::GetPageText() const
 	return text;
 }
 
+size_t DialogueBoxComponent::GetTypedCount() const
+{
+	return std::min(static_cast<size_t>(m_TypedCharacters), GetPageText().size());
+}
+
 bool DialogueBoxComponent::IsTyping() const
 {
-	return m_TypedCharacters < static_cast<float>(GetPageText().size());
+	return GetTypedCount() < GetPageText().size();
 }
 
 bool DialogueBoxComponent::IsLastPage() const
@@ -241,19 +260,15 @@ void DialogueBoxComponent::RenderBox() const
 	const DialogueSpeaker& speaker{ m_pDialogue->GetSpeaker(m_pLine->Speaker) };
 
 	// The name overlaps the top of the box
-	const SDL_Rect plate{ box.x + g_Margin, box.y - 8, font.GetWidth(speaker.Name) + 16, 15 };
-	renderer.RenderRect(plate, m_Style.Box.Outline);
-	renderer.RenderRect({ plate.x + 1, plate.y + 1, plate.w - 2, plate.h - 2 }, m_Style.NamePlate);
-	font.Render(speaker.Name, { plate.x + 8, plate.y + 4 }, m_Style.Name);
-
-	std::string typedText{ GetPageText().substr(0, static_cast<size_t>(m_TypedCharacters)) };
-	glm::vec2 position{ box.x + g_TextMargin, box.y + 14 };
-	for (size_t end{ typedText.find('\n') }; !typedText.empty(); end = typedText.find('\n'))
+	if (!speaker.Name.empty())
 	{
-		font.Render(typedText.substr(0, end), position, speaker.TextColor);
-		position.y += static_cast<float>(g_LineHeight);
-		typedText.erase(0, end == std::string::npos ? end : end + 1);
+		const SDL_Rect plate{ box.x + g_Margin, box.y - 8, font.GetWidth(speaker.Name) + 16, 15 };
+		renderer.RenderRect(plate, m_Style.Box.Outline);
+		renderer.RenderRect({ plate.x + 1, plate.y + 1, plate.w - 2, plate.h - 2 }, m_Style.NamePlate);
+		font.Render(speaker.Name, { plate.x + 8, plate.y + 4 }, m_Style.Name);
 	}
+
+	RenderText({ box.x + g_TextMargin, box.y + 14 }, speaker.TextColor);
 
 	// A small arrow that asks to go on
 	if (!IsTyping() && !IsChoosing())
@@ -264,6 +279,34 @@ void DialogueBoxComponent::RenderBox() const
 		{
 			renderer.RenderRect({ box.x + box.w - 17 + row, arrowY + row, (arrowHeight - row) * 2 - 1, 1 }, m_Style.NamePlate);
 		}
+	}
+}
+
+void DialogueBoxComponent::RenderText(glm::vec2 position, const SDL_Color& color) const
+{
+	// Brackets that opened on an earlier page still count
+	bool isEmphasized{};
+	for (size_t i{}; i < m_FirstTextLine; ++i)
+	{
+		for (const char character : m_TextLines[i])
+			isEmphasized = character == '[' || (isEmphasized && character != ']');
+	}
+
+	const float left{ position.x };
+	const std::string text{ GetPageText().substr(0, GetTypedCount()) };
+	for (const char character : text)
+	{
+		if (character == '\n')
+		{
+			position = { left, position.y + static_cast<float>(g_LineHeight) };
+			continue;
+		}
+
+		isEmphasized = isEmphasized || character == '[';
+		const std::string letter{ character };
+		m_Style.pFont->Render(letter, position, isEmphasized ? m_Style.Emphasis : color);
+		position.x += static_cast<float>(m_Style.pFont->GetWidth(letter));
+		isEmphasized = isEmphasized && character != ']';
 	}
 }
 

@@ -10,6 +10,7 @@ using namespace arche;
 namespace
 {
 	const std::string g_Arrow{ "->" };
+	const std::string g_If{ " if " };
 
 	std::string Trim(const std::string& text)
 	{
@@ -30,9 +31,27 @@ namespace
 		line = Trim(line.substr(end + 1));
 		return content;
 	}
+
+	// Reads what comes after an arrow: a section, and maybe a condition
+	DialogueJump ParseJump(const std::string& text)
+	{
+		const size_t end{ text.find(g_If) };
+		if (end == std::string::npos) return { Trim(text) };
+
+		return { Trim(text.substr(0, end)), DialogueMemory::ParseCondition(text.substr(end + g_If.size())) };
+	}
 }
 
-DialogueScript::DialogueScript(const std::string& fullPath)
+DialogueScript::DialogueScript(const std::vector<std::string>& fullPaths)
+{
+	for (const std::string& fullPath : fullPaths)
+	{
+		AddFile(fullPath);
+	}
+	CheckSectionsExist();
+}
+
+void DialogueScript::AddFile(const std::string& fullPath)
 {
 	std::ifstream file{ fullPath };
 	if (!file)
@@ -49,7 +68,11 @@ DialogueScript::DialogueScript(const std::string& fullPath)
 		{
 			if (line.starts_with('#'))
 			{
-				pSection = &m_Sections[Trim(line.substr(1))];
+				const auto [it, isNew]{ m_Sections.try_emplace(Trim(line.substr(1))) };
+				if (!isNew)
+					throw std::runtime_error("There already is a section called " + it->first);
+
+				pSection = &it->second;
 				continue;
 			}
 
@@ -77,8 +100,6 @@ DialogueScript::DialogueScript(const std::string& fullPath)
 			throw std::runtime_error(fullPath + ", line " + std::to_string(lineNumber) + ": " + error.what());
 		}
 	}
-
-	CheckSectionsExist();
 }
 
 const DialogueSection& DialogueScript::GetSection(const std::string& name) const
@@ -93,7 +114,7 @@ const DialogueSection& DialogueScript::GetSection(const std::string& name) const
 DialogueStep DialogueScript::ParseStep(const std::string& line)
 {
 	if (line.starts_with(g_Arrow))
-		return DialogueJump{ Trim(line.substr(g_Arrow.size())) };
+		return ParseJump(line.substr(g_Arrow.size()));
 
 	if (line.starts_with('@'))
 		return ParseCommand(line);
@@ -109,13 +130,21 @@ DialogueChoice DialogueScript::ParseChoice(const std::string& line)
 
 	std::string text{ Trim(line.substr(1, arrow - 1)) };
 	const std::string mark{ TakeBrackets(text, '[', ']') };
-	return { mark, text, Trim(line.substr(arrow + g_Arrow.size())) };
+	const DialogueJump jump{ ParseJump(line.substr(arrow + g_Arrow.size())) };
+	return { mark, text, jump.Section, jump.Condition };
 }
 
 DialogueCommand DialogueScript::ParseCommand(const std::string& line)
 {
-	std::istringstream words{ line.substr(1) };
 	DialogueCommand command{};
+
+	// The word if can also be part of an argument with quotes
+	const size_t lastQuote{ line.rfind('"') };
+	const size_t end{ line.find(g_If, lastQuote == std::string::npos ? 0 : lastQuote) };
+	if (end != std::string::npos)
+		command.Condition = DialogueMemory::ParseCondition(line.substr(end + g_If.size()));
+
+	std::istringstream words{ line.substr(1, end == std::string::npos ? end : end - 1) };
 	words >> command.Name;
 
 	std::string argument{};

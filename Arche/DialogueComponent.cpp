@@ -1,5 +1,7 @@
 #include "DialogueComponent.h"
 
+#include <algorithm>
+#include <iterator>
 #include <stdexcept>
 
 using namespace arche;
@@ -12,43 +14,57 @@ void DialogueComponent::SetScript(DialogueScript script)
 
 void DialogueComponent::Start(const std::string& section)
 {
-	m_pSection = &m_Script.GetSection(section);
-	m_NextStep = 0;
+	m_Interrupted = {};
+	GoTo({ &m_Script.GetSection(section) });
+}
+
+void DialogueComponent::Interrupt(const std::string& section)
+{
+	if (m_Next.pSection)
+		m_Interrupted = { m_Next.pSection, m_Next.Step - 1 };
+
+	GoTo({ &m_Script.GetSection(section) });
+}
+
+void DialogueComponent::GoTo(const Bookmark& bookmark)
+{
+	m_Next = bookmark;
 	m_IsCommandDone = nullptr;
 	m_pLine = nullptr;
-	m_pChoices = nullptr;
+	m_Choices.clear();
 }
 
 void DialogueComponent::Update()
 {
 	// Go on until there is something to wait for
-	while (m_pSection && !m_pLine)
+	while (m_Next.pSection && !m_pLine)
 	{
 		if (m_IsCommandDone && !m_IsCommandDone()) return;
 		m_IsCommandDone = nullptr;
 
-		if (m_NextStep == m_pSection->size())
+		if (m_Next.Step == m_Next.pSection->size())
 		{
-			m_pSection = nullptr;
-			return;
+			GoTo(m_Interrupted);
+			m_Interrupted = {};
+			continue;
 		}
 
-		const DialogueStep& step{ (*m_pSection)[m_NextStep] };
-		++m_NextStep;
+		const DialogueStep& step{ (*m_Next.pSection)[m_Next.Step] };
+		++m_Next.Step;
 		std::visit([this](const auto& content) { Execute(content); }, step);
 	}
 }
 
 void DialogueComponent::Continue()
 {
-	if (!m_pChoices)
+	if (m_Choices.empty())
 		m_pLine = nullptr;
 }
 
 void DialogueComponent::Choose(size_t choiceIndex)
 {
-	if (m_pChoices)
-		Start(m_pChoices->at(choiceIndex).Section);
+	if (!m_Choices.empty())
+		GoTo({ &m_Script.GetSection(m_Choices.at(choiceIndex).Section) });
 }
 
 void DialogueComponent::CheckScript() const
@@ -73,8 +89,12 @@ void DialogueComponent::Execute(const DialogueLine& line)
 	m_pLine = &line;
 
 	// Choices show up together with the line before them
-	if (m_NextStep == m_pSection->size()) return;
-	m_pChoices = std::get_if<DialogueChoices>(&(*m_pSection)[m_NextStep]);
+	if (m_Next.Step == m_Next.pSection->size()) return;
+	const auto pChoices{ std::get_if<DialogueChoices>(&(*m_Next.pSection)[m_Next.Step]) };
+	if (!pChoices) return;
+
+	std::ranges::copy_if(*pChoices, std::back_inserter(m_Choices),
+		[this](const DialogueChoice& choice) { return m_Memory.Holds(choice.Condition); });
 }
 
 void DialogueComponent::Execute(const DialogueChoices&)
@@ -84,14 +104,17 @@ void DialogueComponent::Execute(const DialogueChoices&)
 
 void DialogueComponent::Execute(const DialogueCommand& command)
 {
+	if (!m_Memory.Holds(command.Condition)) return;
+
 	// Keep the condition apart until the handler is done, because the handler can start another section
-	const DialogueSection* pSection{ m_pSection };
+	const DialogueSection* pSection{ m_Next.pSection };
 	Condition isDone{ m_Commands.at(command.Name)(command.Arguments) };
-	if (m_pSection == pSection)
+	if (m_Next.pSection == pSection)
 		m_IsCommandDone = std::move(isDone);
 }
 
 void DialogueComponent::Execute(const DialogueJump& jump)
 {
-	Start(jump.Section);
+	if (m_Memory.Holds(jump.Condition))
+		GoTo({ &m_Script.GetSection(jump.Section) });
 }

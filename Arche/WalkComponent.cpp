@@ -59,9 +59,9 @@ void WalkComponent::Move(const glm::vec2& direction)
 	if (direction == glm::vec2{}) return;
 
 	// The world is seen at an angle, so walking up or down covers less of the screen
-	constexpr glm::vec2 speed{ 70.f, 58.f };
+	constexpr glm::vec2 normalSpeed{ 70.f, 58.f };
 
-	m_pOwner->GetTransform()->Translate(glm::normalize(direction) * speed * Time::GetInstance().GetDelta());
+	m_pOwner->GetTransform()->Translate(glm::normalize(direction) * normalSpeed * m_Speed * Time::GetInstance().GetDelta());
 
 	if (std::abs(direction.x) >= std::abs(direction.y))
 		m_Direction = direction.x > 0.f ? WalkDirection::Right : WalkDirection::Left;

@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "Component.h"
+#include "DialogueMemory.h"
 #include "DialogueScript.h"
 #include "DialogueSpeaker.h"
 
@@ -36,6 +37,10 @@ namespace arche
 
 		// Can also be used to leave a command that is still waiting
 		void Start(const std::string& section);
+
+		// Plays another section first. When that ends without going anywhere else, what it interrupted starts again.
+		void Interrupt(const std::string& section);
+
 		void Update() override;
 
 		// Goes on after a line without choices
@@ -45,11 +50,21 @@ namespace arche
 		// What is being said right now, or nullptr
 		const DialogueLine* GetLine() const { return m_pLine; }
 		// The choices that come with the line, or nullptr
-		const DialogueChoices* GetChoices() const { return m_pChoices; }
+		const DialogueChoices* GetChoices() const { return m_Choices.empty() ? nullptr : &m_Choices; }
 
 		const DialogueSpeaker& GetSpeaker(const std::string& name) const { return m_Speakers.at(name); }
 
+		// The conditions in the script are about this
+		DialogueMemory& GetMemory() { return m_Memory; }
+
 	private:
+		struct Bookmark
+		{
+			const DialogueSection* pSection{};
+			size_t Step{};
+		};
+
+		void GoTo(const Bookmark& bookmark);
 		void CheckScript() const;
 
 		void Execute(const DialogueLine& line);
@@ -61,11 +76,13 @@ namespace arche
 		std::unordered_map<std::string, DialogueSpeaker> m_Speakers{};
 		std::unordered_map<std::string, CommandHandler> m_Commands{};
 
-		const DialogueSection* m_pSection{};
-		size_t m_NextStep{};
+		DialogueMemory m_Memory{};
+
+		Bookmark m_Next{};
+		Bookmark m_Interrupted{};
 		Condition m_IsCommandDone{};
 
 		const DialogueLine* m_pLine{};
-		const DialogueChoices* m_pChoices{};
+		DialogueChoices m_Choices{}; // Only the ones that the player can pick
 	};
 }

@@ -26,7 +26,7 @@ namespace arche
 		BitmapFont& operator=(const BitmapFont&) = delete;
 		BitmapFont& operator=(BitmapFont&&) = delete;
 
-		void Render(const std::string& text, const glm::vec2& position, const SDL_Color& color) const;
+		void Render(const std::string& text, const glm::vec2& position, const SDL_Color& color, int scale = 1) const;
 
 		int GetWidth(const std::string& text) const;
 		int GetHeight() const { return m_Glyphs[0].h; }

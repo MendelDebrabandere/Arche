@@ -55,7 +55,7 @@ BitmapFont::BitmapFont(const std::string& fullPath)
 	SDL_FreeSurface(pSurface);
 }
 
-void BitmapFont::Render(const std::string& text, const glm::vec2& position, const SDL_Color& color) const
+void BitmapFont::Render(const std::string& text, const glm::vec2& position, const SDL_Color& color, int scale) const
 {
 	SDL_SetTextureColorMod(m_pTexture->GetSDLTexture(), color.r, color.g, color.b);
 	SDL_SetTextureAlphaMod(m_pTexture->GetSDLTexture(), color.a);
@@ -64,8 +64,8 @@ void BitmapFont::Render(const std::string& text, const glm::vec2& position, cons
 	for (const char character : text)
 	{
 		const SDL_Rect& glyph{ GetGlyph(character) };
-		Renderer::GetInstance().RenderTexture(*m_pTexture, x, position.y, static_cast<float>(glyph.w), static_cast<float>(glyph.h), &glyph);
-		x += static_cast<float>(glyph.w + g_LetterSpacing);
+		Renderer::GetInstance().RenderTexture(*m_pTexture, x, position.y, static_cast<float>(glyph.w * scale), static_cast<float>(glyph.h * scale), &glyph);
+		x += static_cast<float>((glyph.w + g_LetterSpacing) * scale);
 	}
 }
 

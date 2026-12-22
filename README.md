@@ -5,7 +5,9 @@ Arche is my own 2D game engine in C++20. It is small, clean, and built around th
 - Scenes made of game objects, components and parent-child transforms
 - Rippling reflections in wet ground, shadows, and rain
 - Characters that walk in four directions, by input or to a position, and slide along obstacles
+- Crowds that walk around whoever stands in their way
 - Dialogue with portraits, expressions and choices, written in plain text files
+- A dialogue memory that can be saved, so that conversations depend on what happened before
 - Screen fades
 - Physics with gravity, collisions, platforms and overlap events
 - Crisp pixel art: the game draws at its own low resolution, and the window shows it a whole number of times larger
@@ -58,7 +60,11 @@ GUARD (stern): Who goes there?
 ? [lie] Nobody -> nobody
 
 # friend
+-> party if trust >= 3
 GUARD: Then come in.
+
+# party
+GUARD: Everyone is waiting for you!
 ```
 
 `DialogueComponent` plays the file and `DialogueBoxComponent` shows it. The full format is explained in `DialogueScript.h`.

@@ -4,6 +4,8 @@
 #include <variant>
 #include <vector>
 
+#include "DialogueMemory.h"
+
 namespace arche
 {
 	struct DialogueLine
@@ -18,17 +20,20 @@ namespace arche
 		std::string Mark{};
 		std::string Text{};
 		std::string Section{}; // Where the dialogue goes on when this is picked
+		DialogueCondition Condition{}; // It is only offered when this holds
 	};
 
 	struct DialogueCommand
 	{
 		std::string Name{};
 		std::vector<std::string> Arguments{};
+		DialogueCondition Condition{}; // Without it, this always happens
 	};
 
 	struct DialogueJump
 	{
 		std::string Section{};
+		DialogueCondition Condition{}; // Without it, the dialogue just goes on with the next step
 	};
 
 	using DialogueChoices = std::vector<DialogueChoice>;
@@ -36,31 +41,37 @@ namespace arche
 	using DialogueSection = std::vector<DialogueStep>;
 
 	/**
-	 * A conversation, read from a text file that is easy to write by hand:
+	 * A conversation, read from text files that are easy to write by hand:
 	 *
 	 * // A note for the writer
 	 * # greeting                          starts a section
 	 * @walk guard gate                    a command for the game, "with quotes" around longer arguments
+	 * @open gate if trust >= 3             a command that only happens if the DialogueMemory holds this
 	 * GUARD (stern): Who goes there?      a line, with an optional expression
 	 * ? [honest] A friend -> friend       a choice, with a mark and the section it leads to
 	 * ? [lie] Nobody -> nobody
+	 * ? [lie] Me again -> friend if met_guard
 	 *
 	 * # friend
 	 * GUARD: Then come in.
-	 * -> inside                           goes on in another section
+	 * -> party if trust >= 3              goes on in another section, with a condition too
+	 * -> inside
 	 */
 	class DialogueScript final
 	{
 	public:
 		DialogueScript() = default;
 
-		// Throws an error with the line number when something in the file is wrong
-		explicit DialogueScript(const std::string& fullPath);
+		// The files can use each other's sections.
+		// Throws an error with the line number when something in a file is wrong.
+		explicit DialogueScript(const std::vector<std::string>& fullPaths);
 
 		const DialogueSection& GetSection(const std::string& name) const;
 		const std::unordered_map<std::string, DialogueSection>& GetSections() const { return m_Sections; }
 
 	private:
+		void AddFile(const std::string& fullPath);
+
 		static DialogueStep ParseStep(const std::string& line);
 		static DialogueChoice ParseChoice(const std::string& line);
 		static DialogueCommand ParseCommand(const std::string& line);

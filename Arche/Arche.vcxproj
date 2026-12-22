@@ -267,6 +267,9 @@
     <ClInclude Include="DialogueSpeaker.h" />
     <ClInclude Include="DialogueComponent.h" />
     <ClInclude Include="DialogueBoxComponent.h" />
+    <ClInclude Include="DialogueMemory.h" />
+    <ClInclude Include="CrowdWalkerComponent.h" />
+    <ClInclude Include="GlideComponent.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ColliderComponent.cpp" />
@@ -302,6 +305,9 @@
     <ClCompile Include="DialogueScript.cpp" />
     <ClCompile Include="DialogueComponent.cpp" />
     <ClCompile Include="DialogueBoxComponent.cpp" />
+    <ClCompile Include="DialogueMemory.cpp" />
+    <ClCompile Include="CrowdWalkerComponent.cpp" />
+    <ClCompile Include="GlideComponent.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

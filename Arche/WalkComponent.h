@@ -55,6 +55,9 @@ namespace arche
 		// How much ground the owner takes up, with its position in the middle
 		void SetFootprint(const glm::vec2& size) { m_Footprint = size; }
 
+		// 1 is a normal walk, and 2 is twice as fast
+		void SetSpeed(float speed) { m_Speed = speed; }
+
 		// How many frames one direction has, and how long each of them shows
 		void SetAnimation(int frameCount, float frameTime);
 
@@ -71,6 +74,7 @@ namespace arche
 		glm::vec2 m_Footprint{ 12.f, 4.f };
 
 		WalkDirection m_Direction{ WalkDirection::Down };
+		float m_Speed{ 1.f };
 		int m_FrameCount{ 4 };
 		float m_FrameTime{ 0.13f };
 
