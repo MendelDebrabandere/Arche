@@ -262,6 +262,11 @@
     <ClInclude Include="RainComponent.h" />
     <ClInclude Include="WalkComponent.h" />
     <ClInclude Include="FadeComponent.h" />
+    <ClInclude Include="Panel.h" />
+    <ClInclude Include="DialogueScript.h" />
+    <ClInclude Include="DialogueSpeaker.h" />
+    <ClInclude Include="DialogueComponent.h" />
+    <ClInclude Include="DialogueBoxComponent.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ColliderComponent.cpp" />
@@ -293,6 +298,10 @@
     <ClCompile Include="RainComponent.cpp" />
     <ClCompile Include="WalkComponent.cpp" />
     <ClCompile Include="FadeComponent.cpp" />
+    <ClCompile Include="Panel.cpp" />
+    <ClCompile Include="DialogueScript.cpp" />
+    <ClCompile Include="DialogueComponent.cpp" />
+    <ClCompile Include="DialogueBoxComponent.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -5,6 +5,7 @@ Arche is my own 2D game engine in C++20. It is small, clean, and built around th
 - Scenes made of game objects, components and parent-child transforms
 - Rippling reflections in wet ground, shadows, and rain
 - Characters that walk in four directions, by input or to a position
+- Dialogue with portraits, expressions and choices, written in plain text files
 - Screen fades
 - Physics with gravity, collisions, platforms and overlap events
 - Crisp pixel art: the game draws at its own low resolution, and the window shows it a whole number of times larger
@@ -45,6 +46,22 @@ engine.Run();
 ```
 
 The Minigin-BubbleBobble branch below is a complete game to look at.
+
+## Writing dialogue
+A conversation is a text file. The game adds its own speakers and commands, and the engine tells you which line is wrong if there is a mistake.
+
+```
+# greeting
+@walk guard gate
+GUARD (stern): Who goes there?
+? [honest] A friend -> friend
+? [lie] Nobody -> nobody
+
+# friend
+GUARD: Then come in.
+```
+
+`DialogueComponent` plays the file and `DialogueBoxComponent` shows it. The full format is explained in `DialogueScript.h`.
 
 ## History
 The engine started as Minigin, my project for the Programming 4 course at DAE, with a partial remake of Bubble Bobble as the game. That version is finished: play it from the [v1.1 release](https://github.com/MendelDebrabandere/Arche/releases/tag/v1.1), or read the code on the [Minigin-BubbleBobble branch](https://github.com/MendelDebrabandere/Arche/tree/Minigin-BubbleBobble).

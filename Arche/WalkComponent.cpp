@@ -40,6 +40,12 @@ void WalkComponent::Update()
 	m_Input = {};
 }
 
+void WalkComponent::Face(WalkDirection direction)
+{
+	m_Direction = direction;
+	Animate(false);
+}
+
 void WalkComponent::SetAnimation(int frameCount, float frameTime)
 {
 	m_FrameCount = frameCount;

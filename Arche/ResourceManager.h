@@ -19,6 +19,8 @@ namespace arche
 
 		void CheckForDeletedTextures();
 
+		std::string GetFullPath(const std::string& file) const { return m_dataPath + file; }
+
 		std::shared_ptr<Texture2D> LoadTexture(const std::string& file);
 		std::shared_ptr<Font> LoadFont(const std::string& file, unsigned int size);
 		std::shared_ptr<BitmapFont> LoadBitmapFont(const std::string& file);

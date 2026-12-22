@@ -40,6 +40,9 @@
     <Filter Include="Events">
       <UniqueIdentifier>{0e049217-7433-43fe-999e-8b81b6f705e0}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Dialogue">
+      <UniqueIdentifier>{3f0d7c52-8c1b-4b3e-9d55-6a1f0c2e7b94}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Command.h">
@@ -156,6 +159,21 @@
     <ClInclude Include="FadeComponent.h">
       <Filter>Component</Filter>
     </ClInclude>
+    <ClInclude Include="Panel.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="DialogueScript.h">
+      <Filter>Dialogue</Filter>
+    </ClInclude>
+    <ClInclude Include="DialogueSpeaker.h">
+      <Filter>Dialogue</Filter>
+    </ClInclude>
+    <ClInclude Include="DialogueComponent.h">
+      <Filter>Dialogue</Filter>
+    </ClInclude>
+    <ClInclude Include="DialogueBoxComponent.h">
+      <Filter>Dialogue</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="InputManager.cpp">
@@ -244,6 +262,18 @@
     </ClCompile>
     <ClCompile Include="FadeComponent.cpp">
       <Filter>Component</Filter>
+    </ClCompile>
+    <ClCompile Include="Panel.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="DialogueScript.cpp">
+      <Filter>Dialogue</Filter>
+    </ClCompile>
+    <ClCompile Include="DialogueComponent.cpp">
+      <Filter>Dialogue</Filter>
+    </ClCompile>
+    <ClCompile Include="DialogueBoxComponent.cpp">
+      <Filter>Dialogue</Filter>
     </ClCompile>
   </ItemGroup>
 </Project>

@@ -27,6 +27,9 @@ void GameObject::FixedUpdate()
 
 void GameObject::Update()
 {
+	// Destroyed objects are only removed at the end of the frame, but they shouldn't do anything anymore
+	if (m_IsMarkedDead) return;
+
 	for (size_t i{}; i < m_Components.size(); ++i)
 	{
 		m_Components[i]->Update();

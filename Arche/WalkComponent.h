@@ -42,7 +42,8 @@ namespace arche
 		void WalkTo(const glm::vec2& position) { m_Destination = position; }
 		bool HasArrived() const { return !m_Destination.has_value(); }
 
-		void Face(WalkDirection direction) { m_Direction = direction; }
+		// Stands still, looking this way
+		void Face(WalkDirection direction);
 
 		// Walk doesn't leave this area, but WalkTo can
 		void SetBounds(const SDL_FRect& bounds) { m_Bounds = bounds; }
