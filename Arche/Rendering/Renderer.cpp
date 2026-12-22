@@ -96,8 +96,7 @@ SDL_Point arche::Renderer::ToScreen(const glm::vec2& position) const
 	return { screen.x, screen.y };
 }
 
-void arche::Renderer::ToggleFullscreen() const
+void arche::Renderer::SetFullscreen(bool isFullscreen) const
 {
-	const bool isFullscreen{ (SDL_GetWindowFlags(m_window) & SDL_WINDOW_FULLSCREEN_DESKTOP) != 0 };
-	SDL_SetWindowFullscreen(m_window, isFullscreen ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP);
+	SDL_SetWindowFullscreen(m_window, isFullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
 }

@@ -1,4 +1,5 @@
 #pragma once
+#include <filesystem>
 #include <limits>
 #include <string>
 #include <unordered_map>
@@ -36,12 +37,14 @@ namespace arche
 
 		int Get(const std::string& fact) const;
 		bool Has(const std::string& fact) const { return Get(fact) > 0; }
+		// Also true for a fact that was set to 0
+		bool Knows(const std::string& fact) const { return m_Facts.contains(fact); }
 		void Set(const std::string& fact, int value = 1) { m_Facts[fact] = value; }
 		void Clear() { m_Facts.clear(); }
 
-		void Save(const std::string& fullPath) const;
+		void Save(const std::filesystem::path& fullPath) const;
 		// Returns false when there is nothing to load
-		bool Load(const std::string& fullPath);
+		bool Load(const std::filesystem::path& fullPath);
 
 	private:
 		std::unordered_map<std::string, int> m_Facts{};

@@ -50,6 +50,10 @@ namespace arche
 		void Confirm();
 		void MoveSelection(int amount);
 
+		// In letters per second
+		void SetTypingSpeed(float speed) { m_TypingSpeed = speed; }
+		// Turn this off for players who can't read letters that move
+		void SetHasMotion(bool hasMotion) { m_HasMotion = hasMotion; }
 		// Goes on by itself once there was enough time to read the text
 		void SetAutomatic(bool isAutomatic) { m_IsAutomatic = isAutomatic; }
 
@@ -106,6 +110,8 @@ namespace arche
 
 		DialogueComponent* m_pDialogue{};
 		DialogueStyle m_Style{};
+		float m_TypingSpeed{ 45.f };
+		bool m_HasMotion{ true };
 
 		const DialogueLine* m_pLine{};
 		std::vector<Letter> m_Letters{};

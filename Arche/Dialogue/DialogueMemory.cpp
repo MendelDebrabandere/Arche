@@ -61,7 +61,7 @@ int DialogueMemory::Get(const std::string& fact) const
 	return it == m_Facts.end() ? 0 : it->second;
 }
 
-void DialogueMemory::Save(const std::string& fullPath) const
+void DialogueMemory::Save(const std::filesystem::path& fullPath) const
 {
 	std::ofstream file{ fullPath };
 	for (const auto& [fact, value] : m_Facts)
@@ -69,10 +69,10 @@ void DialogueMemory::Save(const std::string& fullPath) const
 		file << fact << ' ' << value << '\n';
 	}
 	if (!file)
-		throw std::runtime_error("Failed to save: " + fullPath);
+		throw std::runtime_error("Failed to save: " + fullPath.string());
 }
 
-bool DialogueMemory::Load(const std::string& fullPath)
+bool DialogueMemory::Load(const std::filesystem::path& fullPath)
 {
 	std::ifstream file{ fullPath };
 	if (!file) return false;

@@ -23,7 +23,6 @@ namespace
 	constexpr int g_TextMargin{ 12 };
 	constexpr int g_LineHeight{ 13 };
 	constexpr size_t g_LinesPerPage{ 3 };
-	constexpr float g_TypingSpeed{ 45.f };
 	constexpr float g_SlideSpeed{ 4.f };
 	constexpr float g_FocusSpeed{ 6.f };
 
@@ -153,7 +152,7 @@ void DialogueBoxComponent::Update()
 	if (m_pLine && m_BoxSlide >= 1.f)
 	{
 		const float timeBefore{ m_TypingTime };
-		m_TypingTime += g_TypingSpeed * Time::GetInstance().GetDelta();
+		m_TypingTime += m_TypingSpeed * Time::GetInstance().GetDelta();
 		PlayVoice(timeBefore);
 	}
 
@@ -501,9 +500,10 @@ void DialogueBoxComponent::RenderText(const glm::vec2& position) const
 		if (letter.Page != m_Page || letter.TypingTime > m_TypingTime) continue;
 
 		const int index{ static_cast<int>(i) };
-		const float age{ (m_TypingTime - letter.TypingTime) / g_TypingSpeed };
-		const char character{ GetShownCharacter(letter.Character, letter.Motion, index) };
-		m_Style.pFont->Render({ character }, position + letter.Position + GetMotionOffset(letter.Motion, index, age), letter.Color);
+		const float age{ (m_TypingTime - letter.TypingTime) / m_TypingSpeed };
+		const TextMotion motion{ m_HasMotion ? letter.Motion : TextMotion::None };
+		const char character{ GetShownCharacter(letter.Character, motion, index) };
+		m_Style.pFont->Render({ character }, position + letter.Position + GetMotionOffset(motion, index, age), letter.Color);
 	}
 }
 

@@ -48,7 +48,7 @@ namespace arche
 		SDL_Renderer* GetSDLRenderer() const { return m_renderer; }
 
 		const glm::ivec2& GetResolution() const { return m_resolution; }
-		void ToggleFullscreen() const;
+		void SetFullscreen(bool isFullscreen) const;
 
 		const SDL_Color& GetBackgroundColor() const { return m_clearColor; }
 		void SetBackgroundColor(const SDL_Color& color) { m_clearColor = color; }
