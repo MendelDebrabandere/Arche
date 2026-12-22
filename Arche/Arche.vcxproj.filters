@@ -97,7 +97,7 @@
     <ClInclude Include="Input\InputManager.h">
       <Filter>Input</Filter>
     </ClInclude>
-    <ClInclude Include="Input\XBox360Controller.h">
+    <ClInclude Include="Input\GameController.h">
       <Filter>Input</Filter>
     </ClInclude>
     <ClInclude Include="Movement\CrowdWalkerComponent.h">
@@ -217,7 +217,7 @@
     <ClCompile Include="Input\InputManager.cpp">
       <Filter>Input</Filter>
     </ClCompile>
-    <ClCompile Include="Input\XBox360Controller.cpp">
+    <ClCompile Include="Input\GameController.cpp">
       <Filter>Input</Filter>
     </ClCompile>
     <ClCompile Include="Movement\CrowdWalkerComponent.cpp">

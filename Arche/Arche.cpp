@@ -37,7 +37,7 @@ Arche::Arche(const std::string& dataPath, const std::string& windowTitle, const 
 	// Without this, Windows stretches the window on screens with display scaling and blurs the pixels
 	SDL_SetHint(SDL_HINT_WINDOWS_DPI_AWARENESS, "permonitorv2");
 
-	if (SDL_Init(SDL_INIT_VIDEO) != 0) 
+	if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) 
 	{
 		throw std::runtime_error(std::string("SDL_Init Error: ") + SDL_GetError());
 	}
@@ -66,7 +66,7 @@ Arche::Arche(const std::string& dataPath, const std::string& windowTitle, const 
 Arche::~Arche()
 {
 	// Everything that holds SDL resources has to let go of them before SDL shuts down
-	InputManager::GetInstance().RemoveAllInputs();
+	InputManager::GetInstance().Destroy();
 	SceneManager::GetInstance().RemoveAllScenes();
 	ResourceManager::GetInstance().Destroy();
 	ServiceLocator::RegisterSoundSystem(nullptr);

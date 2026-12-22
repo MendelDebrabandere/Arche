@@ -13,7 +13,7 @@ Arche is my own 2D game engine in C++20. It is small, clean, and built around th
 - Crisp pixel art: the game draws at its own low resolution, and the window shows it a whole number of times larger
 - A camera that follows an object, layers that draw closer objects in front, and parallax scrolling
 - Sprite animation, textures, and text from font files or pixel fonts
-- Keyboard and controller input through commands
+- Keyboard and controller input through commands, for any brand of controller, and the device that was used last to show the right buttons
 - Events through an event queue, subjects and observers
 - Overlapping sounds, loops that fade into each other, and a volume for music, ambience, effects and voices each. Sound runs on its own thread, behind a service locator.
 - Talking sounds and footsteps that follow the text and the walking animation

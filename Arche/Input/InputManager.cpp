@@ -1,4 +1,3 @@
-#include <SDL.h>
 #include "Arche/Input/InputManager.h"
 
 using namespace arche;
@@ -7,27 +6,26 @@ bool InputManager::ProcessInput()
 {
 	m_RetiredCommands.clear();
 
-	//Keyboard part
 	SDL_Event e;
 	while (SDL_PollEvent(&e))
 	{
-		if (e.type == SDL_QUIT)
+		switch (e.type)
 		{
+		case SDL_QUIT:
 			return false;
-		}
-
-		//Only key events have a key, and repeats of a held down key don't count
-		if ((e.type != SDL_KEYDOWN && e.type != SDL_KEYUP) || e.key.repeat != 0)
-			continue;
-
-		const SDL_Keycode key{ e.key.keysym.sym };
-
-		//Keyboard OnDown and OnRelease
-		const InputType type{ e.type == SDL_KEYDOWN ? InputType::OnDown : InputType::OnRelease };
-		const auto it{ m_KeyboardActionMap.find(InputDataKeyboard{ static_cast<unsigned int>(key), type }) };
-		if (it != m_KeyboardActionMap.end())
-		{
-			it->second->Execute();
+		case SDL_KEYDOWN:
+		case SDL_KEYUP:
+			HandleKey(e.key);
+			break;
+		//Also happens at the start for the controllers that are already there
+		case SDL_CONTROLLERDEVICEADDED:
+			m_ControllerPtrs.push_back(std::make_unique<GameController>(e.cdevice.which));
+			break;
+		case SDL_CONTROLLERDEVICEREMOVED:
+			std::erase_if(m_ControllerPtrs, [&e](const auto& pController) { return pController->GetId() == e.cdevice.which; });
+			break;
+		default:
+			break;
 		}
 	}
 
@@ -43,24 +41,7 @@ bool InputManager::ProcessInput()
 		}
 	}
 
-	//Controller part
-	for (auto& controller: m_ControllerPtrs)
-	{
-		controller->Update();
-
-		for (auto& mapPair: m_ControllerActionMap)
-		{
-			if (mapPair.first.controllerID == controller->GetIdx())
-			{
-				if ((mapPair.first.type == InputType::OnDown && controller->IsDown(mapPair.first.button)) ||
-					(mapPair.first.type == InputType::Pressed && controller->IsPressed(mapPair.first.button)) ||
-					(mapPair.first.type == InputType::OnRelease && controller->IsUp(mapPair.first.button)))
-				{
-					commands.push_back(mapPair.second.get());
-				}
-			}
-		}
-	}
+	UpdateControllers(commands);
 
 	m_InputsRemoved = false;
 	for (Command* pCommand : commands)
@@ -75,48 +56,49 @@ bool InputManager::ProcessInput()
 	return true;
 }
 
-XBox360Controller* InputManager::GetController(unsigned int controllerIdx)
+void InputManager::HandleKey(const SDL_KeyboardEvent& event)
 {
-	for (auto& controller: m_ControllerPtrs)
+	//Repeats of a held down key don't count
+	if (event.repeat != 0) return;
+
+	m_LastDevice = InputDevice::Keyboard;
+
+	const InputType type{ event.type == SDL_KEYDOWN ? InputType::OnDown : InputType::OnRelease };
+	const auto it{ m_KeyboardActionMap.find({ static_cast<unsigned int>(event.keysym.sym), type }) };
+	if (it != m_KeyboardActionMap.end())
 	{
-		if (controller->GetIdx() == controllerIdx)
-		{
-			return controller.get();
-		}
+		it->second->Execute();
 	}
-	return nullptr;
 }
 
-
-void InputManager::AddControllerCommand(XBox360Controller::ControllerButton button, unsigned int controllerID, InputType type, std::unique_ptr<Command> pCommand)
+void InputManager::UpdateControllers(std::vector<Command*>& commands)
 {
-	//does controller exist yet?
-	bool doesControllerExist{ false };
-	for (const auto& controller : m_ControllerPtrs)
+	for (const auto& pController : m_ControllerPtrs)
 	{
-		if (controller->GetIdx() == controllerID)
+		pController->Update();
+		if (pController->IsAnyPressed())
+			m_LastDevice = pController->IsPlayStation() ? InputDevice::PlayStationController : InputDevice::Controller;
+
+		for (const auto& [input, pCommand] : m_ControllerActionMap)
 		{
-			doesControllerExist = true;
-			break;
+			if ((input.type == InputType::OnDown && pController->IsDown(input.button)) ||
+				(input.type == InputType::Pressed && pController->IsPressed(input.button)) ||
+				(input.type == InputType::OnRelease && pController->IsUp(input.button)))
+			{
+				commands.push_back(pCommand.get());
+			}
 		}
 	}
+}
 
-	if (doesControllerExist == false)
-	{
-		//make new controller
-		m_ControllerPtrs.push_back(std::make_unique<XBox360Controller>(controllerID));
-	}
-
-	//make the action and add it to the map
-	InputDataController inputData{ controllerID, button, type };
-	m_ControllerActionMap.insert(std::pair(inputData, std::move(pCommand)));
+void InputManager::AddControllerCommand(SDL_GameControllerButton button, InputType type, std::unique_ptr<Command> pCommand)
+{
+	m_ControllerActionMap.insert({ InputDataController{ button, type }, std::move(pCommand) });
 }
 
 void InputManager::AddKeyboardCommand(unsigned int keyboardKey, InputType type, std::unique_ptr<Command> pCommand)
 {
-	//make the action and add it to the map
-	InputDataKeyboard inputData{ keyboardKey, type };
-	m_KeyboardActionMap.insert(std::pair(inputData, std::move(pCommand)));
+	m_KeyboardActionMap.insert({ InputDataKeyboard{ keyboardKey, type }, std::move(pCommand) });
 }
 
 bool InputManager::IsKeyboardKeyDown(unsigned int keyboardKey) const
@@ -135,4 +117,10 @@ void InputManager::RemoveAllInputs()
 	m_KeyboardActionMap.clear();
 	m_ControllerActionMap.clear();
 	m_InputsRemoved = true;
+}
+
+void InputManager::Destroy()
+{
+	RemoveAllInputs();
+	m_ControllerPtrs.clear();
 }
