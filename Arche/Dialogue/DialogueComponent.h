@@ -1,4 +1,5 @@
 #pragma once
+#include <deque>
 #include <functional>
 #include <string>
 #include <unordered_map>
@@ -12,6 +13,15 @@
 
 namespace arche
 {
+	// Something that was said, or an answer that the player picked
+	struct DialogueRecord
+	{
+		std::string Speaker{}; // Who said it, or picked it
+		std::string Name{}; // What they were called at that moment
+		std::string Text{}; // Without the tags
+		bool IsAnswer{};
+	};
+
 	/**
 	 * Plays a dialogue script. It knows what is being said, and leaves showing it to the DialogueBoxComponent.
 	 */
@@ -24,6 +34,8 @@ namespace arche
 
 		void AddSpeaker(const std::string& name, const DialogueSpeaker& speaker) { m_Speakers[name] = speaker; }
 		void AddCommand(const std::string& name, const CommandHandler& handler) { m_Commands[name] = handler; }
+		// This speaker is called something else until the memory has the fact, for people whose name isn't known yet
+		void SetStranger(const std::string& speaker, const std::string& fact, const std::string& description);
 		// For the {tags} in the lines, see ParseStyledText
 		void AddTextStyle(const std::string& name, const TextStyle& style) { m_TextStyles[name] = style; }
 
@@ -44,7 +56,8 @@ namespace arche
 
 		// Goes on after a line without choices
 		void Continue();
-		void Choose(size_t choiceIndex);
+		// Whoever picks it is only for the history
+		void Choose(size_t choiceIndex, const std::string& speaker = {});
 
 		// What is being said right now, or nullptr
 		const DialogueLine* GetLine() const { return m_pLine; }
@@ -52,7 +65,13 @@ namespace arche
 		const DialogueChoices* GetChoices() const { return m_Choices.empty() ? nullptr : &m_Choices; }
 
 		const DialogueSpeaker& GetSpeaker(const std::string& name) const { return m_Speakers.at(name); }
+		// What to call this speaker right now
+		const std::string& GetName(const std::string& speaker) const;
 		const TextStyles& GetTextStyles() const { return m_TextStyles; }
+
+		// The last things that were said, with the newest at the end
+		const std::deque<DialogueRecord>& GetHistory() const { return m_History; }
+		void ClearHistory() { m_History.clear(); }
 
 		// The conditions in the script are about this
 		DialogueMemory& GetMemory() { return m_Memory; }
@@ -64,7 +83,14 @@ namespace arche
 			size_t Step{};
 		};
 
+		struct Stranger
+		{
+			std::string Fact{};
+			std::string Description{};
+		};
+
 		void GoTo(const Bookmark& bookmark);
+		void Record(const std::string& speaker, const std::string& text, bool isAnswer);
 		void CheckScript() const;
 		void CheckLine(const DialogueLine& line) const;
 
@@ -75,6 +101,7 @@ namespace arche
 
 		DialogueScript m_Script{};
 		std::unordered_map<std::string, DialogueSpeaker> m_Speakers{};
+		std::unordered_map<std::string, Stranger> m_Strangers{};
 		std::unordered_map<std::string, CommandHandler> m_Commands{};
 		TextStyles m_TextStyles{};
 
@@ -86,5 +113,6 @@ namespace arche
 
 		const DialogueLine* m_pLine{};
 		DialogueChoices m_Choices{}; // Only the ones that the player can pick
+		std::deque<DialogueRecord> m_History{};
 	};
 }

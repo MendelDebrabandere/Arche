@@ -14,7 +14,7 @@ Arche is my own 2D game engine in C++20. It is small, clean, and built around th
 - **Effects**: rippling reflections in water and wet ground, shadows, rain, and screen fades
 - **Movement seen from above**: walking in four directions by input or to a position, sliding along obstacles, crowds that walk around whoever stands in their way, and a signal for every footstep
 - **Physics seen from the side**: gravity, collisions, one-way platforms and overlap events, at a fixed time step
-- **Dialogue** in plain text files, with portraits, expressions, choices, talking sounds and words that move or change color, and a memory that can be saved so that conversations depend on what happened before
+- **Dialogue** in plain text files, with portraits, expressions, choices, talking sounds and words that move or change color, a history to read back, and a memory that can be saved so that conversations depend on what happened before
 - **Input** from the keyboard and any brand of controller through commands, also when it is connected later, and the device that was used last to show the right buttons
 - **Events** through an event queue, subjects and observers
 - **Sound** on its own thread, behind a service locator: sounds that play over each other, loops that fade into each other, and a volume each for music, ambience, effects and voices

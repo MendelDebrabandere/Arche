@@ -232,6 +232,50 @@ TEST("A conversation can be interrupted before its first line")
 	CHECK(talk.GoOn() == "One");
 }
 
+TEST("The history has what was said and picked, without tags")
+{
+	Conversation talk{ "# empty" };
+	talk.pDialogue->AddTextStyle("loud", {});
+	talk.pDialogue->SetScript(MakeScript("# a\nA: {loud Well}?\n? Yes -> yes\n# yes\nB: Good"));
+	talk.pDialogue->Start("a");
+	talk.Listen();
+	talk.pDialogue->Choose(0, "A");
+	talk.Listen();
+
+	const auto& history{ talk.pDialogue->GetHistory() };
+	CHECK(history.size() == 3);
+	CHECK(history[0].Text == "Well?" && history[0].Speaker == "A" && !history[0].IsAnswer);
+	CHECK(history[1].Text == "Yes" && history[1].IsAnswer);
+	CHECK(history[2].Text == "Good" && history[2].Speaker == "B");
+}
+
+TEST("A line that starts again after an interruption is in the history once")
+{
+	Conversation talk{ "# a\nA: One" };
+	talk.pDialogue->Start("a");
+	talk.Listen();
+	talk.pDialogue->Start("a");
+	talk.Listen();
+	CHECK(talk.pDialogue->GetHistory().size() == 1);
+}
+
+TEST("A stranger gets their name once the memory knows it")
+{
+	Conversation talk{ "# empty" };
+	talk.pDialogue->AddSpeaker("C", { .Name = "Cleo" });
+	talk.pDialogue->SetStranger("C", "knows_cleo", "A girl");
+	talk.pDialogue->SetScript(MakeScript("# a\nC: Hi\n@remember knows_cleo\nC: I'm Cleo"));
+	talk.pDialogue->Start("a");
+	talk.Listen();
+	CHECK(talk.pDialogue->GetName("C") == "A girl");
+	talk.GoOn();
+	CHECK(talk.pDialogue->GetName("C") == "Cleo");
+
+	// What was said before keeps the name from that moment
+	CHECK(talk.pDialogue->GetHistory()[0].Name == "A girl");
+	CHECK(talk.pDialogue->GetHistory()[1].Name == "Cleo");
+}
+
 TEST("Tags in the text change the letters inside them")
 {
 	const TextStyles styles{ { "loud", { .Motion = TextMotion::Shake } } };

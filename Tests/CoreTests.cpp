@@ -40,6 +40,7 @@ TEST("No time goes by while the game is paused")
 	SDL_Delay(100);
 	time.Update();
 	CHECK(time.GetDelta() == 0.f);
+	CHECK(time.GetRealDelta() > 0.f);
 
 	// The pause doesn't count afterwards either
 	time.SetPaused(false);

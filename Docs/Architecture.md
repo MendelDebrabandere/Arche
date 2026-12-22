@@ -80,6 +80,8 @@ flowchart LR
 - **A mistake is found at the start.** A missing section, an unknown speaker or a condition that isn't complete throws an error with the file and line, before anyone has to play up to that point.
 - **A step is a `std::variant`** of a line, choices, a command or a jump. `std::visit` doesn't compile when one of them isn't handled.
 - **A command returns a condition** when it takes time. `@walk machine` returns "has she arrived?", and the conversation waits for it. This makes small cutscenes possible without threads or coroutines.
+- **`DialogueComponent` keeps the last lines and answers**, each with what the speaker was called at that moment. The game decides how to show them.
+- **A stranger is a speaker with a description instead of a name**, until the memory has a certain fact.
 - **Tags in the text**, such as `{happy Listen!}`, name a style that the game chose. The text says what a word means, and the game decides whether it shakes, waves or changes color. The tags are checked at the start too.
 - **What is said is separate from how it looks**, so the tests can play a conversation without drawing anything.
 

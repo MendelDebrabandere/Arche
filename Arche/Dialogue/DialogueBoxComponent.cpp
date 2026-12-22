@@ -281,7 +281,7 @@ void DialogueBoxComponent::Confirm()
 	}
 	else if (IsChoosing())
 	{
-		m_pDialogue->Choose(m_SelectedChoice);
+		m_pDialogue->Choose(m_SelectedChoice, m_Style.Chooser);
 		m_HasGoneOn = true;
 	}
 	else
@@ -452,7 +452,7 @@ void DialogueBoxComponent::RenderBox() const
 	const DialogueSpeaker& speaker{ GetSpeaker() };
 
 	RenderEdge(box, speaker);
-	if (!speaker.Name.empty())
+	if (!m_pDialogue->GetName(m_pLine->Speaker).empty())
 		RenderNamePlate(box, speaker);
 	RenderText({ box.x + g_TextMargin, box.y + 14 });
 
@@ -494,14 +494,15 @@ void DialogueBoxComponent::RenderNamePlate(const SDL_Rect& box, const DialogueSp
 	// The name overlaps the top of the box, on the side of whoever has it
 	constexpr int height{ 15 };
 	const BitmapFont& font{ *m_Style.pFont };
-	const int width{ font.GetWidth(speaker.Name) + 16 };
+	const std::string& name{ m_pDialogue->GetName(m_pLine->Speaker) };
+	const int width{ font.GetWidth(name) + 16 };
 	const bool isOnRight{ speaker.pPortrait && !speaker.pPortrait->IsOnLeft };
 	const int x{ isOnRight ? box.x + box.w - g_Margin - width - height / 3 : box.x + g_Margin };
 
 	const SDL_Rect plate{ x, box.y - 9, width, height };
 	RenderSlantedRect({ plate.x - 1, plate.y - 1, plate.w + 2, plate.h + 2 }, m_Style.Box.Outline);
 	RenderSlantedRect(plate, speaker.Accent);
-	font.Render(speaker.Name, { plate.x + 10, plate.y + 4 }, m_Style.Name);
+	font.Render(name, { plate.x + 10, plate.y + 4 }, m_Style.Name);
 }
 
 void DialogueBoxComponent::RenderText(const glm::vec2& position) const

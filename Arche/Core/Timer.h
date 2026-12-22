@@ -21,11 +21,14 @@ namespace arche
 
 		float GetFixedTimeStep() const { return m_FixedTimeStep; }
 		float GetDelta() const { return m_DeltaTime; }
+		// Also goes on during a pause, for the menu that is open then
+		float GetRealDelta() const { return m_RealDeltaTime; }
 		float GetTotal() const { return static_cast<float>(m_TotalTime); }
 	private:
 		std::chrono::steady_clock::time_point m_LastTime{};
 
 		float m_DeltaTime{};
+		float m_RealDeltaTime{};
 		float m_FixedTimeStep{};
 		double m_TotalTime{}; // A float would lose precision while it adds up many small frames
 		bool m_IsPaused{};

@@ -67,10 +67,42 @@ void DialogueComponent::Continue()
 		m_pLine = nullptr;
 }
 
-void DialogueComponent::Choose(size_t choiceIndex)
+void DialogueComponent::Choose(size_t choiceIndex, const std::string& speaker)
 {
-	if (!m_Choices.empty())
-		GoTo({ &m_Script.GetSection(m_Choices.at(choiceIndex).Section) });
+	if (m_Choices.empty()) return;
+
+	const DialogueChoice choice{ m_Choices.at(choiceIndex) };
+	Record(speaker, choice.Text, true);
+	GoTo({ &m_Script.GetSection(choice.Section) });
+}
+
+void DialogueComponent::SetStranger(const std::string& speaker, const std::string& fact, const std::string& description)
+{
+	if (!m_Speakers.contains(speaker))
+		throw std::runtime_error("There is no speaker called " + speaker);
+
+	m_Strangers[speaker] = { fact, description };
+}
+
+const std::string& DialogueComponent::GetName(const std::string& speaker) const
+{
+	const auto it{ m_Strangers.find(speaker) };
+	const bool isStranger{ it != m_Strangers.end() && !m_Memory.Has(it->second.Fact) };
+	return isStranger ? it->second.Description : GetSpeaker(speaker).Name;
+}
+
+void DialogueComponent::Record(const std::string& speaker, const std::string& text, bool isAnswer)
+{
+	const DialogueRecord record{ speaker, speaker.empty() ? "" : GetName(speaker), text, isAnswer };
+
+	// A line that starts again after an interruption is only there once
+	const bool isRepeated{ !m_History.empty() && m_History.back().Speaker == speaker && m_History.back().Text == text };
+	if (isRepeated) return;
+
+	constexpr size_t maxCount{ 200 };
+	m_History.push_back(record);
+	if (m_History.size() > maxCount)
+		m_History.pop_front();
 }
 
 void DialogueComponent::CheckScript() const
@@ -107,6 +139,13 @@ void DialogueComponent::CheckLine(const DialogueLine& line) const
 void DialogueComponent::Execute(const DialogueLine& line)
 {
 	m_pLine = &line;
+
+	std::string text{};
+	for (const StyledLetter& letter : ParseStyledText(line.Text, m_TextStyles))
+	{
+		text += letter.Character;
+	}
+	Record(line.Speaker, text, false);
 
 	// Choices show up together with the line before them
 	if (m_Next.Step == m_Next.pSection->size()) return;
