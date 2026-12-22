@@ -1,73 +1,39 @@
-#include <stdexcept>
-#define WIN32_LEAN_AND_MEAN
-#define NOMINMAX
-#include <windows.h>
-#include <SDL.h>
-#include <SDL_image.h>
-#include <SDL_ttf.h>
-#include "Arche.h"
+#include "Arche/Arche.h"
 
 #include <algorithm>
 #include <chrono>
+#include <stdexcept>
 #include <thread>
+#include <SDL.h>
 
-#include "EventQueue.h"
-#include "InputManager.h"
-#include "SceneManager.h"
-#include "Renderer.h"
-#include "ResourceManager.h"
-#include "ServiceLocator.h"
-#include "SoundSystem.h"
-#include "Timer.h"
+#include "Arche/Core/ResourceManager.h"
+#include "Arche/Core/ServiceLocator.h"
+#include "Arche/Core/Timer.h"
+#include "Arche/Events/EventQueue.h"
+#include "Arche/Input/InputManager.h"
+#include "Arche/Rendering/Renderer.h"
+#include "Arche/Scene/SceneManager.h"
+#include "Arche/Sound/SoundSystem.h"
 
 using namespace arche;
 
-SDL_Window* g_window{};
-
-void PrintSDLVersion()
+namespace
 {
-	SDL_version version;
-	SDL_VERSION(&version)
-	printf("We compiled against SDL version %u.%u.%u ...\n",
-		version.major, version.minor, version.patch);
+	// How many whole times the resolution fits on the screen, with room left for the title bar and task bar
+	int GetWindowScale(const glm::ivec2& resolution)
+	{
+		constexpr int titleBarHeight{ 40 };
 
-	SDL_GetVersion(&version);
-	printf("We are linking against SDL version %u.%u.%u.\n",
-		version.major, version.minor, version.patch);
+		SDL_Rect screen{};
+		if (SDL_GetDisplayUsableBounds(0, &screen) != 0)
+			return 1;
 
-	SDL_IMAGE_VERSION(&version)
-	printf("We compiled against SDL_image version %u.%u.%u ...\n",
-		version.major, version.minor, version.patch);
-
-	version = *IMG_Linked_Version();
-	printf("We are linking against SDL_image version %u.%u.%u.\n",
-		version.major, version.minor, version.patch);
-
-	SDL_TTF_VERSION(&version)
-	printf("We compiled against SDL_ttf version %u.%u.%u ...\n",
-		version.major, version.minor, version.patch);
-
-	version = *TTF_Linked_Version();
-	printf("We are linking against SDL_ttf version %u.%u.%u.\n",
-		version.major, version.minor, version.patch);
-}
-
-// How many whole times the resolution fits on the screen, with room left for the title bar and task bar
-int GetWindowScale(const glm::ivec2& resolution)
-{
-	constexpr int titleBarHeight{ 40 };
-
-	SDL_Rect screen{};
-	if (SDL_GetDisplayUsableBounds(0, &screen) != 0)
-		return 1;
-
-	return std::max(1, std::min(screen.w / resolution.x, (screen.h - titleBarHeight) / resolution.y));
+		return std::max(1, std::min(screen.w / resolution.x, (screen.h - titleBarHeight) / resolution.y));
+	}
 }
 
 Arche::Arche(const std::string& dataPath, const std::string& windowTitle, const glm::ivec2& resolution)
 {
-	PrintSDLVersion();
-
 	// Without this, Windows stretches the window on screens with display scaling and blurs the pixels
 	SDL_SetHint(SDL_HINT_WINDOWS_DPI_AWARENESS, "permonitorv2");
 
@@ -77,7 +43,7 @@ Arche::Arche(const std::string& dataPath, const std::string& windowTitle, const 
 	}
 
 	const int windowScale{ GetWindowScale(resolution) };
-	g_window = SDL_CreateWindow(
+	m_pWindow = SDL_CreateWindow(
 		windowTitle.c_str(),
 		SDL_WINDOWPOS_CENTERED,
 		SDL_WINDOWPOS_CENTERED,
@@ -85,18 +51,16 @@ Arche::Arche(const std::string& dataPath, const std::string& windowTitle, const 
 		resolution.y * windowScale,
 		SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
 	);
-	if (g_window == nullptr) 
+	if (m_pWindow == nullptr) 
 	{
 		throw std::runtime_error(std::string("SDL_CreateWindow Error: ") + SDL_GetError());
 	}
 
-	Renderer::GetInstance().Init(g_window, resolution);
+	Renderer::GetInstance().Init(m_pWindow, resolution);
 
 	ResourceManager::GetInstance().Init(dataPath);
 
 	Time::GetInstance().Init();
-
-	mpSceneManager = &SceneManager::GetInstance();
 }
 
 Arche::~Arche()
@@ -108,14 +72,8 @@ Arche::~Arche()
 	ServiceLocator::RegisterSoundSystem(nullptr);
 
 	Renderer::GetInstance().Destroy();
-	SDL_DestroyWindow(g_window);
-	g_window = nullptr;
+	SDL_DestroyWindow(m_pWindow);
 	SDL_Quit();
-}
-
-SceneManager* Arche::GetSceneManager() const
-{
-	return mpSceneManager;
 }
 
 void Arche::Run()
@@ -154,16 +112,18 @@ void Arche::Run()
 
 		sceneManager.UpdateCleanup();
 
-		renderer.Render();
+		renderer.Clear();
+		sceneManager.Render();
+		renderer.Present();
 
-		ResourceManager::GetInstance().CheckForDeletedTextures();
+		ResourceManager::GetInstance().ReleaseUnused();
 
 		const float frameTime{ std::chrono::duration<float>(std::chrono::high_resolution_clock::now() - frameStart).count() };
 		const float sleepTime{ maxFrameTime - frameTime };
 		// CAP FPS IF NEEDED
 		if (sleepTime > 0.f)
 		{
-			std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<LONGLONG>(sleepTime * 1000)));
+			std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<long long>(sleepTime * 1000)));
 		}
 	}
 }

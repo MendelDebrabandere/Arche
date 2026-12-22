@@ -1,0 +1,103 @@
+#include <stdexcept>
+#include <glm/common.hpp>
+#include "Arche/Rendering/Renderer.h"
+#include "Arche/Rendering/Texture2D.h"
+
+int GetOpenGLDriverIndex()
+{
+	auto openglIndex = -1;
+	const auto driverCount = SDL_GetNumRenderDrivers();
+	for (auto i = 0; i < driverCount; i++)
+	{
+		SDL_RendererInfo info;
+		if (!SDL_GetRenderDriverInfo(i, &info))
+			if (!strcmp(info.name, "opengl"))
+				openglIndex = i;
+	}
+	return openglIndex;
+}
+
+void arche::Renderer::Init(SDL_Window* window, const glm::ivec2& resolution)
+{
+	m_window = window;
+	m_resolution = resolution;
+	m_renderer = SDL_CreateRenderer(window, GetOpenGLDriverIndex(), SDL_RENDERER_ACCELERATED);
+	if (m_renderer == nullptr) 
+	{
+		throw std::runtime_error(std::string("SDL_CreateRenderer Error: ") + SDL_GetError());
+	}
+
+	// Only scale by whole numbers, so that every pixel of the game stays equally large
+	SDL_RenderSetLogicalSize(m_renderer, resolution.x, resolution.y);
+	SDL_RenderSetIntegerScale(m_renderer, SDL_TRUE);
+	SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
+}
+
+void arche::Renderer::Clear() const
+{
+	SDL_SetRenderDrawColor(m_renderer, m_clearColor.r, m_clearColor.g, m_clearColor.b, m_clearColor.a);
+	SDL_RenderClear(m_renderer);
+}
+
+void arche::Renderer::Present() const
+{
+	SDL_RenderPresent(m_renderer);
+}
+
+void arche::Renderer::Destroy()
+{
+	if (m_renderer != nullptr)
+	{
+		SDL_DestroyRenderer(m_renderer);
+		m_renderer = nullptr;
+	}
+}
+
+void arche::Renderer::RenderTexture(const Texture2D& texture, const glm::vec2& position, const TextureStyle& style) const
+{
+	const glm::ivec2 size{ texture.GetSize() };
+	RenderTexture(texture, position, SDL_Rect{ 0, 0, size.x, size.y }, style);
+}
+
+void arche::Renderer::RenderTexture(const Texture2D& texture, const glm::vec2& position, const SDL_Rect& source, const TextureStyle& style) const
+{
+	const SDL_Point topLeft{ ToScreen(position) };
+	const SDL_Rect target{ topLeft.x, topLeft.y,
+		static_cast<int>(static_cast<float>(source.w) * style.Scale), static_cast<int>(static_cast<float>(source.h) * style.Scale) };
+
+	// Other objects can share this texture, so set these every time
+	SDL_SetTextureColorMod(texture.GetSDLTexture(), style.Tint.r, style.Tint.g, style.Tint.b);
+	SDL_SetTextureAlphaMod(texture.GetSDLTexture(), style.Tint.a);
+	SDL_RenderCopyEx(m_renderer, texture.GetSDLTexture(), &source, &target, 0, nullptr, style.Flip);
+}
+
+void arche::Renderer::RenderRect(const SDL_Rect& rect, const SDL_Color& color) const
+{
+	const SDL_Point topLeft{ ToScreen({ rect.x, rect.y }) };
+	const SDL_Rect target{ topLeft.x, topLeft.y, rect.w, rect.h };
+
+	SDL_SetRenderDrawColor(m_renderer, color.r, color.g, color.b, color.a);
+	SDL_RenderFillRect(m_renderer, &target);
+}
+
+void arche::Renderer::RenderLine(const glm::ivec2& start, const glm::ivec2& end, const SDL_Color& color) const
+{
+	const SDL_Point from{ ToScreen(start) };
+	const SDL_Point to{ ToScreen(end) };
+
+	SDL_SetRenderDrawColor(m_renderer, color.r, color.g, color.b, color.a);
+	SDL_RenderDrawLine(m_renderer, from.x, from.y, to.x, to.y);
+}
+
+SDL_Point arche::Renderer::ToScreen(const glm::vec2& position) const
+{
+	// Round the camera separately, so that everything moves by the same whole pixels when it scrolls
+	const glm::ivec2 screen{ glm::floor(position) - glm::floor(m_cameraPosition) };
+	return { screen.x, screen.y };
+}
+
+void arche::Renderer::ToggleFullscreen() const
+{
+	const bool isFullscreen{ (SDL_GetWindowFlags(m_window) & SDL_WINDOW_FULLSCREEN_DESKTOP) != 0 };
+	SDL_SetWindowFullscreen(m_window, isFullscreen ? 0 : SDL_WINDOW_FULLSCREEN_DESKTOP);
+}

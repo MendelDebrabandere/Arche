@@ -36,10 +36,13 @@ GitHub builds every configuration on each push to `main`.
 ## Using it in a game
 1. Add this repository to your game's repository as a submodule named `Arche`.
 2. Add `Arche/Arche/Arche.vcxproj` to your solution, and make your game project depend on it.
-3. In your game project, import `Arche/sdl.props`, add `Arche/Arche` to the include directories, and link `Arche.lib`. For an ASan configuration, import `Arche/asan.props` too.
+3. In your game project, import `Arche/sdl.props`, add the `Arche` folder to the include directories, and link `Arche.lib`. For an ASan configuration, import `Arche/asan.props` too.
 4. Create the engine and run it:
 
 ```cpp
+#include "Arche/Arche.h"
+#include "Arche/Core/ServiceLocator.h"
+
 ServiceLocator::InitDefault();
 
 Arche engine{ "../Data/", "My game", { 480, 270 } }; // the resolution the game draws at
@@ -48,6 +51,18 @@ engine.Run();
 ```
 
 The Minigin-BubbleBobble branch below is a complete game to look at.
+
+## Where things are
+Every include starts with `Arche/`, so a game always shows what it takes from the engine.
+
+| Folder | What is in it |
+| --- | --- |
+| `Core` | Time, loading resources, and finding services |
+| `Scene` | Scenes, game objects, components and the camera |
+| `Rendering`, `Text`, `Effects` | Textures and sprites, fonts, and fades, shadows, reflections and rain |
+| `Movement`, `Physics` | Walking and gliding seen from above, and gravity and collisions seen from the side |
+| `Dialogue` | Conversations from text files |
+| `Input`, `Events`, `Sound` | Commands, the event queue and observers, and the sound thread |
 
 ## Writing dialogue
 A conversation is a text file. The game adds its own speakers and commands, and the engine tells you which line is wrong if there is a mistake.

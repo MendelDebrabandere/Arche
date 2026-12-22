@@ -1,0 +1,125 @@
+#include "Arche/Physics/PhysicsComponent.h"
+
+#include <algorithm>
+
+#include "Arche/Core/Timer.h"
+#include "Arche/Physics/ColliderComponent.h"
+#include "Arche/Scene/Scene.h"
+
+using namespace arche;
+
+void PhysicsComponent::FixedUpdate()
+{
+	//reset collision state
+	m_CollisionState = CollisionState{};
+	//do logic
+	DoGravityLogic();
+	DoCollisionLogic();
+}
+
+void PhysicsComponent::SetPhysicsSettings(bool gravity, bool collision, bool isStatic)
+{
+	m_Gravity = gravity;
+	m_Collision = collision;
+	m_Static = isStatic;
+}
+
+void PhysicsComponent::Jump(float speed)
+{
+	m_VerticalSpeed = speed;
+}
+
+void PhysicsComponent::SetGrounded(bool val)
+{
+	m_CollisionState.BottomCollision = val;
+}
+
+//Collision is going to happen if one of the objects has m_Collision to true,
+//They will only overlap if both have m_Collision to false
+void PhysicsComponent::DoCollisionLogic()
+{
+	// dont do calculations if it is static or collision is off
+	if (m_Static == true)
+		return;
+
+	//only continue of you have a collider
+	auto myCollider = m_pOwner->GetComponent<ColliderComponent>();
+	if (myCollider == nullptr)
+		return;
+
+	//For all objects
+	for (auto& object : m_pOwner->GetScene()->GetAllObjects())
+	{
+		if (object.get() == m_pOwner)
+			continue;
+
+		//if they have physics and colliders
+		auto otherPhysicsComp = object->GetComponent<PhysicsComponent>();
+		auto otherColliderComp = object->GetComponent<ColliderComponent>();
+		if (otherPhysicsComp && otherColliderComp)
+		{
+			//only go on if the other has collision on
+			if (otherPhysicsComp->m_Collision == false)
+				continue;
+
+			//if you are overlapping
+			const auto overlapData = myCollider->IsOverlappingWithDirectional(otherColliderComp);
+
+			//Platforms only collide from top
+			if (otherPhysicsComp->m_Platform && overlapData.first != ColliderComponent::OverlapData::Bottom)
+				continue;
+
+			switch (overlapData.first)
+			{
+			case ColliderComponent::OverlapData::Top:
+			{
+				m_pOwner->GetTransform()->Translate(0, overlapData.second);
+				myCollider->UpdatePos();
+				m_CollisionState.TopCollision = true;
+				m_VerticalSpeed = 0.f;
+				break;
+			}
+			case ColliderComponent::OverlapData::Bottom:
+			{
+				if (m_VerticalSpeed > -1.f)
+				{
+					m_pOwner->GetTransform()->Translate(0, -overlapData.second);
+					myCollider->UpdatePos();
+					m_CollisionState.BottomCollision = true;
+					m_VerticalSpeed = 0.f;
+				}
+				break;
+			}
+			case ColliderComponent::OverlapData::Left:
+			{
+				m_pOwner->GetTransform()->Translate(overlapData.second, 0);
+				myCollider->UpdatePos();
+				m_CollisionState.LeftCollision = true;
+				break;
+			}
+			case ColliderComponent::OverlapData::Right:
+			{
+				m_pOwner->GetTransform()->Translate(-overlapData.second, 0);
+				myCollider->UpdatePos();
+				m_CollisionState.RightCollision = true;
+				break;
+			}
+			case ColliderComponent::OverlapData::Not:
+				break;
+			}
+		}
+	}
+}
+
+void PhysicsComponent::DoGravityLogic()
+{
+	if (m_Gravity == false || m_Static == true)
+		return;
+
+	const float fixedTimeStep{ Time::GetInstance().GetFixedTimeStep() };
+
+	m_VerticalSpeed += m_GravityAccel * fixedTimeStep;
+	m_VerticalSpeed = std::min(m_MaxFallSpeed, m_VerticalSpeed);
+
+	m_pOwner->GetTransform()->Translate(0, fixedTimeStep * m_VerticalSpeed);
+}

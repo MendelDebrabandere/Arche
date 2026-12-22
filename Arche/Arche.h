@@ -2,10 +2,10 @@
 #include <string>
 #include <glm/vec2.hpp>
 
+struct SDL_Window;
+
 namespace arche
 {
-	class SceneManager;
-
 	class Arche final
 	{
 	public:
@@ -19,11 +19,9 @@ namespace arche
 		Arche& operator=(const Arche& other) = delete;
 		Arche& operator=(Arche&& other) = delete;
 
-		SceneManager* GetSceneManager() const;
-
 		void Run();
 
 	private:
-		SceneManager* mpSceneManager;
+		SDL_Window* m_pWindow{};
 	};
 }

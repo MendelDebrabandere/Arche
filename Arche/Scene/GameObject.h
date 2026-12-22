@@ -1,0 +1,142 @@
+#pragma once
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <type_traits>
+#include <typeinfo>
+#include <vector>
+
+#include "Arche/Scene/RenderLayer.h"
+#include "Arche/Scene/Transform.h"
+
+namespace arche
+{
+	class Texture2D;
+	class Component;
+	class Scene;
+
+	class GameObject final
+	{
+	public:
+		GameObject() = default;
+		~GameObject() = default;
+		GameObject(const GameObject& other) = delete;
+		GameObject(GameObject&& other) = delete;
+		GameObject& operator=(const GameObject& other) = delete;
+		GameObject& operator=(GameObject&& other) = delete;
+
+		void Init();
+		void FixedUpdate();
+		void Update();
+		void Render() const;
+
+		Transform* GetTransform() const { return m_pTransform; }
+		// Keeps the world position. Pass nullptr to make this a root object of the scene again.
+		// When called during an update, the change happens at the end of that update.
+		void SetParent(GameObject* pParent);
+		GameObject* GetParent() const;
+		const std::vector<std::unique_ptr<GameObject>>& GetChildren() const { return m_pChildren; }
+
+		void Destroy();
+		bool IsMarkedAsDead() const { return m_IsMarkedDead; }
+
+		GameObject* CreateGameObject();
+
+		void SetScene(Scene* pScene);
+		Scene* GetScene() const { return m_pScene; }
+
+		// Only matters for root objects
+		void SetRenderLayer(RenderLayer layer) { m_RenderLayer = layer; }
+		RenderLayer GetRenderLayer() const { return m_RenderLayer; }
+
+		// Parallax: how far this moves when the camera moves. Far away things scroll slower than 1, and close ones faster.
+		// Only matters for root objects outside of the interface layer
+		void SetScrollFactor(float factor) { m_ScrollFactor = factor; }
+		float GetScrollFactor() const { return m_ScrollFactor; }
+
+		void RemoveDeadChildren();
+
+		// An object can only have one of each. Adding a second one throws an error.
+		template <class T>
+		T* AddComponent();
+
+		template <class T>
+		T* GetOrAddComponent();
+
+		template <class T>
+		bool RemoveComponent();
+
+		template <class T>
+		T* GetComponent() const;
+
+		template <class T>
+		bool HasComponent() const;
+
+	private:
+		std::unique_ptr<GameObject> ReleaseChild(const GameObject* pChild);
+
+		Scene* m_pScene{};
+		GameObject* m_pParent{};
+		std::vector<std::unique_ptr<GameObject>> m_pChildren{};
+
+		Transform* m_pTransform{};
+
+		std::vector<std::unique_ptr<Component>> m_Components{};
+
+		RenderLayer m_RenderLayer{ RenderLayer::Background };
+		float m_ScrollFactor{ 1.f };
+
+		bool m_IsMarkedDead{};
+	};
+
+
+	template <class T>
+	T* GameObject::AddComponent()
+	{
+		static_assert(std::is_base_of_v<Component, T>, "T needs to be derived from the Component class");
+
+		if (HasComponent<T>())
+			throw std::logic_error(std::string{ "This object already has a " } + typeid(T).name());
+
+		auto pComponent{ std::make_unique<T>() };
+		pComponent->SetOwner(this);
+		pComponent->Initialize();
+
+		T* pComponentPtr{ pComponent.get() };
+		m_Components.push_back(std::move(pComponent));
+		return pComponentPtr;
+	}
+
+	template <class T>
+	T* GameObject::GetOrAddComponent()
+	{
+		T* pComponent{ GetComponent<T>() };
+		return pComponent ? pComponent : AddComponent<T>();
+	}
+
+	template <class T>
+	bool GameObject::RemoveComponent()
+	{
+		const T* pComponent{ GetComponent<T>() };
+		return std::erase_if(m_Components, [pComponent](const auto& pOther) { return pOther.get() == pComponent; }) > 0;
+	}
+
+	template <class T>
+	T* GameObject::GetComponent() const
+	{
+		static_assert(std::is_base_of_v<Component, T>, "T needs to be derived from the Component class");
+
+		for (const auto& pComponent : m_Components)
+		{
+			if (T* pFound{ dynamic_cast<T*>(pComponent.get()) })
+				return pFound;
+		}
+		return nullptr;
+	}
+
+	template <class T>
+	bool GameObject::HasComponent() const
+	{
+		return GetComponent<T>() != nullptr;
+	}
+}

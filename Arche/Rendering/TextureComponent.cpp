@@ -1,0 +1,27 @@
+#include "Arche/Rendering/TextureComponent.h"
+
+#include "Arche/Rendering/Renderer.h"
+#include "Arche/Rendering/Texture2D.h"
+#include "Arche/Scene/GameObject.h"
+#include "Arche/Scene/Transform.h"
+
+using namespace arche;
+
+void TextureComponent::SetTexture(const std::shared_ptr<Texture2D>& pTexture)
+{
+	m_pTexture = pTexture;
+}
+
+void TextureComponent::Render() const
+{
+	// If no texture has been assigned to this TextureComponent, do nothing
+	if (!m_pTexture) return;
+
+	// Render the current texture at the position defined by the transform
+	Renderer::GetInstance().RenderTexture(*m_pTexture, m_pOwner->GetTransform()->GetWorldPosition());
+}
+
+glm::vec2 TextureComponent::GetTextureSize() const
+{
+	return m_pTexture->GetSize();
+}

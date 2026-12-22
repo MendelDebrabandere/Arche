@@ -115,9 +115,10 @@
       <WarningLevel>Level4</WarningLevel>
       <Optimization>Disabled</Optimization>
       <SDLCheck>true</SDLCheck>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <TreatWarningAsError>true</TreatWarningAsError>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
@@ -136,9 +137,10 @@
       <WarningLevel>Level4</WarningLevel>
       <Optimization>Disabled</Optimization>
       <SDLCheck>true</SDLCheck>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <TreatWarningAsError>true</TreatWarningAsError>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
@@ -157,9 +159,10 @@
       <WarningLevel>Level4</WarningLevel>
       <Optimization>Disabled</Optimization>
       <SDLCheck>true</SDLCheck>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <TreatWarningAsError>true</TreatWarningAsError>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
@@ -180,9 +183,10 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <TreatWarningAsError>true</TreatWarningAsError>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
@@ -205,9 +209,10 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <AdditionalIncludeDirectories>%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <TreatWarningAsError>true</TreatWarningAsError>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
@@ -224,90 +229,89 @@
     </Lib>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClInclude Include="ColliderComponent.h" />
-    <ClInclude Include="Command.h" />
-    <ClInclude Include="Event.h" />
-    <ClInclude Include="EventListener.h" />
-    <ClInclude Include="EventQueue.h" />
-    <ClInclude Include="Font.h" />
-    <ClInclude Include="GameObject.h" />
-    <ClInclude Include="Component.h" />
-    <ClInclude Include="InputManager.h" />
+    <ClInclude Include="Physics\ColliderComponent.h" />
+    <ClInclude Include="Input\Command.h" />
+    <ClInclude Include="Events\Event.h" />
+    <ClInclude Include="Events\EventListener.h" />
+    <ClInclude Include="Events\EventQueue.h" />
+    <ClInclude Include="Text\Font.h" />
+    <ClInclude Include="Scene\GameObject.h" />
+    <ClInclude Include="Scene\Component.h" />
+    <ClInclude Include="Input\InputManager.h" />
     <ClInclude Include="Arche.h" />
-    <ClInclude Include="NullSoundSystem.h" />
-    <ClInclude Include="Observer.h" />
-    <ClInclude Include="PhysicsComponent.h" />
-    <ClInclude Include="Renderer.h" />
-    <ClInclude Include="ResourceManager.h" />
-    <ClInclude Include="Scene.h" />
-    <ClInclude Include="SceneManager.h" />
-    <ClInclude Include="SDLSoundSystem.h" />
-    <ClInclude Include="ServiceLocator.h" />
-    <ClInclude Include="Singleton.h" />
-    <ClInclude Include="SoundSystem.h" />
-    <ClInclude Include="SpriteComponent.h" />
-    <ClInclude Include="SpriteDataPreset.h" />
-    <ClInclude Include="Subject.h" />
-    <ClInclude Include="TextComponent.h" />
-    <ClInclude Include="Texture2D.h" />
-    <ClInclude Include="TextureComponent.h" />
-    <ClInclude Include="Timer.h" />
-    <ClInclude Include="Transform.h" />
-    <ClInclude Include="XBox360Controller.h" />
-    <ClInclude Include="RenderLayer.h" />
-    <ClInclude Include="CameraComponent.h" />
-    <ClInclude Include="BitmapFont.h" />
-    <ClInclude Include="ReflectionComponent.h" />
-    <ClInclude Include="ShadowComponent.h" />
-    <ClInclude Include="RainComponent.h" />
-    <ClInclude Include="WalkComponent.h" />
-    <ClInclude Include="FadeComponent.h" />
-    <ClInclude Include="Panel.h" />
-    <ClInclude Include="DialogueScript.h" />
-    <ClInclude Include="DialogueSpeaker.h" />
-    <ClInclude Include="DialogueComponent.h" />
-    <ClInclude Include="DialogueBoxComponent.h" />
-    <ClInclude Include="DialogueMemory.h" />
-    <ClInclude Include="CrowdWalkerComponent.h" />
-    <ClInclude Include="GlideComponent.h" />
+    <ClInclude Include="Sound\NullSoundSystem.h" />
+    <ClInclude Include="Events\Observer.h" />
+    <ClInclude Include="Physics\PhysicsComponent.h" />
+    <ClInclude Include="Rendering\Renderer.h" />
+    <ClInclude Include="Core\ResourceManager.h" />
+    <ClInclude Include="Scene\Scene.h" />
+    <ClInclude Include="Scene\SceneManager.h" />
+    <ClInclude Include="Sound\SDLSoundSystem.h" />
+    <ClInclude Include="Core\ServiceLocator.h" />
+    <ClInclude Include="Core\Singleton.h" />
+    <ClInclude Include="Sound\SoundSystem.h" />
+    <ClInclude Include="Rendering\SpriteComponent.h" />
+    <ClInclude Include="Rendering\SpriteAnimation.h" />
+    <ClInclude Include="Events\Subject.h" />
+    <ClInclude Include="Text\TextComponent.h" />
+    <ClInclude Include="Rendering\Texture2D.h" />
+    <ClInclude Include="Rendering\TextureComponent.h" />
+    <ClInclude Include="Core\Timer.h" />
+    <ClInclude Include="Scene\Transform.h" />
+    <ClInclude Include="Input\XBox360Controller.h" />
+    <ClInclude Include="Scene\RenderLayer.h" />
+    <ClInclude Include="Scene\CameraComponent.h" />
+    <ClInclude Include="Text\BitmapFont.h" />
+    <ClInclude Include="Effects\ReflectionComponent.h" />
+    <ClInclude Include="Effects\ShadowComponent.h" />
+    <ClInclude Include="Effects\RainComponent.h" />
+    <ClInclude Include="Movement\WalkComponent.h" />
+    <ClInclude Include="Effects\FadeComponent.h" />
+    <ClInclude Include="Rendering\Panel.h" />
+    <ClInclude Include="Dialogue\DialogueScript.h" />
+    <ClInclude Include="Dialogue\DialogueSpeaker.h" />
+    <ClInclude Include="Dialogue\DialogueComponent.h" />
+    <ClInclude Include="Dialogue\DialogueBoxComponent.h" />
+    <ClInclude Include="Dialogue\DialogueMemory.h" />
+    <ClInclude Include="Movement\CrowdWalkerComponent.h" />
+    <ClInclude Include="Movement\GlideComponent.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="ColliderComponent.cpp" />
-    <ClCompile Include="EventListener.cpp" />
-    <ClCompile Include="EventQueue.cpp" />
-    <ClCompile Include="Font.cpp" />
-    <ClCompile Include="GameObject.cpp" />
-    <ClCompile Include="Component.cpp" />
-    <ClCompile Include="InputManager.cpp" />
+    <ClCompile Include="Physics\ColliderComponent.cpp" />
+    <ClCompile Include="Events\EventQueue.cpp" />
+    <ClCompile Include="Text\Font.cpp" />
+    <ClCompile Include="Scene\GameObject.cpp" />
+    <ClCompile Include="Scene\Component.cpp" />
+    <ClCompile Include="Input\InputManager.cpp" />
     <ClCompile Include="Arche.cpp" />
-    <ClCompile Include="PhysicsComponent.cpp" />
-    <ClCompile Include="Renderer.cpp" />
-    <ClCompile Include="ResourceManager.cpp" />
-    <ClCompile Include="Scene.cpp" />
-    <ClCompile Include="SceneManager.cpp" />
-    <ClCompile Include="SDLSoundSystem.cpp" />
-    <ClCompile Include="ServiceLocator.cpp" />
-    <ClCompile Include="SpriteComponent.cpp" />
-    <ClCompile Include="TextComponent.cpp" />
-    <ClCompile Include="Texture2D.cpp" />
-    <ClCompile Include="TextureComponent.cpp" />
-    <ClCompile Include="Timer.cpp" />
-    <ClCompile Include="Transform.cpp" />
-    <ClCompile Include="XBox360Controller.cpp" />
-    <ClCompile Include="CameraComponent.cpp" />
-    <ClCompile Include="BitmapFont.cpp" />
-    <ClCompile Include="ReflectionComponent.cpp" />
-    <ClCompile Include="ShadowComponent.cpp" />
-    <ClCompile Include="RainComponent.cpp" />
-    <ClCompile Include="WalkComponent.cpp" />
-    <ClCompile Include="FadeComponent.cpp" />
-    <ClCompile Include="Panel.cpp" />
-    <ClCompile Include="DialogueScript.cpp" />
-    <ClCompile Include="DialogueComponent.cpp" />
-    <ClCompile Include="DialogueBoxComponent.cpp" />
-    <ClCompile Include="DialogueMemory.cpp" />
-    <ClCompile Include="CrowdWalkerComponent.cpp" />
-    <ClCompile Include="GlideComponent.cpp" />
+    <ClCompile Include="Physics\PhysicsComponent.cpp" />
+    <ClCompile Include="Rendering\Renderer.cpp" />
+    <ClCompile Include="Core\ResourceManager.cpp" />
+    <ClCompile Include="Scene\Scene.cpp" />
+    <ClCompile Include="Scene\SceneManager.cpp" />
+    <ClCompile Include="Sound\SDLSoundSystem.cpp" />
+    <ClCompile Include="Core\ServiceLocator.cpp" />
+    <ClCompile Include="Rendering\SpriteComponent.cpp" />
+    <ClCompile Include="Text\TextComponent.cpp" />
+    <ClCompile Include="Rendering\Texture2D.cpp" />
+    <ClCompile Include="Rendering\TextureComponent.cpp" />
+    <ClCompile Include="Core\Timer.cpp" />
+    <ClCompile Include="Scene\Transform.cpp" />
+    <ClCompile Include="Input\XBox360Controller.cpp" />
+    <ClCompile Include="Scene\CameraComponent.cpp" />
+    <ClCompile Include="Text\BitmapFont.cpp" />
+    <ClCompile Include="Effects\ReflectionComponent.cpp" />
+    <ClCompile Include="Effects\ShadowComponent.cpp" />
+    <ClCompile Include="Effects\RainComponent.cpp" />
+    <ClCompile Include="Movement\WalkComponent.cpp" />
+    <ClCompile Include="Effects\FadeComponent.cpp" />
+    <ClCompile Include="Rendering\Panel.cpp" />
+    <ClCompile Include="Dialogue\DialogueScript.cpp" />
+    <ClCompile Include="Dialogue\DialogueComponent.cpp" />
+    <ClCompile Include="Dialogue\DialogueBoxComponent.cpp" />
+    <ClCompile Include="Dialogue\DialogueMemory.cpp" />
+    <ClCompile Include="Movement\CrowdWalkerComponent.cpp" />
+    <ClCompile Include="Movement\GlideComponent.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
