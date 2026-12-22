@@ -1,0 +1,99 @@
+# How Arche works
+
+This page explains the main patterns in the engine and why they are there. Most of them come from [Game Programming Patterns](https://gameprogrammingpatterns.com) by Robert Nystrom.
+
+## One frame
+`Arche::Run` in [`Arche.cpp`](../Arche/Arche.cpp) is the game loop. Every frame goes through the same steps:
+
+```mermaid
+flowchart LR
+    Time[Measure time] --> Input[Input runs commands]
+    Input --> Fixed["Fixed update, 0 or more times"]
+    Fixed --> Update
+    Update --> Events[Send queued events]
+    Events --> Cleanup[Remove destroyed objects]
+    Cleanup --> Render
+    Render --> Time
+```
+
+**Physics has a fixed time step** of 5 milliseconds. A fast computer and a slow one then calculate the same jump. The loop saves up the time that passed and spends it in equal steps, so a frame can have several fixed updates or none. Everything else, such as animation and walking, uses the real length of the frame.
+
+A frame never counts as longer than 50 milliseconds. Otherwise, dragging the window would make everything jump ahead afterwards. A paused game has frames of 0 milliseconds: it still draws and reads input, but nothing that depends on time moves.
+
+## Objects and components
+A scene owns game objects, and a game object owns its components and its children, all with `std::unique_ptr`. There is one owner for everything, so nothing has to be deleted by hand. A raw pointer to an object or component only looks at it and never owns it.
+
+**Components instead of inheritance.** A robot that walks, talks and has a reflection is an object with those components. With inheritance, every combination would need a class of its own. An object can have one component of each type, and adding a second one throws an error, because it is nearly always a mistake.
+
+Components are updated and drawn in the order they were added. That is why a reflection is added before the sprite it belongs to: the sprite is then drawn on top.
+
+**Transforms are only calculated when needed.** A child stores its position relative to its parent. When something moves, it and its children are marked as changed, and the world position is calculated the next time someone asks for it (a dirty flag).
+
+### Changing the scene while it updates
+A component can create, destroy or move objects at any time, also while the scene is looping over them. Doing that directly would break the loop, so the scene waits:
+
+| Change | When it happens |
+| --- | --- |
+| `CreateGameObject` | The object exists right away, and joins the scene after the current update |
+| `SetParent` | After the current update |
+| `Destroy` | The object stops updating and colliding right away, and is deleted at the end of the frame |
+
+The scene tests check each of these, and the ASan configuration checks that no deleted memory is used.
+
+## Talking to each other without knowing each other
+There are three ways to send a message, from close to far apart:
+
+- **A function** (`std::function`) when there is one listener. A collider calls one when something overlaps it.
+- **Subject and observer** when several objects want to know about one specific object, right away.
+- **The event queue** when the sender doesn't care who listens. Events wait until the end of the update, so a listener never runs in the middle of someone else's work. In the example, a battery sends an event when it is collected. The counter on the screen and Fern's memory both hear it, even though Fern is in a scene that isn't active.
+
+Listeners can add or remove listeners while they handle an event.
+
+**Input uses commands.** A key is bound to an object with an `Execute` function, so the input code knows nothing about the game, and another place can bind other commands to the same keys. A command can even remove all bindings, including its own. It is kept alive until the next frame so that it can finish. A controller works the same way, and its commands belong to a button instead of a device, so it doesn't matter which controller it is or when it is connected.
+
+## Services
+`Renderer`, `ResourceManager`, `InputManager`, `SceneManager`, `EventQueue` and `Time` are singletons. There is one window and one game loop, and nearly every component needs one of them. The price is that dependencies are not visible in a constructor, and that tests share them, so the tests empty them after each test.
+
+**Sound goes through a service locator** instead, because it has more than one version. Without a sound system, the locator returns one that does nothing, so a game never has to check if there is sound. `SDLSoundSystem` loads and starts sounds on its own thread, because loading a file would hold up a frame. The game only puts a request in a queue. Every sound belongs to a group, such as music or voices, because that is what a player wants to set the volume of.
+
+**Resources are shared.** The resource manager keeps one copy of each texture and font. Components hold a `std::shared_ptr`, and at the end of each frame the manager lets go of everything that nobody else holds.
+
+## Drawing
+The game draws at its own resolution, such as 480 by 270. SDL shows that a whole number of times larger, so that every pixel stays a square of the same size. The camera is rounded to whole pixels too, separately from the objects. Without that, objects next to each other would shake while the camera moves.
+
+Root objects are sorted by layer. In the `World` layer, whoever is lower on the screen is closer, and is drawn in front. The `Interface` layer ignores the camera. A scroll factor makes a layer of hills move slower than the ground in front of it.
+
+`RainComponent` is an object pool: a drop that is done splashing falls again from the top, so rain never allocates memory after it starts.
+
+## Dialogue
+A conversation goes through four classes, and each of them has one job:
+
+```mermaid
+flowchart LR
+    File[Text files] --> Script[DialogueScript<br>reads and checks]
+    Script --> Component[DialogueComponent<br>plays]
+    Memory[DialogueMemory<br>what happened before] <--> Component
+    Component --> Box[DialogueBoxComponent<br>shows]
+```
+
+- **The story is data.** Someone can write a conversation without touching C++, and the game adds its own commands, such as `@rain` in the example.
+- **A mistake is found at the start.** A missing section, an unknown speaker or a condition that isn't complete throws an error with the file and line, before anyone has to play up to that point.
+- **A step is a `std::variant`** of a line, choices, a command or a jump. `std::visit` doesn't compile when one of them isn't handled.
+- **A command returns a condition** when it takes time. `@walk machine` returns "has she arrived?", and the conversation waits for it. This makes small cutscenes possible without threads or coroutines.
+- **Tags in the text**, such as `{happy Listen!}`, name a style that the game chose. The text says what a word means, and the game decides whether it shakes, waves or changes color. The tags are checked at the start too.
+- **What is said is separate from how it looks**, so the tests can play a conversation without drawing anything.
+
+## Tests
+[`Tests`](../Tests) has a framework of one header, so that the engine needs no extra library. The tests use SDL's dummy video driver and software renderer, so they need no window or graphics card. They still draw for real: the tests for layers, fades and reflections read back the pixels. `Time::Advance` sets the length of a frame, which makes every run the same.
+
+A controller is simulated by SDL. The sound thread and the game loop itself have no automatic tests.
+
+## Limits, and ideas for later
+- **Collisions check every object against every other one.** That is fine for the size of the games so far. A grid would be the next step for hundreds of moving objects.
+- **Only root objects collide.** The colliders of children are ignored.
+- **Scenes are never removed one by one**, only all together when the game ends. Removing all scenes from inside an update isn't safe.
+- **Raw pointers to other objects are not checked.** `CrowdWalkerComponent` keeps pointers to who it avoids, so those have to live as long as it does. A handle that knows when its object is gone would be safer.
+- **A conversation can be interrupted once.** A second interruption replaces the first one instead of coming back to it.
+- **Reflections ignore the scale of a sprite.**
+- **The dialogue box has a fixed layout** that suits a width of about 480 pixels.
+- **Windows only**, because the build uses Visual Studio projects.

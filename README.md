@@ -2,29 +2,38 @@
 
 Arche is my own 2D game engine in C++20. It is small, clean, and built around the patterns from [Game Programming Patterns](https://gameprogrammingpatterns.com) by Robert Nystrom.
 
-- Scenes made of game objects, components and parent-child transforms
-- Rippling reflections in wet ground, shadows, and rain
-- Characters that walk in four directions, by input or to a position, and slide along obstacles
-- Crowds that walk around whoever stands in their way
-- Dialogue with portraits, expressions and choices, written in plain text files
-- A dialogue memory that can be saved, so that conversations depend on what happened before
-- Screen fades
-- Physics with gravity, collisions, platforms and overlap events
-- Crisp pixel art: the game draws at its own low resolution, and the window shows it a whole number of times larger
-- A camera that follows an object, layers that draw closer objects in front, and parallax scrolling
-- Sprite animation, textures, and text from font files or pixel fonts
-- Keyboard and controller input through commands, for any brand of controller, and the device that was used last to show the right buttons
-- Events through an event queue, subjects and observers
-- Overlapping sounds, loops that fade into each other, and a volume for music, ambience, effects and voices each. Sound runs on its own thread, behind a service locator.
-- Talking sounds and footsteps that follow the text and the walking animation
-- Fixed time step for physics, separate from rendering
+![The example: walking through a garden, talking to a robot, collecting batteries in a cellar and making it rain](Docs/example.gif)
 
-It uses SDL2 for the window, rendering, fonts and sound, plus glm. All of them are included in `3rdParty`.
+*The [example](Example) in this repository. Everything in it runs on the features below.*
+
+## What it does
+- **Scenes** made of game objects, components and parent-child transforms
+- **Pixel art** that stays crisp: the game draws at its own low resolution, and the window shows it a whole number of times larger
+- **A camera** that follows an object, layers that draw closer objects in front, and parallax scrolling
+- **Sprites and text**: sprite animation, font files, and pixel fonts that measure their own letters
+- **Effects**: rippling reflections in water and wet ground, shadows, rain, and screen fades
+- **Movement seen from above**: walking in four directions by input or to a position, sliding along obstacles, crowds that walk around whoever stands in their way, and a signal for every footstep
+- **Physics seen from the side**: gravity, collisions, one-way platforms and overlap events, at a fixed time step
+- **Dialogue** in plain text files, with portraits, expressions, choices, talking sounds and words that move or change color, and a memory that can be saved so that conversations depend on what happened before
+- **Input** from the keyboard and any brand of controller through commands, also when it is connected later, and the device that was used last to show the right buttons
+- **Events** through an event queue, subjects and observers
+- **Sound** on its own thread, behind a service locator: sounds that play over each other, loops that fade into each other, and a volume each for music, ambience, effects and voices
+- **Options for players**: pausing by letting no time go by, full screen, how fast text appears, and text without movement
+
+[How it works](Docs/Architecture.md) explains the main patterns and why they are there, and what the engine doesn't do.
+
+It uses SDL2 for the window, rendering, fonts and sound, plus glm. All of them are included in `3rdParty`, so there is nothing else to install.
 
 ## Building
 You need Windows and Visual Studio 2026 with the "Desktop development with C++" workload. Rider works too, as long as those build tools are installed.
 
-Open `Arche.sln`, pick a configuration and build. The engine is a static library, so it needs a game to run.
+Open `Arche.sln`, pick a configuration and build. The solution has three projects:
+
+| Project | What it is |
+| --- | --- |
+| `Arche` | The engine, a static library |
+| `Example` | A small game that shows what the engine can do. Set it as the startup project and run it. |
+| `Tests` | Automatic tests for the engine. They run without a window, and end with an error when something is broken. |
 
 | Configuration | Use it for |
 | --- | --- |
@@ -32,7 +41,22 @@ Open `Arche.sln`, pick a configuration and build. The engine is a static library
 | ASan (x64) | Finding invalid memory use, such as reading an object after it is deleted. Needs the "C++ AddressSanitizer" component in Visual Studio. |
 | Release | Playing and sharing. |
 
-GitHub builds every configuration on each push to `main`.
+To run the tests, build the solution and start `Tests.exe`. Add some text to only run the tests with that text in their name:
+
+```
+x64\Debug\Tests\Tests.exe
+x64\Debug\Tests\Tests.exe dialogue
+```
+
+GitHub builds every configuration and runs the tests in each of them on every push. The ASan configuration runs them with AddressSanitizer.
+
+## The example
+Fern's garden is dry, and the rain machine has no batteries. The example is a few minutes long and has two places:
+
+- **The garden** is seen from above. It has the camera, layers, parallax, walking, a crowd of ladybugs, reflections, the dialogue and the rain. See [`Garden.cpp`](Example/Garden.cpp), and [`garden.txt`](Example/Data/garden.txt) for the conversation.
+- **The cellar** is seen from the side. It has physics, platforms, overlap events, and batteries that become children of whoever collects them. See [`Cellar.cpp`](Example/Cellar.cpp).
+
+Walk with the arrow keys or WASD, jump with up or space, and use things with E. F11 switches to full screen, and Escape ends it. The graphics were made for this example.
 
 ## Using it in a game
 1. Add this repository to your game's repository as a submodule named `Arche`.
@@ -51,7 +75,7 @@ Arche engine{ "../Data/", "My game", { 480, 270 } }; // the resolution the game 
 engine.Run();
 ```
 
-The Minigin-BubbleBobble branch below is a complete game to look at.
+The [example](Example) shows the rest: `Main.cpp` is all it takes to start.
 
 ## Where things are
 Every include starts with `Arche/`, so a game always shows what it takes from the engine.

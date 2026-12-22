@@ -1,0 +1,51 @@
+// What everyone says in the garden. The format is explained in Arche/Dialogue/DialogueScript.h,
+// and the commands (the lines with @) are in Garden.cpp.
+
+# start
+NARRATOR: The garden is dry, and someone near the big machine looks worried. Walk with the [arrow keys], and press [E] to talk.
+
+# fern
+-> after if raining
+-> repair if batteries >= 3
+-> reminder if promised
+FERN (worried): Oh, a visitor! I wish I could show you some flowers, but it hasn't rained here for weeks.
+-> question
+
+# question
+FERN (worried): My rain machine stopped, right when the garden needs it the most.
+? Can I help? -> promise
+? What is a rain machine? -> machine
+? Good luck with that. -> goodbye
+
+# machine
+FERN (happy): You pour a cloud in at the top, and rain comes out. I don't know how it works either!
+-> question
+
+# goodbye
+FERN (worried): Thank you. I think.
+
+# promise
+FERN (happy): You would do that? It needs [three batteries]. There are some down in the cellar, through the hatch at the other side of the pool.
+FERN: You can jump with the [up arrow], in case you wondered.
+@remember promised
+
+# reminder
+-> almost if batteries >= 1
+FERN (worried): There are no batteries left up here. The hatch to the cellar is on the left, past the pool.
+
+# almost
+FERN (happy): You found some already! The machine needs three, so there must be more down there.
+
+# repair
+FERN (happy): Three batteries! Stand back, I have been waiting for this.
+@walk machine
+@wait 0.6
+@rain
+@remember raining
+@wait 1.6
+@walk home
+FERN: {happy Listen to that!} And look at the flowers!
+
+# after
+FERN (happy): I could stand in this rain all day. Good thing that I'm waterproof.
+FERN: You are waterproof too, right?

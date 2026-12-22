@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <fstream>
+#include <iomanip>
 #include <sstream>
 #include <stdexcept>
 
@@ -41,6 +42,7 @@ DialogueCondition DialogueMemory::ParseCondition(const std::string& text)
 
 			if (words >> word && word != "and") fail();
 		}
+		if (word == "and" && (words >> std::ws).eof()) fail();
 		condition.push_back(test);
 	}
 	return condition;
@@ -66,7 +68,7 @@ void DialogueMemory::Save(const std::filesystem::path& fullPath) const
 	std::ofstream file{ fullPath };
 	for (const auto& [fact, value] : m_Facts)
 	{
-		file << fact << ' ' << value << '\n';
+		file << std::quoted(fact) << ' ' << value << '\n';
 	}
 	if (!file)
 		throw std::runtime_error("Failed to save: " + fullPath.string());
@@ -80,7 +82,7 @@ bool DialogueMemory::Load(const std::filesystem::path& fullPath)
 	Clear();
 	std::string fact{};
 	int value{};
-	while (file >> fact >> value)
+	while (file >> std::quoted(fact) >> value)
 	{
 		Set(fact, value);
 	}

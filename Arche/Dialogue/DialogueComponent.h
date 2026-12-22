@@ -27,7 +27,8 @@ namespace arche
 		// For the {tags} in the lines, see ParseStyledText
 		void AddTextStyle(const std::string& name, const TextStyle& style) { m_TextStyles[name] = style; }
 
-		// Add the speakers, commands and text styles first, because this checks that the script only uses known ones
+		// Add the speakers, commands and text styles first, because this checks that the script only uses known ones.
+		// Ends the conversation that is playing.
 		void SetScript(DialogueScript script);
 
 		// Can also be used to leave a command that is still waiting
@@ -37,6 +38,9 @@ namespace arche
 		void Interrupt(const std::string& section);
 
 		void Update() override;
+
+		// False once the conversation has ended. While it waits for a command, nobody says anything but it is still playing.
+		bool IsPlaying() const { return m_Next.pSection != nullptr; }
 
 		// Goes on after a line without choices
 		void Continue();

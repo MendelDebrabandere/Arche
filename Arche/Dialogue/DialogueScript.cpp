@@ -174,9 +174,12 @@ DialogueLine DialogueScript::ParseLine(const std::string& line)
 
 	const size_t bracket{ line.find('(') };
 	const size_t nameEnd{ std::min(bracket, colon) };
-	std::string expression{ Trim(line.substr(nameEnd, colon - nameEnd)) };
+	std::string brackets{ Trim(line.substr(nameEnd, colon - nameEnd)) };
+	const std::string expression{ TakeBrackets(brackets, '(', ')') };
+	if (!brackets.empty())
+		throw std::runtime_error("Expected an expression such as NAME (happy): text");
 
-	return { Trim(line.substr(0, nameEnd)), TakeBrackets(expression, '(', ')'), Trim(line.substr(colon + 1)) };
+	return { Trim(line.substr(0, nameEnd)), expression, Trim(line.substr(colon + 1)) };
 }
 
 void DialogueScript::CheckSectionsExist() const

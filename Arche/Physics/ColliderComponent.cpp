@@ -115,7 +115,10 @@ void ColliderComponent::CheckForOverlaps()
         // for all objects in the scene
         for (auto& object : m_pOwner->GetScene()->GetAllObjects())
         {
-            if (object.get() == m_pOwner)
+            // the overlap function can destroy this object or the others, and then they don't count anymore
+            if (m_pOwner->IsMarkedAsDead())
+                return;
+            if (object.get() == m_pOwner || object->IsMarkedAsDead())
                 continue;
 
             //if they have a collider

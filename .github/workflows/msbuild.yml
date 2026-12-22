@@ -2,7 +2,6 @@ name: MSBuild
 
 on:
   push:
-    branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
 
@@ -17,6 +16,7 @@ jobs:
  build:
     runs-on: windows-2025-vs2026
     strategy:
+      fail-fast: false
       matrix:
         BUILD_CONFIGURATION: [Release, Debug]
         BUILD_PLATFORM: [x64, x86]
@@ -46,3 +46,7 @@ jobs:
       # Add additional options to the MSBuild command line here (like platform or verbosity level).
       # See https://docs.microsoft.com/visualstudio/msbuild/msbuild-command-line-reference
       run: msbuild /m /p:Configuration=${{matrix.BUILD_CONFIGURATION}} /p:Platform=${{matrix.BUILD_PLATFORM}} ${{env.SOLUTION_FILE_PATH}}
+
+    - name: Test
+      # The tests need no window, and return an error when one of them fails
+      run: ${{ matrix.BUILD_PLATFORM == 'x86' && 'Win32' || 'x64' }}/${{ matrix.BUILD_CONFIGURATION }}/Tests/Tests.exe

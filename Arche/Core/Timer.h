@@ -9,7 +9,10 @@ namespace arche
 	public:
 		void Init();
 
+		// Starts a new frame, and measures how long the last one took
 		void Update();
+		// Starts a new frame that took this long, whatever the real clock says. This makes tests exact.
+		void Advance(float seconds);
 
 		void SetFixedTimeStep(float fixedTimeStep);
 
@@ -18,14 +21,13 @@ namespace arche
 
 		float GetFixedTimeStep() const { return m_FixedTimeStep; }
 		float GetDelta() const { return m_DeltaTime; }
-		float GetTotal() const { return m_TotalTime; }
+		float GetTotal() const { return static_cast<float>(m_TotalTime); }
 	private:
-		std::chrono::steady_clock::time_point m_StartTime{};
 		std::chrono::steady_clock::time_point m_LastTime{};
 
 		float m_DeltaTime{};
 		float m_FixedTimeStep{};
-		float m_TotalTime{};
+		double m_TotalTime{}; // A float would lose precision while it adds up many small frames
 		bool m_IsPaused{};
 	};
 }

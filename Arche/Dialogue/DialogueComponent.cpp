@@ -9,6 +9,10 @@ using namespace arche;
 
 void DialogueComponent::SetScript(DialogueScript script)
 {
+	// What is playing now points into the old script
+	m_Interrupted = {};
+	GoTo({});
+
 	m_Script = std::move(script);
 	CheckScript();
 }
@@ -21,8 +25,9 @@ void DialogueComponent::Start(const std::string& section)
 
 void DialogueComponent::Interrupt(const std::string& section)
 {
+	// Go back to the step that is playing, unless the section still has to begin
 	if (m_Next.pSection)
-		m_Interrupted = { m_Next.pSection, m_Next.Step - 1 };
+		m_Interrupted = { m_Next.pSection, std::max<size_t>(m_Next.Step, 1) - 1 };
 
 	GoTo({ &m_Script.GetSection(section) });
 }

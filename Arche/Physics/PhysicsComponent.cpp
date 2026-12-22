@@ -50,7 +50,7 @@ void PhysicsComponent::DoCollisionLogic()
 	//For all objects
 	for (auto& object : m_pOwner->GetScene()->GetAllObjects())
 	{
-		if (object.get() == m_pOwner)
+		if (object.get() == m_pOwner || object->IsMarkedAsDead())
 			continue;
 
 		//if they have physics and colliders

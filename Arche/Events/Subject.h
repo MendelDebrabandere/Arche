@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <vector>
 
 #include "Arche/Events/Observer.h"
@@ -11,9 +12,11 @@ namespace arche
 	public:
 		~Subject()
 		{
-			for (auto& observer : m_ObserverPtrs)
+			// Loop over a copy, since an observer can still try to remove itself
+			const auto observers{ m_ObserverPtrs };
+			for (const auto pObserver : observers)
 			{
-				observer->OnSubjectDestroy();
+				pObserver->OnSubjectDestroy();
 			}
 		}
 
@@ -24,17 +27,17 @@ namespace arche
 
 		void RemoveObserver(Observer<Args...>* pObserver)
 		{
-			m_ObserverPtrs.erase(std::remove(
-				m_ObserverPtrs.begin(),
-				m_ObserverPtrs.end(), pObserver),
-				m_ObserverPtrs.end());
+			std::erase(m_ObserverPtrs, pObserver);
 		}
 
 		void Notify(Args... args)
 		{
-			for (auto& pObserver : m_ObserverPtrs)
+			// Loop over a copy, since an observer can add or remove observers while handling the event
+			const auto observers{ m_ObserverPtrs };
+			for (const auto pObserver : observers)
 			{
-				pObserver->HandleEvent(args...);
+				if (std::ranges::find(m_ObserverPtrs, pObserver) != m_ObserverPtrs.end())
+					pObserver->HandleEvent(args...);
 			}
 		}
 

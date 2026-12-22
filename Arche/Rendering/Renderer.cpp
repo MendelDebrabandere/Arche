@@ -22,7 +22,9 @@ void arche::Renderer::Init(SDL_Window* window, const glm::ivec2& resolution)
 	m_window = window;
 	m_resolution = resolution;
 	m_renderer = SDL_CreateRenderer(window, GetOpenGLDriverIndex(), SDL_RENDERER_ACCELERATED);
-	if (m_renderer == nullptr) 
+	if (m_renderer == nullptr) // Not every computer has OpenGL, so let SDL choose something else
+		m_renderer = SDL_CreateRenderer(window, -1, 0);
+	if (m_renderer == nullptr)
 	{
 		throw std::runtime_error(std::string("SDL_CreateRenderer Error: ") + SDL_GetError());
 	}

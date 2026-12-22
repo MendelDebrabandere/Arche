@@ -32,9 +32,13 @@ void WalkComponent::Update()
 	{
 		Move(m_Input);
 
-		const glm::vec2 topLeft{ m_Bounds.x, m_Bounds.y };
-		const glm::vec2 bottomRight{ m_Bounds.x + m_Bounds.w, m_Bounds.y + m_Bounds.h };
-		const glm::vec2 newPosition{ glm::clamp(pTransform->GetWorldPosition(), topLeft, bottomRight) };
+		glm::vec2 newPosition{ pTransform->GetWorldPosition() };
+		if (m_Bounds)
+		{
+			const glm::vec2 topLeft{ m_Bounds->x, m_Bounds->y };
+			const glm::vec2 bottomRight{ m_Bounds->x + m_Bounds->w, m_Bounds->y + m_Bounds->h };
+			newPosition = glm::clamp(newPosition, topLeft, bottomRight);
+		}
 		pTransform->SetWorldPosition(SlideAlongObstacles(oldPosition, newPosition));
 	}
 

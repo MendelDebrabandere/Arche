@@ -1,5 +1,6 @@
 #include "Arche/Effects/ReflectionComponent.h"
 
+#include <algorithm>
 #include <cmath>
 
 #include "Arche/Core/Timer.h"
@@ -13,7 +14,7 @@ using namespace arche;
 void ReflectionComponent::Render() const
 {
 	const auto pSprite{ m_pOwner->GetComponent<SpriteComponent>() };
-	if (!pSprite) return;
+	if (!pSprite || !pSprite->IsVisible()) return;
 
 	constexpr float rippleSpeed{ 3.f };
 	constexpr float rippleDensity{ 0.6f };
@@ -22,6 +23,7 @@ void ReflectionComponent::Render() const
 	const glm::vec2 feet{ m_pOwner->GetTransform()->GetWorldPosition() };
 	const float left{ feet.x + pSprite->GetRenderOffset().x };
 	const SDL_Rect& frame{ pSprite->GetFrame() };
+	const SDL_RendererFlip flip{ pSprite->IsFlipped() ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE };
 
 	// Draw the sprite row by row, from the feet to the head
 	const int height{ static_cast<int>(-pSprite->GetRenderOffset().y) };
@@ -33,9 +35,17 @@ void ReflectionComponent::Render() const
 
 		const float ripple{ std::round(std::sin(time * rippleSpeed + y * rippleDensity) * m_RippleWidth) };
 		const float fade{ 1.f - static_cast<float>(row) / static_cast<float>(height) };
-		const SDL_Rect source{ frame.x, frame.y + height - 1 - row, frame.w, 1 };
+		// Cut off what sticks out at the sides
+		const int x{ static_cast<int>(std::floor(left + ripple)) };
+		const int hiddenLeft{ std::max(m_Surface.x - x, 0) };
+		const int hiddenRight{ std::max(x + frame.w - (m_Surface.x + m_Surface.w), 0) };
+		if (hiddenLeft + hiddenRight >= frame.w) continue;
+
+		// A flipped sprite shows the other side of its frame there
+		const int hiddenInFrame{ pSprite->IsFlipped() ? hiddenRight : hiddenLeft };
+		const SDL_Rect source{ frame.x + hiddenInFrame, frame.y + height - 1 - row, frame.w - hiddenLeft - hiddenRight, 1 };
 
 		const Uint8 alpha{ static_cast<Uint8>(255.f * m_Strength * fade) };
-		Renderer::GetInstance().RenderTexture(pSprite->GetTexture(), { left + ripple, y }, source, { .Tint = { 255, 255, 255, alpha } });
+		Renderer::GetInstance().RenderTexture(pSprite->GetTexture(), { x + hiddenLeft, y }, source, { .Tint = { 255, 255, 255, alpha }, .Flip = flip });
 	}
 }

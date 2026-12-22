@@ -11,6 +11,9 @@ void GlideComponent::GlideTo(const glm::vec2& position, float seconds)
 {
 	m_Destination = position;
 	m_TimeLeft = seconds;
+
+	if (seconds <= 0.f)
+		m_pOwner->GetTransform()->SetWorldPosition(position);
 }
 
 void GlideComponent::Update()

@@ -39,7 +39,7 @@ namespace arche
 		// Stands still, looking this way
 		void Face(WalkDirection direction);
 
-		// Walk doesn't leave this area, but WalkTo can
+		// Walk doesn't leave this area, but WalkTo can. Without it, there is no limit.
 		void SetBounds(const SDL_FRect& bounds) { m_Bounds = bounds; }
 
 		// Walk goes around these areas of the ground, but WalkTo can go through them
@@ -66,7 +66,7 @@ namespace arche
 
 		glm::vec2 m_Input{};
 		std::optional<glm::vec2> m_Destination{};
-		SDL_FRect m_Bounds{};
+		std::optional<SDL_FRect> m_Bounds{};
 		std::vector<SDL_FRect> m_Obstacles{};
 		glm::vec2 m_Footprint{ 12.f, 4.f };
 

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="ASan|x64">
+      <Configuration>ASan</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{230E523A-BF73-508B-A58B-492BB9CF9A4A}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>Example</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Release'">false</UseDebugLibraries>
+    <WholeProgramOptimization Condition="'$(Configuration)'=='Release'">true</WholeProgramOptimization>
+    <EnableASAN Condition="'$(Configuration)'=='ASan'">true</EnableASAN>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="..\sdl.props" />
+    <Import Project="..\asan.props" Condition="'$(Configuration)'=='ASan'" />
+  </ImportGroup>
+  <!-- A folder of its own, because the projects build at the same time and each needs the SDL files -->
+  <PropertyGroup>
+    <OutDir>$(SolutionDir)$(Platform)\$(Configuration)\$(ProjectName)\</OutDir>
+    <IntDir>$(Platform)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level4</WarningLevel>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <SDLCheck>true</SDLCheck>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <AdditionalIncludeDirectories>$(ProjectDir)..;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <SubSystem Condition="'$(Configuration)'=='Release'">Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="BatteryComponent.cpp" />
+    <ClCompile Include="BatteryCounterComponent.cpp" />
+    <ClCompile Include="Cellar.cpp" />
+    <ClCompile Include="Controls.cpp" />
+    <ClCompile Include="Garden.cpp" />
+    <ClCompile Include="InteractionComponent.cpp" />
+    <ClCompile Include="Main.cpp" />
+    <ClCompile Include="PlatformerComponent.cpp" />
+    <ClCompile Include="TransitionComponent.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="BatteryComponent.h" />
+    <ClInclude Include="BatteryCounterComponent.h" />
+    <ClInclude Include="CallCommand.h" />
+    <ClInclude Include="Cellar.h" />
+    <ClInclude Include="Controls.h" />
+    <ClInclude Include="Garden.h" />
+    <ClInclude Include="InteractionComponent.h" />
+    <ClInclude Include="PlatformerComponent.h" />
+    <ClInclude Include="Style.h" />
+    <ClInclude Include="TransitionComponent.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Arche\Arche.vcxproj">
+      <Project>{41B0EC47-D48C-4B0F-951B-D98595FFAE0A}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <DataFile Include="Data\**" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- The example looks for its data next to the program -->
+  <Target Name="CopyData" AfterTargets="Build">
+    <Copy SourceFiles="@(DataFile)" DestinationFolder="$(OutDir)Data\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

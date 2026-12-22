@@ -23,7 +23,7 @@ namespace arche
 		SDL_Color Name{};
 		SDL_Color Emphasis{}; // For text between [square brackets]
 
-		// The icons in front of the choices, in a row of squares
+		// Optional, the icons in front of the choices in a row of squares
 		std::shared_ptr<Texture2D> pMarks{};
 		std::vector<std::string> MarkNames{};
 
@@ -114,6 +114,7 @@ namespace arche
 		bool m_HasMotion{ true };
 
 		const DialogueLine* m_pLine{};
+		bool m_HasGoneOn{};
 		std::vector<Letter> m_Letters{};
 		size_t m_Page{};
 		float m_TypingTime{};

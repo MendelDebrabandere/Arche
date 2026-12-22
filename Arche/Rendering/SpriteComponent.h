@@ -28,7 +28,9 @@ namespace arche
 		// An animation that plays once goes on while the sprite is paused
 		void SetPaused(bool isPaused) { m_IsPaused = isPaused; }
 		void SetVisible(bool isVisible) { m_IsVisible = isVisible; }
+		bool IsVisible() const { return m_IsVisible; }
 		void SetFlipped(bool isFlipped) { m_IsFlipped = isFlipped; }
+		bool IsFlipped() const { return m_IsFlipped; }
 		void SetScale(float scale) { m_Scale = scale; }
 		glm::vec2 GetSize() const { return glm::vec2{ m_Frame.w, m_Frame.h } * m_Scale; }
 

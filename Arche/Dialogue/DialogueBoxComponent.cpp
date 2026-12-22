@@ -143,8 +143,10 @@ void DialogueBoxComponent::Initialize()
 
 void DialogueBoxComponent::Update()
 {
-	if (m_pLine != m_pDialogue->GetLine())
+	// After going on, the next line can be the same one again
+	if (m_HasGoneOn || m_pLine != m_pDialogue->GetLine())
 	{
+		m_HasGoneOn = false;
 		m_pLine = m_pDialogue->GetLine();
 		if (m_pLine) ShowLine();
 	}
@@ -270,13 +272,23 @@ void DialogueBoxComponent::Confirm()
 	if (!m_pLine) return;
 
 	if (IsTyping())
+	{
 		m_TypingTime = GetPageEnd();
+	}
 	else if (!IsLastPage())
+	{
 		ShowPage(m_Page + 1);
+	}
 	else if (IsChoosing())
+	{
 		m_pDialogue->Choose(m_SelectedChoice);
+		m_HasGoneOn = true;
+	}
 	else
+	{
 		m_pDialogue->Continue();
+		m_HasGoneOn = true;
+	}
 }
 
 void DialogueBoxComponent::MoveSelection(int amount)
@@ -514,7 +526,7 @@ void DialogueBoxComponent::RenderChoices() const
 	const BitmapFont& font{ *m_Style.pFont };
 	const DialogueChoices& choices{ *m_pDialogue->GetChoices() };
 
-	const int markSize{ static_cast<int>(m_Style.pMarks->GetSize().y) };
+	const int markSize{ m_Style.pMarks ? static_cast<int>(m_Style.pMarks->GetSize().y) : 0 };
 	int textWidth{};
 	for (const DialogueChoice& choice : choices)
 	{

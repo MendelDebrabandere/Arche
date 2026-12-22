@@ -117,6 +117,8 @@ namespace arche
 	template <class T>
 	bool GameObject::RemoveComponent()
 	{
+		static_assert(!std::is_base_of_v<T, Transform>, "Every object needs its transform");
+
 		const T* pComponent{ GetComponent<T>() };
 		return std::erase_if(m_Components, [pComponent](const auto& pOther) { return pOther.get() == pComponent; }) > 0;
 	}
