@@ -124,16 +124,6 @@ namespace
 	{
 		return { color.r, color.g, color.b, alpha };
 	}
-
-	// A box that leans to the right
-	void RenderSlantedRect(const Rect& rect, const Color& color)
-	{
-		constexpr int slope{ 3 };
-		for (int row{}; row < rect.h; ++row)
-		{
-			Renderer::GetInstance().RenderRect({ rect.x + (rect.h - 1 - row) / slope, rect.y + row, rect.w, 1 }, color);
-		}
-	}
 }
 
 void DialogueBoxComponent::Initialize()

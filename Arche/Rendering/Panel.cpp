@@ -27,3 +27,12 @@ void arche::RenderPanel(const Rect& rect, const PanelStyle& style)
 	Renderer::GetInstance().RenderRect(Shrink(rect, 2), style.Outline);
 	Renderer::GetInstance().RenderRect(Shrink(rect, 3), style.Fill);
 }
+
+void arche::RenderSlantedRect(const Rect& rect, const Color& color)
+{
+	constexpr int slope{ 3 };
+	for (int row{}; row < rect.h; ++row)
+	{
+		Renderer::GetInstance().RenderRect({ rect.x + (rect.h - 1 - row) / slope, rect.y + row, rect.w, 1 }, color);
+	}
+}
