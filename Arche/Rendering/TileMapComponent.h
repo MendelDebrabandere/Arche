@@ -31,7 +31,7 @@ namespace arche
 		void LoadTiles(const std::string& file);
 
 		// Nobody can walk through a solid tile, and a platform only stops whoever falls on top of it.
-		// Physics makes both of them work from the next fixed update.
+		// They work from the next fixed update, and they also block the light of lamps with shadows.
 		void SetSolidTiles(const std::vector<int>& tiles);
 		void SetPlatformTiles(const std::vector<int>& tiles);
 

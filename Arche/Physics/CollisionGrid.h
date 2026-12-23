@@ -5,6 +5,8 @@
 #include <vector>
 #include <glm/vec2.hpp>
 
+#include "Arche/Core/Rect.h"
+
 namespace arche
 {
 	class ColliderComponent;
@@ -26,6 +28,8 @@ namespace arche
 
 		// The others in the same cells, in the order in which they were added. They don't have to overlap.
 		std::vector<ColliderComponent*> FindNearby(const ColliderComponent* pCollider) const;
+		// Everything that touches this area
+		std::vector<ColliderComponent*> FindIn(const FloatRect& area) const;
 
 	private:
 		struct Area
@@ -45,9 +49,10 @@ namespace arche
 			Area Cells{};
 		};
 
-		static Area GetArea(const ColliderComponent* pCollider);
+		static Area GetArea(const FloatRect& box);
 		static bool IsHuge(const Area& area);
 
+		std::vector<ColliderComponent*> FindInCells(const Area& area) const;
 		void Insert(const Entry& entry);
 		void Erase(const Entry& entry);
 		void Refresh(Entry& entry);

@@ -1,4 +1,5 @@
 #pragma once
+#include <array>
 #include <glm/vec2.hpp>
 
 namespace arche
@@ -11,6 +12,9 @@ namespace arche
 		int w{};
 		int h{};
 	};
+
+	// Four corners in the world, in order
+	using Quad = std::array<glm::vec2, 4>;
 
 	// An area in the world
 	struct FloatRect

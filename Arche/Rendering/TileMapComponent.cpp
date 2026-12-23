@@ -177,7 +177,9 @@ void TileMapComponent::AddCollider(const glm::ivec2& cell, const glm::ivec2& siz
 	GameObject* pCollider{ m_pOwner->CreateGameObject() };
 	pCollider->SetSaved(false);
 	pCollider->GetTransform()->SetLocalPosition(glm::vec2{ cell * m_TileSize });
-	pCollider->AddComponent<ColliderComponent>()->SetSize(glm::vec2{ size * m_TileSize });
+	const auto pBox{ pCollider->AddComponent<ColliderComponent>() };
+	pBox->SetSize(glm::vec2{ size * m_TileSize });
+	pBox->SetBlockingLight(true);
 
 	const auto pPhysics{ pCollider->AddComponent<PhysicsComponent>() };
 	pPhysics->SetPhysicsSettings(false, true, true);

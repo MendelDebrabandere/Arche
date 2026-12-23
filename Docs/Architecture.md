@@ -99,6 +99,7 @@ When the camera follows someone smoothly, it is always a whole number of pixels 
 
 - **It needs no shaders**, only two ways of blending that SDL has on every computer, also without a graphics card. That is why the tests can check the light too. Shaders become worth it for light that falls on a surface from one side, or for shadows with soft edges.
 - **Any component can give light** by overriding `RenderLight`. A sprite with its own light draws itself into the light map: its bright windows stay bright, and its dark walls don't, without a second picture for it.
+- **A lamp can have shadows.** It asks the collision grid which boxes near it block light, and draws a black shape behind each side that faces away from the lamp. That happens on a texture for this lamp alone, so its shadows never take away the light of another lamp.
 - **The light can't be brighter than white**, so lamps never make a picture brighter than it was drawn. The glow in the air around a lamp is drawn into the world itself.
 - **A scene without a dark ambient light skips all of this.**
 
@@ -130,7 +131,7 @@ flowchart LR
 A controller is simulated by SDL. The sound thread and the game loop itself have no automatic tests.
 
 ## Limits, and ideas for later
-- **Lamps have no shadows.** Light goes through walls.
+- **Shadows have hard edges**, and only boxes cast them.
 - **Colliders are boxes**, without rotation, and a moving object is only pushed back by its own collider. Those of its children only report what they touch.
 - **A conversation can be interrupted once.** A second interruption replaces the first one instead of coming back to it.
 - **Reflections ignore the scale of a sprite.**

@@ -1,6 +1,8 @@
 #pragma once
+#include <vector>
 #include <glm/vec2.hpp>
 
+#include "Arche/Core/Rect.h"
 #include "Arche/Rendering/Color.h"
 #include "Arche/Scene/Component.h"
 
@@ -25,18 +27,23 @@ namespace arche
 		// How much of the light comes and goes, from 0 to 1. A candle does this, and an old lamp a little.
 		void SetFlicker(float flicker) { m_Flicker = flicker; }
 
+		// How dark it is behind everything that blocks light, from 0 for no shadows to 1. See ColliderComponent::SetBlockingLight.
+		void SetShadows(float strength) { m_ShadowStrength = strength; }
+
 		void Update() override;
 		void Render() const override;
 		void RenderLight() const override;
 		void DescribeProperties(PropertyList& properties) override;
 
 	private:
-		void RenderLight(const glm::vec2& size, float strength) const;
+		Color GetColor(float strength) const;
+		std::vector<Quad> FindShadows() const;
 
 		glm::vec2 m_Size{ 100.f, 100.f };
 		Color m_Color{ 255, 255, 255, 255 };
 		float m_Glow{};
 		float m_Flicker{};
+		float m_ShadowStrength{};
 		float m_Time{};
 	};
 }

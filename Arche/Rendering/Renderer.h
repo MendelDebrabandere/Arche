@@ -1,4 +1,5 @@
 #pragma once
+#include <vector>
 #include <glm/vec2.hpp>
 
 #include "Arche/Core/Rect.h"
@@ -35,6 +36,7 @@ namespace arche
 		SDL_Texture* m_view{}; // The world, before it is zoomed
 		bool m_isDrawingView{};
 		SDL_Texture* m_lightMap{};
+		SDL_Texture* m_shadowedLight{}; // One light, before it is added to the others
 		SDL_Texture* m_lightTexture{}; // A round light that fades out towards its edge
 
 	public:
@@ -62,6 +64,8 @@ namespace arche
 
 		// A soft round light, added to what is already there. Its alpha is how strong it is.
 		void RenderLight(const glm::vec2& center, const glm::vec2& size, const Color& color) const;
+		// The same with parts where this light doesn't come, or only a little. The light of others still does.
+		void RenderLight(const glm::vec2& center, const glm::vec2& size, const Color& color, const std::vector<Quad>& shadows, float shadowStrength) const;
 
 		// What is drawn between these two only decides how light everything before it is.
 		// It starts out as the ambient light everywhere, and white is as light as it was drawn.

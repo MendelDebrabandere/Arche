@@ -57,6 +57,7 @@ void Cellar::AddLight(GameObject* pParent, const glm::vec2& position, const glm:
 	pComponent->SetColor(color);
 	pComponent->SetGlow(0.15f);
 	pComponent->SetFlicker(0.15f);
+	pComponent->SetShadows(1.f);
 }
 
 void Cellar::AddBattery(const glm::vec2& position)
@@ -88,6 +89,7 @@ void Cellar::AddPlayer()
 
 	const auto pCollider{ pPlayer->AddComponent<ColliderComponent>() };
 	pCollider->SetSize({ 10.f, 20.f });
+	pCollider->SetBlockingLight(true);
 	pCollider->SetOverlapFunction([this](const GameObject* pObject) { Collect(pObject); });
 
 	pPlayer->AddComponent<PhysicsComponent>();

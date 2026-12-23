@@ -30,7 +30,7 @@ namespace
 
 void CollisionGrid::Add(ColliderComponent* pCollider)
 {
-	const Entry entry{ { m_NextNumber++, pCollider }, GetArea(pCollider) };
+	const Entry entry{ { m_NextNumber++, pCollider }, GetArea(pCollider->GetBox()) };
 	m_Entries[pCollider] = entry;
 	Insert(entry);
 }
@@ -57,7 +57,7 @@ void CollisionGrid::RefreshAll()
 
 void CollisionGrid::Refresh(Entry& entry)
 {
-	const Area area{ GetArea(entry.Self.second) };
+	const Area area{ GetArea(entry.Self.second->GetBox()) };
 	if (area == entry.Cells) return;
 
 	Erase(entry);
@@ -67,8 +67,21 @@ void CollisionGrid::Refresh(Entry& entry)
 
 std::vector<ColliderComponent*> CollisionGrid::FindNearby(const ColliderComponent* pCollider) const
 {
+	std::vector<ColliderComponent*> pOthers{ FindInCells(m_Entries.at(pCollider).Cells) };
+	std::erase(pOthers, pCollider);
+	return pOthers;
+}
+
+std::vector<ColliderComponent*> CollisionGrid::FindIn(const FloatRect& area) const
+{
+	std::vector<ColliderComponent*> pFound{ FindInCells(GetArea(area)) };
+	std::erase_if(pFound, [&area](const ColliderComponent* pCollider) { return !pCollider->GetBox().Overlaps(area); });
+	return pFound;
+}
+
+std::vector<ColliderComponent*> CollisionGrid::FindInCells(const Area& area) const
+{
 	std::vector<Item> found{ m_Huge };
-	const Area& area{ m_Entries.at(pCollider).Cells };
 	if (IsHuge(area))
 	{
 		found.clear();
@@ -79,8 +92,9 @@ std::vector<ColliderComponent*> CollisionGrid::FindNearby(const ColliderComponen
 	{
 		ForEachCell(area, [&](std::uint64_t key)
 			{
-				const std::vector<Item>& items{ m_Cells.at(key) };
-				found.insert(found.end(), items.begin(), items.end());
+				const auto it{ m_Cells.find(key) };
+				if (it != m_Cells.end())
+					found.insert(found.end(), it->second.begin(), it->second.end());
 			});
 	}
 
@@ -89,19 +103,17 @@ std::vector<ColliderComponent*> CollisionGrid::FindNearby(const ColliderComponen
 	const auto doubles{ std::ranges::unique(found) };
 	found.erase(doubles.begin(), doubles.end());
 
-	std::vector<ColliderComponent*> pOthers{};
-	for (const auto& [number, pOther] : found)
-	{
-		if (pOther != pCollider)
-			pOthers.push_back(pOther);
-	}
-	return pOthers;
+	std::vector<ColliderComponent*> pFound{};
+	for (const auto& [number, pCollider] : found)
+		pFound.push_back(pCollider);
+	return pFound;
 }
 
-CollisionGrid::Area CollisionGrid::GetArea(const ColliderComponent* pCollider)
+CollisionGrid::Area CollisionGrid::GetArea(const FloatRect& box)
 {
-	const glm::vec2 position{ pCollider->GetPosition() };
-	return { glm::floor(position / g_CellSize), glm::floor((position + pCollider->GetSize()) / g_CellSize) };
+	const glm::vec2 topLeft{ box.x, box.y };
+	const glm::vec2 size{ box.w, box.h };
+	return { glm::floor(topLeft / g_CellSize), glm::floor((topLeft + size) / g_CellSize) };
 }
 
 bool CollisionGrid::IsHuge(const Area& area)

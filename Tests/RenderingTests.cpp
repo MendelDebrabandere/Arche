@@ -7,6 +7,7 @@
 #include "Arche/Core/Timer.h"
 #include "Arche/Effects/FadeComponent.h"
 #include "Arche/Effects/LightComponent.h"
+#include "Arche/Physics/ColliderComponent.h"
 #include "Arche/Effects/ReflectionComponent.h"
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Rendering/SpriteComponent.h"
@@ -324,4 +325,65 @@ TEST("The bright parts of a picture can stay bright in the dark")
 	scene.Render();
 	CHECK(GetPixel(5, 5).r > 250 && GetPixel(5, 20).r > 240);
 	CHECK(GetPixel(15, 5).r < 25);
+}
+
+TEST("A lamp with shadows doesn't shine through a wall, and other lamps still light that part")
+{
+	Scene scene{ "test" };
+	scene.SetAmbientLight({ 0, 0, 0, 255 });
+	const auto addLight = [&scene](const glm::vec2& position)
+		{
+			GameObject* pLamp{ scene.CreateGameObject() };
+			pLamp->GetTransform()->SetLocalPosition(position);
+			const auto pLight{ pLamp->AddComponent<LightComponent>() };
+			pLight->SetSize({ 100.f, 100.f });
+			return pLight;
+		};
+	const auto pLight{ addLight({ 40.f, 45.f }) };
+
+	GameObject* pWall{ scene.CreateGameObject() };
+	pWall->GetTransform()->SetLocalPosition(50.f, 40.f);
+	const auto pCollider{ pWall->AddComponent<ColliderComponent>() };
+	pCollider->SetSize({ 5.f, 10.f });
+
+	const auto render = [&scene](int x, int y)
+		{
+			auto& renderer{ Renderer::GetInstance() };
+			renderer.SetBackgroundColor({ 255, 255, 255, 255 });
+			renderer.Clear();
+			scene.Render();
+			return GetPixel(x, y).r;
+		};
+	const int lit{ render(65, 45) };
+	CHECK(lit > 100);
+
+	pLight->SetShadows(1.f);
+	CHECK(render(65, 45) == lit); // Not everything blocks light
+	pCollider->SetBlockingLight(true);
+	CHECK(render(65, 45) == 0);
+	CHECK(render(52, 45) > 100); // The wall itself
+	CHECK(render(40, 65) > 100); // Next to it
+	CHECK(render(15, 45) > 100);
+
+	pLight->SetShadows(0.5f);
+	const int half{ render(65, 45) };
+	CHECK(half > lit / 2 - 5 && half < lit / 2 + 5);
+
+	// Two walls against each other look like one, so the second one is lit too
+	pLight->SetShadows(1.f);
+	GameObject* pSecondWall{ scene.CreateGameObject() };
+	pSecondWall->GetTransform()->SetLocalPosition(55.f, 30.f);
+	const auto pSecondCollider{ pSecondWall->AddComponent<ColliderComponent>() };
+	pSecondCollider->SetSize({ 5.f, 30.f });
+	pSecondCollider->SetBlockingLight(true);
+	CHECK(render(57, 45) > 100);
+	CHECK(render(65, 45) == 0);
+	pSecondCollider->SetBlockingLight(false);
+
+	addLight({ 90.f, 45.f })->SetShadows(1.f);
+	CHECK(render(65, 45) > 100);
+
+	// Someone who carries the lamp isn't in the way of it
+	pLight->GetOwner()->GetTransform()->SetLocalPosition(52.f, 45.f);
+	CHECK(render(40, 45) > 100);
 }

@@ -5,6 +5,7 @@
 #include <vector>
 #include <glm/vec2.hpp>
 
+#include "Arche/Core/Rect.h"
 #include "Arche/Scene/Component.h"
 
 namespace arche
@@ -43,6 +44,7 @@ namespace arche
 		void SetSize(const glm::vec2& size);
 		const glm::vec2& GetSize() const { return m_Size; }
 		const glm::vec2& GetPosition() const;
+		FloatRect GetBox() const;
 
 		// Each bit is a layer, such as 1 for the world and 2 for coins. Two colliders only touch
 		// when both of them collide with a layer of the other one. Everything touches everything until this is set.
@@ -60,6 +62,10 @@ namespace arche
 		// False for a pointer from FindNearby when that collider has been deleted since then, or when it can't be touched anymore
 		bool CanTouch(const ColliderComponent* pOther) const;
 
+		// Lamps with shadows can't shine through this
+		void SetBlockingLight(bool isBlocking) { m_IsBlockingLight = isBlocking; }
+		bool IsBlockingLight() const { return m_IsBlockingLight; }
+
 		// Shows the box, to find mistakes
 		void SetRendering(bool isRendering) { m_IsRendering = isRendering; }
 
@@ -70,6 +76,7 @@ namespace arche
 		std::uint32_t m_Layers{ 1 };
 		std::uint32_t m_CollidesWith{ ~0u };
 
+		bool m_IsBlockingLight{};
 		bool m_IsRendering{};
 		std::function<void(GameObject*)> m_OverlapFunction{};
 	};

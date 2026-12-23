@@ -73,6 +73,12 @@ const glm::vec2& ColliderComponent::GetPosition() const
 	return m_pOwner->GetTransform()->GetWorldPosition();
 }
 
+FloatRect ColliderComponent::GetBox() const
+{
+	const glm::vec2& position{ GetPosition() };
+	return { position.x, position.y, m_Size.x, m_Size.y };
+}
+
 void ColliderComponent::SetLayers(std::uint32_t layers, std::uint32_t collidesWith)
 {
 	m_Layers = layers;
@@ -119,5 +125,6 @@ void ColliderComponent::DescribeProperties(PropertyList& properties)
 	properties.Add("size", m_Size, [this](const glm::vec2& size) { SetSize(size); });
 	properties.Add("layers", m_Layers);
 	properties.Add("collides_with", m_CollidesWith);
+	properties.Add("blocking_light", m_IsBlockingLight);
 	properties.Add("rendering", m_IsRendering);
 }

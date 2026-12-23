@@ -57,6 +57,8 @@ void arche::Renderer::CreateLightTextures()
 {
 	m_lightMap = CreateScreenTexture();
 	SDL_SetTextureBlendMode(m_lightMap, SDL_BLENDMODE_MOD);
+	m_shadowedLight = CreateScreenTexture();
+	SDL_SetTextureBlendMode(m_shadowedLight, SDL_BLENDMODE_ADD);
 
 	constexpr int size{ 128 };
 	std::vector<Color> pixels{};
@@ -96,6 +98,7 @@ void arche::Renderer::Destroy()
 	{
 		SDL_DestroyTexture(m_view);
 		SDL_DestroyTexture(m_lightMap);
+		SDL_DestroyTexture(m_shadowedLight);
 		SDL_DestroyTexture(m_lightTexture);
 		SDL_DestroyRenderer(m_renderer);
 		m_renderer = nullptr;
@@ -158,6 +161,37 @@ void arche::Renderer::RenderLight(const glm::vec2& center, const glm::vec2& size
 	SDL_SetTextureColorMod(m_lightTexture, color.r, color.g, color.b);
 	SDL_SetTextureAlphaMod(m_lightTexture, color.a);
 	SDL_RenderCopy(m_renderer, m_lightTexture, nullptr, &target);
+}
+
+void arche::Renderer::RenderLight(const glm::vec2& center, const glm::vec2& size, const Color& color, const std::vector<Quad>& shadows, float shadowStrength) const
+{
+	if (shadows.empty())
+	{
+		RenderLight(center, size, color);
+		return;
+	}
+
+	SDL_Texture* pTarget{ SDL_GetRenderTarget(m_renderer) };
+	SDL_SetRenderTarget(m_renderer, m_shadowedLight);
+	SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
+	SDL_RenderClear(m_renderer);
+	RenderLight(center, size, color);
+
+	const SDL_Color shadowColor{ 0, 0, 0, static_cast<std::uint8_t>(shadowStrength * 255.f) };
+	std::vector<SDL_Vertex> vertices{};
+	for (const Quad& quad : shadows)
+	{
+		for (const int corner : { 0, 1, 2, 0, 2, 3 })
+		{
+			const glm::vec2 position{ quad[corner] - glm::floor(m_cameraPosition) };
+			vertices.push_back({ { position.x, position.y }, shadowColor, {} });
+		}
+	}
+	SDL_RenderGeometry(m_renderer, nullptr, vertices.data(), static_cast<int>(vertices.size()), nullptr, 0);
+
+	SDL_SetRenderTarget(m_renderer, pTarget);
+	const SDL_Rect screen{ 0, 0, m_resolution.x, m_resolution.y };
+	SDL_RenderCopy(m_renderer, m_shadowedLight, nullptr, &screen);
 }
 
 void arche::Renderer::BeginLighting(const Color& ambient) const
