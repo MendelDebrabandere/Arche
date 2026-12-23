@@ -74,6 +74,7 @@
     <ClCompile Include="RenderingTests.cpp" />
     <ClCompile Include="SceneFileTests.cpp" />
     <ClCompile Include="SceneTests.cpp" />
+    <ClCompile Include="TileMapTests.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Test.h" />

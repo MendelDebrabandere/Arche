@@ -36,6 +36,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Rendering\TileMapComponent.h">
+      <Filter>Rendering</Filter>
+    </ClInclude>
     <ClInclude Include="Scene\SceneFile.h">
       <Filter>Scene</Filter>
     </ClInclude>
@@ -210,6 +213,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Rendering\TileMapComponent.cpp">
+      <Filter>Rendering</Filter>
+    </ClCompile>
     <ClCompile Include="Scene\SceneFile.cpp">
       <Filter>Scene</Filter>
     </ClCompile>

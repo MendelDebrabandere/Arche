@@ -9,6 +9,7 @@
 #include "Arche/Physics/PhysicsComponent.h"
 #include "Arche/Rendering/SpriteComponent.h"
 #include "Arche/Rendering/TextureComponent.h"
+#include "Arche/Rendering/TileMapComponent.h"
 #include "Arche/Scene/CameraComponent.h"
 
 using namespace arche;
@@ -23,6 +24,7 @@ ComponentRegistry::ComponentRegistry()
 	Register<ShadowComponent>("Shadow");
 	Register<SpriteComponent>("Sprite");
 	Register<TextureComponent>("Texture");
+	Register<TileMapComponent>("TileMap");
 }
 
 Component* ComponentRegistry::Add(GameObject& object, const std::string& name) const

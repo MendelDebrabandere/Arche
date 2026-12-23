@@ -63,6 +63,9 @@ With 1000 moving objects, a fixed update takes about 3 milliseconds with the gri
 - **Colliders of children count**, and belong to the object at the top. A crate can have several boxes, which never collide with each other.
 - **The order is always the same**: whoever was added first is handled first. The order of a hash map would make a jump end differently from one time to the next.
 
+### Tile maps
+A tile map is one component instead of an object for each tile, so a level of a million tiles is only a list of numbers. It draws just the tiles that are on the screen. For the physics, it joins the solid tiles that touch each other into boxes that are as large as possible. That keeps the number of colliders low, and nobody trips over the edge between two tiles of the same floor.
+
 ## Talking to each other without knowing each other
 There are three ways to send a message, from close to far apart:
 

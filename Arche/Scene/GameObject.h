@@ -63,6 +63,10 @@ namespace arche
 		void SetVisible(bool isVisible) { m_IsVisible = isVisible; }
 		bool IsVisible() const { return m_IsVisible; }
 
+		// Turn this off for what a component creates by itself, so that a saved scene doesn't have it twice
+		void SetSaved(bool isSaved) { m_IsSaved = isSaved; }
+		bool IsSaved() const { return m_IsSaved; }
+
 		void RemoveDeadChildren();
 
 		const std::vector<std::unique_ptr<Component>>& GetComponents() const { return m_Components; }
@@ -101,6 +105,7 @@ namespace arche
 		float m_ScrollFactor{ 1.f };
 
 		bool m_IsVisible{ true };
+		bool m_IsSaved{ true };
 		bool m_IsMarkedDead{};
 
 		// Doesn't own anything. The handles watch it to know if this object is still there.

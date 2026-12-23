@@ -192,7 +192,7 @@ namespace
 	private:
 		void WriteObject(GameObject& object, size_t depth)
 		{
-			if (object.IsMarkedAsDead()) return;
+			if (object.IsMarkedAsDead() || !object.IsSaved()) return;
 
 			if (depth == 0)
 				m_File << '\n';

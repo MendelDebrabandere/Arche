@@ -47,6 +47,9 @@ namespace arche
 		// Everything is drawn relative to this position
 		void SetCameraPosition(const glm::vec2& position) { m_cameraPosition = position; }
 
+		// The part of the world that is on the screen now
+		FloatRect GetVisibleArea() const;
+
 		void RenderTexture(const Texture2D& texture, const glm::vec2& position, const TextureStyle& style = {}) const;
 		// Draws only this part of the texture
 		void RenderTexture(const Texture2D& texture, const glm::vec2& position, const Rect& source, const TextureStyle& style = {}) const;

@@ -5,8 +5,8 @@
 #include "Arche/Physics/ColliderComponent.h"
 #include "Arche/Physics/PhysicsComponent.h"
 #include "Arche/Rendering/SpriteComponent.h"
-#include "Arche/Rendering/TextureComponent.h"
 #include "Arche/Scene/Scene.h"
+#include "Arche/Scene/SceneFile.h"
 #include "Arche/Scene/SceneManager.h"
 #include "BatteryComponent.h"
 #include "BatteryCounterComponent.h"
@@ -20,15 +20,7 @@ using namespace arche;
 Cellar::Cellar(const std::function<void()>& onLeave)
 	: m_pScene{ SceneManager::GetInstance().CreateScene("Cellar") }
 {
-	m_pScene->CreateGameObject()->AddComponent<TextureComponent>()->SetTexture(ResourceManager::GetInstance().LoadTexture("cellar.png"));
-	m_pScene->SetAmbientLight({ 80, 75, 125, 255 });
-
-	AddWall({ 0.f, 240.f }, { 480.f, 32.f }, false);
-	AddWall({ 0.f, -32.f }, { 16.f, 272.f }, false);
-	AddWall({ 464.f, -32.f }, { 16.f, 272.f }, false);
-	AddWall({ 144.f, 192.f }, { 64.f, 16.f }, true);
-	AddWall({ 256.f, 144.f }, { 64.f, 16.f }, true);
-	AddWall({ 368.f, 96.f }, { 80.f, 16.f }, true);
+	LoadScene(*m_pScene, ResourceManager::GetInstance().GetFullPath("cellar.scene"));
 
 	AddPlayer();
 	AddDoor(onLeave);
@@ -64,31 +56,6 @@ void Cellar::AddLight(GameObject* pParent, const glm::vec2& position, const glm:
 	pComponent->SetColor(color);
 	pComponent->SetGlow(0.15f);
 	pComponent->SetFlicker(0.15f);
-}
-
-void Cellar::AddWall(const glm::vec2& position, const glm::vec2& size, bool isPlatform)
-{
-	GameObject* pWall{ m_pScene->CreateGameObject() };
-	pWall->GetTransform()->SetLocalPosition(position);
-	pWall->AddComponent<ColliderComponent>()->SetSize(size);
-
-	const auto pPhysics{ pWall->AddComponent<PhysicsComponent>() };
-	pPhysics->SetPhysicsSettings(false, true, true);
-	pPhysics->SetPlatform(isPlatform);
-
-	// The tiles are children, so they are always where the wall is
-	const auto pMoss{ ResourceManager::GetInstance().LoadTexture("moss.png") };
-	const auto pStone{ ResourceManager::GetInstance().LoadTexture("stone.png") };
-	const glm::vec2 tileSize{ pStone->GetSize() };
-	for (float y{}; y < size.y; y += tileSize.y)
-	{
-		for (float x{}; x < size.x; x += tileSize.x)
-		{
-			GameObject* pTile{ pWall->CreateGameObject() };
-			pTile->GetTransform()->SetLocalPosition(x, y);
-			pTile->AddComponent<TextureComponent>()->SetTexture(y == 0.f ? pMoss : pStone);
-		}
-	}
 }
 
 void Cellar::AddBattery(const glm::vec2& position)

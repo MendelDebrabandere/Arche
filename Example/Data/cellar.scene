@@ -1,0 +1,15 @@
+// The cellar itself. What can be collected and who walks around is in Cellar.cpp.
+ambient_light 80 75 125 255
+
+object bricks
+	component Texture
+		texture cellar.png
+
+// The walls go on above the screen, so that nobody can jump over them
+object walls
+	position 0 -32
+	component TileMap
+		texture cellar_tiles.png
+		tiles cellar.csv
+		solid_tiles 0 1
+		platform_tiles 2

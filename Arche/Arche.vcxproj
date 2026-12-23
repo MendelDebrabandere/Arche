@@ -209,6 +209,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Rendering\TileMapComponent.h" />
     <ClInclude Include="Scene\SceneFile.h" />
     <ClInclude Include="Scene\ComponentRegistry.h" />
     <ClInclude Include="Scene\PropertyList.h" />
@@ -269,6 +270,7 @@
     <ClInclude Include="Movement\GlideComponent.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Rendering\TileMapComponent.cpp" />
     <ClCompile Include="Scene\SceneFile.cpp" />
     <ClCompile Include="Scene\ComponentRegistry.cpp" />
     <ClCompile Include="Scene\PropertyList.cpp" />

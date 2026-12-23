@@ -91,6 +91,11 @@ void arche::Renderer::Destroy()
 	}
 }
 
+arche::FloatRect arche::Renderer::GetVisibleArea() const
+{
+	return { m_cameraPosition.x, m_cameraPosition.y, static_cast<float>(m_resolution.x), static_cast<float>(m_resolution.y) };
+}
+
 void arche::Renderer::RenderTexture(const Texture2D& texture, const glm::vec2& position, const TextureStyle& style) const
 {
 	const glm::ivec2 size{ texture.GetSize() };

@@ -29,6 +29,14 @@ std::string arche::ToText(const Color& value) { return std::format("{} {} {} {}"
 std::string arche::ToText(const Rect& value) { return std::format("{} {} {} {}", value.x, value.y, value.w, value.h); }
 std::string arche::ToText(const FloatRect& value) { return std::format("{} {} {} {}", value.x, value.y, value.w, value.h); }
 
+std::string arche::ToText(const std::vector<int>& value)
+{
+	std::string text{};
+	for (const int number : value)
+		text += (text.empty() ? "" : " ") + std::to_string(number);
+	return text;
+}
+
 void arche::FromText(const std::string& text, bool& value)
 {
 	if (text != "yes" && text != "no")
@@ -53,6 +61,16 @@ void arche::FromText(const std::string& text, Color& value)
 
 	const auto toByte = [&parts](int index) { return static_cast<std::uint8_t>(parts[index]); };
 	value = { toByte(0), toByte(1), toByte(2), toByte(3) };
+}
+
+void arche::FromText(const std::string& text, std::vector<int>& value)
+{
+	std::istringstream stream{ text };
+	value.clear();
+	for (int number{}; stream >> number;)
+		value.push_back(number);
+	if (!stream.eof())
+		throw std::runtime_error("needs whole numbers instead of \"" + text + "\"");
 }
 
 const PropertyList::Property* PropertyList::Find(const std::string& name) const

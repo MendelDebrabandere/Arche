@@ -21,6 +21,7 @@ namespace arche
 	std::string ToText(const Color& value);
 	std::string ToText(const Rect& value);
 	std::string ToText(const FloatRect& value);
+	std::string ToText(const std::vector<int>& value);
 
 	void FromText(const std::string& text, bool& value);
 	void FromText(const std::string& text, int& value);
@@ -31,6 +32,7 @@ namespace arche
 	void FromText(const std::string& text, Color& value);
 	void FromText(const std::string& text, Rect& value);
 	void FromText(const std::string& text, FloatRect& value);
+	void FromText(const std::string& text, std::vector<int>& value);
 
 	/**
 	 * What can be changed about a component, each with a name and its value as text.
