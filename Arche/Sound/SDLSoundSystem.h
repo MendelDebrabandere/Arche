@@ -1,16 +1,13 @@
 #pragma once
-#include <condition_variable>
-#include <functional>
 #include <memory>
-#include <mutex>
-#include <queue>
-#include <thread>
 
+#include "Arche/Core/TaskThread.h"
 #include "Arche/Sound/SoundSystem.h"
 
 namespace arche
 {
-	// Loads and plays everything on its own thread, so that the game never waits for a file
+	// Plays everything on its own thread, so that the game never waits for a file.
+	// Music and ambience are long, so another thread loads them. All the other sounds go on in the meantime.
 	class SDLSoundSystem final : public SoundSystem
 	{
 	public:
@@ -28,16 +25,9 @@ namespace arche
 
 	private:
 		class Mixer;
-		using Task = std::function<void(Mixer&)>;
 
-		void AddTask(Task task);
-		void RunTasks();
-
-		std::unique_ptr<Mixer> m_pMixer; // Only the thread uses it
-		std::queue<Task> m_Tasks{};
-		std::mutex m_Mutex{};
-		std::condition_variable m_HasChanged{};
-		bool m_IsQuitting{};
-		std::thread m_Thread{};
+		std::unique_ptr<Mixer> m_pMixer; // Only the playing thread uses it
+		TaskThread m_PlayingThread{};
+		TaskThread m_LoadingThread{};
 	};
 }

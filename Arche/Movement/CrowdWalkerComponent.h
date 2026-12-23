@@ -17,16 +17,20 @@ namespace arche
 		// Walks to the right with 1, or to the left with -1
 		void Setup(float left, float right, float direction);
 		void AddToAvoid(const GameObject* pObject) { m_pToAvoid.push_back(pObject); }
+		// This has to happen before the object is gone
+		void RemoveToAvoid(const GameObject* pObject);
 
 		void Initialize() override;
 		void Update() override;
 
 	private:
-		// How much to move up or down to not walk into someone
-		float GetSidestep() const;
+		// The height to walk at right now: around whoever is in the way, or else in their own lane
+		float FindLane();
 
 		WalkComponent* m_pWalk{};
 		std::vector<const GameObject*> m_pToAvoid{};
+		const GameObject* m_pInTheWay{};
+		float m_Side{}; // Where to go around it: 1 is below, and -1 is above
 
 		float m_Left{};
 		float m_Right{};

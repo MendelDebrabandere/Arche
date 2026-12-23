@@ -196,3 +196,37 @@ TEST("A crowd walks around whoever is in the way, and starts again at the other 
 
 	CHECK_THROWS(scene.CreateGameObject()->AddComponent<CrowdWalkerComponent>(), "needs a WalkComponent");
 }
+
+TEST("Someone in a crowd goes around in one smooth curve, on the side where there is room")
+{
+	Scene scene{ "test" };
+	GameObject* pStone{ scene.CreateGameObject() };
+	for (const float stoneY : { 9.f, 40.f, 50.f, 60.f, 91.f })
+	{
+		pStone->GetTransform()->SetLocalPosition(80.f, stoneY);
+		const float lane{ stoneY < 50.f ? stoneY - 1.f : stoneY + 1.f };
+		const auto pWalk{ AddWalker(scene, { 0.f, lane }) };
+		pWalk->SetBounds({ 0.f, 0.f, 400.f, 100.f });
+		const auto pCrowdWalker{ pWalk->GetOwner()->AddComponent<CrowdWalkerComponent>() };
+		pCrowdWalker->Setup(0.f, 400.f, 1.f);
+		pCrowdWalker->AddToAvoid(pStone);
+
+		// Away from their lane, and back again
+		int turnCount{};
+		float lastStep{};
+		float lastY{ lane };
+		for (int i{}; i < 300; ++i)
+		{
+			Play(scene, 0.01f);
+			const float step{ GetPosition(pWalk).y - lastY };
+			if (step * lastStep < 0.f)
+				++turnCount;
+			if (step != 0.f)
+				lastStep = step;
+			lastY = GetPosition(pWalk).y;
+			CHECK(glm::distance(GetPosition(pWalk), glm::vec2{ 80.f, stoneY }) > 10.f);
+		}
+		CHECK(turnCount == 1);
+		CHECK(std::abs(lastY - lane) < 1.f);
+	}
+}

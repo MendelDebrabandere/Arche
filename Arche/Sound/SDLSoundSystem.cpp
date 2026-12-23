@@ -18,6 +18,16 @@ namespace
 	}
 
 	int GetMilliseconds(float seconds) { return static_cast<int>(seconds * 1000.f); }
+
+	using SoundPointer = std::shared_ptr<Mix_Chunk>;
+
+	SoundPointer Load(const std::string& fullPath)
+	{
+		const SoundPointer pSound{ Mix_LoadWAV(fullPath.c_str()), [](Mix_Chunk* pChunk) { Mix_FreeChunk(pChunk); } };
+		if (!pSound)
+			PrintError("Failed to load the sound " + fullPath);
+		return pSound;
+	}
 }
 
 class SDLSoundSystem::Mixer final
@@ -65,18 +75,27 @@ public:
 		Mix_PlayChannel(channel, pSound.get(), 0);
 	}
 
-	void PlayLoop(SoundGroup group, const std::string& fullPath, int volume, int fadeTime)
+	// Returns true when this loop is already playing. If not, the old one goes on until the new one is loaded.
+	bool RequestLoop(SoundGroup group, const std::string& fullPath, int volume)
 	{
-		const auto it{ m_Loops.find(group) };
-		if (it != m_Loops.end() && it->second.FullPath == fullPath)
-		{
-			it->second.Volume = volume;
-			UpdateVolume(group);
-			return;
-		}
-		StopLoop(group, fadeTime);
+		m_RequestedLoops[group] = fullPath;
 
-		Loop loop{ .FullPath = fullPath, .pSound = Load(fullPath), .Volume = volume };
+		const auto it{ m_Loops.find(group) };
+		if (it == m_Loops.end() || it->second.FullPath != fullPath) return false;
+
+		it->second.Volume = volume;
+		UpdateVolume(group);
+		return true;
+	}
+
+	void StartLoop(SoundGroup group, const std::string& fullPath, const SoundPointer& pSound, int volume, int fadeTime)
+	{
+		// The game can have changed its mind while this one was loading
+		if (m_RequestedLoops[group] != fullPath || RequestLoop(group, fullPath, volume)) return;
+		StopLoop(group, fadeTime);
+		m_RequestedLoops[group] = fullPath;
+
+		Loop loop{ .FullPath = fullPath, .pSound = pSound, .Volume = volume };
 		loop.Channel = Mix_GroupAvailable(-1);
 		if (!loop.pSound || loop.Channel == -1) return;
 
@@ -92,6 +111,7 @@ public:
 	{
 		// Loops are long, so they don't stay in memory once they have faded out
 		std::erase_if(m_EndingLoops, [](const Loop& loop) { return !IsPlaying(loop); });
+		m_RequestedLoops.erase(group);
 
 		const auto it{ m_Loops.find(group) };
 		if (it == m_Loops.end()) return;
@@ -111,12 +131,6 @@ public:
 	}
 
 private:
-	struct Deleter
-	{
-		void operator()(Mix_Chunk* pSound) const { Mix_FreeChunk(pSound); }
-	};
-	using SoundPointer = std::unique_ptr<Mix_Chunk, Deleter>;
-
 	struct Loop
 	{
 		std::string FullPath{};
@@ -124,14 +138,6 @@ private:
 		int Channel{};
 		int Volume{};
 	};
-
-	static SoundPointer Load(const std::string& fullPath)
-	{
-		SoundPointer pSound{ Mix_LoadWAV(fullPath.c_str()) };
-		if (!pSound)
-			PrintError("Failed to load the sound " + fullPath);
-		return pSound;
-	}
 
 	// Another sound can be using the channel already
 	static bool IsPlaying(const Loop& loop)
@@ -154,6 +160,7 @@ private:
 	}
 
 	std::unordered_map<std::string, SoundPointer> m_pSounds{};
+	std::unordered_map<SoundGroup, std::string> m_RequestedLoops{};
 	std::unordered_map<SoundGroup, Loop> m_Loops{};
 	std::vector<Loop> m_EndingLoops{};
 	std::unordered_map<SoundGroup, int> m_GroupVolumes{};
@@ -162,63 +169,44 @@ private:
 SDLSoundSystem::SDLSoundSystem()
 	: m_pMixer{ std::make_unique<Mixer>() }
 {
-	m_Thread = std::thread{ &SDLSoundSystem::RunTasks, this };
 }
 
 SDLSoundSystem::~SDLSoundSystem()
 {
-	{
-		const std::lock_guard lock{ m_Mutex };
-		m_IsQuitting = true;
-	}
-	m_HasChanged.notify_one();
-	m_Thread.join();
+	// They give each other tasks, so both have to stop before one of them is gone
+	m_LoadingThread.Stop();
+	m_PlayingThread.Stop();
 }
 
 void SDLSoundSystem::PlaySound(SoundGroup group, const std::string& fileName, int volume)
 {
-	AddTask([group, fullPath = ResourceManager::GetInstance().GetFullPath(fileName), volume](Mixer& mixer) { mixer.PlaySound(group, fullPath, volume); });
+	m_PlayingThread.Add([this, group, fullPath = ResourceManager::GetInstance().GetFullPath(fileName), volume] { m_pMixer->PlaySound(group, fullPath, volume); });
 }
 
 void SDLSoundSystem::PlayLoop(SoundGroup group, const std::string& fileName, int volume, float fadeTime)
 {
-	AddTask([group, fullPath = ResourceManager::GetInstance().GetFullPath(fileName), volume, fadeTime](Mixer& mixer)
+	const std::string fullPath{ ResourceManager::GetInstance().GetFullPath(fileName) };
+	m_PlayingThread.Add([this, group, fullPath, volume, fadeTime]
 		{
-			mixer.PlayLoop(group, fullPath, volume, GetMilliseconds(fadeTime));
+			if (m_pMixer->RequestLoop(group, fullPath, volume)) return;
+
+			m_LoadingThread.Add([this, group, fullPath, volume, fadeTime]
+				{
+					const SoundPointer pSound{ Load(fullPath) };
+					m_PlayingThread.Add([this, group, fullPath, pSound, volume, fadeTime]
+						{
+							m_pMixer->StartLoop(group, fullPath, pSound, volume, GetMilliseconds(fadeTime));
+						});
+				});
 		});
 }
 
 void SDLSoundSystem::StopLoop(SoundGroup group, float fadeTime)
 {
-	AddTask([group, fadeTime](Mixer& mixer) { mixer.StopLoop(group, GetMilliseconds(fadeTime)); });
+	m_PlayingThread.Add([this, group, fadeTime] { m_pMixer->StopLoop(group, GetMilliseconds(fadeTime)); });
 }
 
 void SDLSoundSystem::SetVolume(SoundGroup group, int volume)
 {
-	AddTask([group, volume](Mixer& mixer) { mixer.SetVolume(group, volume); });
-}
-
-void SDLSoundSystem::AddTask(Task task)
-{
-	{
-		const std::lock_guard lock{ m_Mutex };
-		m_Tasks.push(std::move(task));
-	}
-	m_HasChanged.notify_one();
-}
-
-void SDLSoundSystem::RunTasks()
-{
-	while (true)
-	{
-		std::unique_lock lock{ m_Mutex };
-		m_HasChanged.wait(lock, [this] { return m_IsQuitting || !m_Tasks.empty(); });
-		if (m_IsQuitting) return;
-
-		const Task task{ std::move(m_Tasks.front()) };
-		m_Tasks.pop();
-		lock.unlock();
-
-		task(*m_pMixer);
-	}
+	m_PlayingThread.Add([this, group, volume] { m_pMixer->SetVolume(group, volume); });
 }

@@ -59,6 +59,12 @@ void WalkComponent::Update()
 	m_Input = {};
 }
 
+bool WalkComponent::IsInBounds(const glm::vec2& position) const
+{
+	const SDL_FPoint point{ position.x, position.y };
+	return !m_Bounds || SDL_PointInFRect(&point, &*m_Bounds);
+}
+
 void WalkComponent::Face(WalkDirection direction)
 {
 	m_Direction = direction;

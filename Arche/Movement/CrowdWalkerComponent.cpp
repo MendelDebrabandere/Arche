@@ -33,24 +33,45 @@ void CrowdWalkerComponent::Update()
 	else if (position.x < m_Left)
 		pTransform->SetWorldPosition({ m_Right, m_LaneY });
 
-	m_pWalk->Walk({ m_Direction, GetSidestep() });
+	// Less and less sideways when they are almost there, so that they don't go back and forth over the lane
+	constexpr float turnDistance{ 12.f };
+	constexpr float maxSidestep{ 0.7f };
+	const float distance{ FindLane() - pTransform->GetWorldPosition().y };
+	m_pWalk->Walk({ m_Direction, std::clamp(distance / turnDistance, -maxSidestep, maxSidestep) });
 }
 
-float CrowdWalkerComponent::GetSidestep() const
+void CrowdWalkerComponent::RemoveToAvoid(const GameObject* pObject)
 {
-	constexpr float lookAhead{ 34.f };
-	constexpr float shoulderRoom{ 13.f };
+	std::erase(m_pToAvoid, pObject);
+	if (m_pInTheWay == pObject)
+		m_pInTheWay = nullptr;
+}
 
-	const glm::vec2 position{ m_pOwner->GetTransform()->GetWorldPosition() };
+float CrowdWalkerComponent::FindLane()
+{
+	constexpr float lookAhead{ 38.f };
+	constexpr float lookBehind{ 10.f };
+	constexpr float shoulderRoom{ 14.f };
+
+	const float x{ m_pOwner->GetTransform()->GetWorldPosition().x };
 	for (const GameObject* pObject : m_pToAvoid)
 	{
-		const glm::vec2 offset{ pObject->GetTransform()->GetWorldPosition() - position };
-		const float distanceAhead{ offset.x * m_Direction };
-		if (distanceAhead > -shoulderRoom && distanceAhead < lookAhead && std::abs(offset.y) < shoulderRoom)
-			return offset.y > 0.f ? -0.7f : 0.7f;
+		const glm::vec2& position{ pObject->GetTransform()->GetWorldPosition() };
+		const float distanceAhead{ (position.x - x) * m_Direction };
+		const bool isInTheWay{ distanceAhead > -lookBehind && distanceAhead < lookAhead && std::abs(position.y - m_LaneY) < shoulderRoom };
+		if (!isInTheWay) continue;
+
+		// They choose the nearest side with room to walk once, and stay on it until they are past
+		if (m_pInTheWay != pObject)
+		{
+			m_pInTheWay = pObject;
+			m_Side = m_LaneY < position.y ? -1.f : 1.f;
+			if (!m_pWalk->IsInBounds({ x, position.y + m_Side * shoulderRoom }))
+				m_Side = -m_Side;
+		}
+		return position.y + m_Side * shoulderRoom;
 	}
 
-	// Slowly back to where they were walking
-	constexpr float returnDistance{ 20.f };
-	return std::clamp((m_LaneY - position.y) / returnDistance, -0.4f, 0.4f);
+	m_pInTheWay = nullptr;
+	return m_LaneY;
 }

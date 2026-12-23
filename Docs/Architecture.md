@@ -54,7 +54,7 @@ Listeners can add or remove listeners while they handle an event.
 ## Services
 `Renderer`, `ResourceManager`, `InputManager`, `SceneManager`, `EventQueue` and `Time` are singletons. There is one window and one game loop, and nearly every component needs one of them. The price is that dependencies are not visible in a constructor, and that tests share them, so the tests empty them after each test.
 
-**Sound goes through a service locator** instead, because it has more than one version. Without a sound system, the locator returns one that does nothing, so a game never has to check if there is sound. `SDLSoundSystem` loads and starts sounds on its own thread, because loading a file would hold up a frame. The game only puts a request in a queue. Every sound belongs to a group, such as music or voices, because that is what a player wants to set the volume of.
+**Sound goes through a service locator** instead, because it has more than one version. Without a sound system, the locator returns one that does nothing, so a game never has to check if there is sound. `SDLSoundSystem` loads and starts sounds on its own thread, because loading a file would hold up a frame. The game only puts a request in a queue. Music and ambience take much longer to load than the rest, so they get a second thread, and the old loop goes on until the new one is ready. Every sound belongs to a group, such as music or voices, because that is what a player wants to set the volume of.
 
 **Resources are shared.** The resource manager keeps one copy of each texture and font. Components hold a `std::shared_ptr`, and at the end of each frame the manager lets go of everything that nobody else holds.
 

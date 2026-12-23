@@ -237,6 +237,7 @@
     <ClInclude Include="Rendering\Texture2D.h" />
     <ClInclude Include="Rendering\TextureComponent.h" />
     <ClInclude Include="Core\Timer.h" />
+    <ClInclude Include="Core\TaskThread.h" />
     <ClInclude Include="Scene\Transform.h" />
     <ClInclude Include="Input\GameController.h" />
     <ClInclude Include="Scene\RenderLayer.h" />
@@ -277,6 +278,7 @@
     <ClCompile Include="Rendering\Texture2D.cpp" />
     <ClCompile Include="Rendering\TextureComponent.cpp" />
     <ClCompile Include="Core\Timer.cpp" />
+    <ClCompile Include="Core\TaskThread.cpp" />
     <ClCompile Include="Scene\Transform.cpp" />
     <ClCompile Include="Input\GameController.cpp" />
     <ClCompile Include="Scene\CameraComponent.cpp" />

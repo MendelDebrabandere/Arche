@@ -49,6 +49,9 @@
     <ClInclude Include="Core\Timer.h">
       <Filter>Core</Filter>
     </ClInclude>
+    <ClInclude Include="Core\TaskThread.h">
+      <Filter>Core</Filter>
+    </ClInclude>
     <ClInclude Include="Dialogue\DialogueBoxComponent.h">
       <Filter>Dialogue</Filter>
     </ClInclude>
@@ -185,6 +188,9 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Core\Timer.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\TaskThread.cpp">
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Dialogue\DialogueBoxComponent.cpp">

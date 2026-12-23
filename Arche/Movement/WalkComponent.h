@@ -42,6 +42,7 @@ namespace arche
 
 		// Walk doesn't leave this area, but WalkTo can. Without it, there is no limit.
 		void SetBounds(const SDL_FRect& bounds) { m_Bounds = bounds; }
+		bool IsInBounds(const glm::vec2& position) const;
 
 		// Walk goes around these areas of the ground, but WalkTo can go through them
 		void SetObstacles(const std::vector<SDL_FRect>& obstacles) { m_Obstacles = obstacles; }
