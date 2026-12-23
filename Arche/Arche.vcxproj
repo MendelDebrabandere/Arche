@@ -276,6 +276,7 @@
     <ClInclude Include="Dialogue\DialogueMemory.h" />
     <ClInclude Include="Movement\CrowdWalkerComponent.h" />
     <ClInclude Include="Movement\GlideComponent.h" />
+    <ClInclude Include="Movement\SwingComponent.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Scene\Camera.cpp" />
@@ -329,6 +330,7 @@
     <ClCompile Include="Dialogue\DialogueMemory.cpp" />
     <ClCompile Include="Movement\CrowdWalkerComponent.cpp" />
     <ClCompile Include="Movement\GlideComponent.cpp" />
+    <ClCompile Include="Movement\SwingComponent.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

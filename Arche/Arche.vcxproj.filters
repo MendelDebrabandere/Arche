@@ -145,6 +145,9 @@
     <ClInclude Include="Movement\GlideComponent.h">
       <Filter>Movement</Filter>
     </ClInclude>
+    <ClInclude Include="Movement\SwingComponent.h">
+      <Filter>Movement</Filter>
+    </ClInclude>
     <ClInclude Include="Movement\WalkComponent.h">
       <Filter>Movement</Filter>
     </ClInclude>
@@ -317,6 +320,9 @@
       <Filter>Movement</Filter>
     </ClCompile>
     <ClCompile Include="Movement\GlideComponent.cpp">
+      <Filter>Movement</Filter>
+    </ClCompile>
+    <ClCompile Include="Movement\SwingComponent.cpp">
       <Filter>Movement</Filter>
     </ClCompile>
     <ClCompile Include="Movement\WalkComponent.cpp">

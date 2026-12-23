@@ -3,6 +3,7 @@
 #include "Arche/Core/Timer.h"
 #include "Arche/Movement/CrowdWalkerComponent.h"
 #include "Arche/Movement/GlideComponent.h"
+#include "Arche/Movement/SwingComponent.h"
 #include "Arche/Movement/WalkComponent.h"
 #include "Arche/Rendering/SpriteComponent.h"
 #include "Arche/Scene/Scene.h"
@@ -81,6 +82,21 @@ TEST("Gliding can start and stop gently")
 	CHECK(GetPosition(pGlide).x < 15.f);
 	Play(scene, 1.f);
 	CHECK(IsNear(GetPosition(pGlide), { 100.f, 0.f }));
+}
+
+TEST("Something that swings goes there and comes back")
+{
+	Scene scene{ "test" };
+	const auto pSwing{ scene.CreateGameObject()->AddComponent<SwingComponent>() };
+	pSwing->Swing({ 10.f, 0.f }, { 110.f, 0.f }, 2.f);
+	CHECK(IsNear(GetPosition(pSwing), { 10.f, 0.f }));
+
+	Play(scene, 0.2f);
+	CHECK(GetPosition(pSwing).x < 25.f); // Slow at first
+	Play(scene, 0.8f);
+	CHECK(IsNear(GetPosition(pSwing), { 110.f, 0.f }, 0.2f));
+	Play(scene, 1.f);
+	CHECK(IsNear(GetPosition(pSwing), { 10.f, 0.f }, 0.2f));
 }
 
 TEST("Someone who walks stays inside the bounds")
