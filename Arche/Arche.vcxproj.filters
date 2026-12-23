@@ -36,6 +36,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Effects\ParticleComponent.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
     <ClInclude Include="Rendering\TileMapComponent.h">
       <Filter>Rendering</Filter>
     </ClInclude>
@@ -213,6 +216,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Effects\ParticleComponent.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
     <ClCompile Include="Rendering\TileMapComponent.cpp">
       <Filter>Rendering</Filter>
     </ClCompile>

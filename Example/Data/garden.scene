@@ -280,6 +280,22 @@ object machine
 	component Texture
 		texture machine.png
 
+// What the machine blows out once it has its batteries
+object steam
+	position 622 98
+	component Particles
+		playing no
+		rate 14
+		life 1.6
+		area 12 0
+		velocity 0 -24
+		spread 6 6
+		acceleration 8 0
+		start_size 2
+		end_size 6
+		start_color 255 255 255 170
+		end_color 255 255 255 0
+
 object hatch
 	position 176 122
 	component Sprite

@@ -3,6 +3,7 @@
 #include <stdexcept>
 
 #include "Arche/Effects/LightComponent.h"
+#include "Arche/Effects/ParticleComponent.h"
 #include "Arche/Effects/ReflectionComponent.h"
 #include "Arche/Effects/ShadowComponent.h"
 #include "Arche/Physics/ColliderComponent.h"
@@ -19,6 +20,7 @@ ComponentRegistry::ComponentRegistry()
 	Register<CameraComponent>("Camera");
 	Register<ColliderComponent>("Collider");
 	Register<LightComponent>("Light");
+	Register<ParticleComponent>("Particles");
 	Register<PhysicsComponent>("Physics");
 	Register<ReflectionComponent>("Reflection");
 	Register<ShadowComponent>("Shadow");

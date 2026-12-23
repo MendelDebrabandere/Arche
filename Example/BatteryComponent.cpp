@@ -4,6 +4,7 @@
 #include <cmath>
 
 #include "Arche/Core/Timer.h"
+#include "Arche/Effects/ParticleComponent.h"
 #include "Arche/Events/EventQueue.h"
 #include "Arche/Physics/ColliderComponent.h"
 #include "Arche/Rendering/SpriteComponent.h"
@@ -29,6 +30,7 @@ void BatteryComponent::Update()
 void BatteryComponent::Collect(GameObject* pCollector, int slot)
 {
 	m_Slot = slot;
+	m_pOwner->GetComponent<ParticleComponent>()->Burst(18);
 	m_pOwner->RemoveComponent<ColliderComponent>();
 	m_pOwner->SetParent(pCollector);
 	EventQueue::GetInstance().SendEvent({ CollectedEvent });

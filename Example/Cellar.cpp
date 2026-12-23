@@ -2,6 +2,7 @@
 
 #include "Arche/Core/ResourceManager.h"
 #include "Arche/Effects/LightComponent.h"
+#include "Arche/Effects/ParticleComponent.h"
 #include "Arche/Physics/ColliderComponent.h"
 #include "Arche/Physics/PhysicsComponent.h"
 #include "Arche/Rendering/SpriteComponent.h"
@@ -70,6 +71,8 @@ void Cellar::AddBattery(const glm::vec2& position)
 
 	pBattery->AddComponent<ColliderComponent>()->SetSize(pSprite->GetSize());
 	pBattery->AddComponent<BatteryComponent>();
+	pBattery->AddComponent<ParticleComponent>()->SetStyle({ .Rate = 0.f, .Life = 0.7f, .Area = { 6.f, 10.f }, .Velocity = { 0.f, -30.f },
+		.Spread = { 60.f, 50.f }, .Acceleration = { 0.f, 160.f }, .StartSize = 2.f, .StartColor = { 255, 236, 150, 255 }, .EndColor = { 255, 130, 50, 120 }, .IsGlowing = true });
 	AddLight(pBattery, pSprite->GetSize() / 2.f, { 110.f, 110.f }, { 255, 190, 90, 220 });
 }
 

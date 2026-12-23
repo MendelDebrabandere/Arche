@@ -7,6 +7,7 @@
 #include "Arche/Dialogue/DialogueBoxComponent.h"
 #include "Arche/Dialogue/DialogueComponent.h"
 #include "Arche/Effects/FadeComponent.h"
+#include "Arche/Effects/ParticleComponent.h"
 #include "Arche/Effects/RainComponent.h"
 #include "Arche/Effects/ReflectionComponent.h"
 #include "Arche/Effects/ShadowComponent.h"
@@ -255,6 +256,7 @@ void Garden::StartRain()
 {
 	m_pRain->Start({ 0.f, g_WalkArea.y, g_WorldSize.x, g_WalkArea.h }, 320);
 	m_pClouds->FadeTo(0.2f, 1.5f);
+	m_pScene->Find("steam")->GetComponent<ParticleComponent>()->SetPlaying(true);
 
 	// Each flower opens, and then stays like that
 	for (const GameObject* pFlower : m_pScene->FindAll("flower"))

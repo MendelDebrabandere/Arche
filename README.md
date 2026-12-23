@@ -14,6 +14,7 @@ Arche is my own 2D game engine in C++20. It is small, clean, and built around th
 - **A camera** that follows an object, layers that draw closer objects in front, and parallax scrolling
 - **Sprites and text**: sprite animation, font files, and pixel fonts that measure their own letters
 - **Lighting**: a dark ambient light with lamps of any color that can glow and flicker, and pictures with bright parts that stay bright in the dark
+- **Particles** for steam, sparks or dust, which can glow in the dark
 - **Effects**: rippling reflections in water and wet ground, shadows, rain, and screen fades
 - **Movement seen from above**: walking in four directions by input or to a position, sliding along obstacles, crowds that walk around whoever stands in their way, and a signal for every footstep
 - **Physics seen from the side**: gravity, collisions with layers and a grid that only checks what is nearby, one-way platforms and overlap events, at a fixed time step
@@ -56,8 +57,8 @@ GitHub builds every configuration and runs the tests in each of them on every pu
 ## The example
 Fern's garden is dry, and the rain machine has no batteries. The example is a few minutes long and has two places:
 
-- **The garden** is seen from above. It has the camera, layers, parallax, walking, a crowd of ladybugs, reflections, the dialogue and the rain. See [`garden.scene`](Example/Data/garden.scene) for the place, [`Garden.cpp`](Example/Garden.cpp) for everyone in it, and [`garden.txt`](Example/Data/garden.txt) for the conversation.
-- **The cellar** is dark, and seen from the side. It has a tile map for the walls, lights that move along with the robot and the batteries, physics, platforms, overlap events, and batteries that become children of whoever collects them. See [`cellar.scene`](Example/Data/cellar.scene) and [`cellar.csv`](Example/Data/cellar.csv) for the place, and [`Cellar.cpp`](Example/Cellar.cpp) for the rest.
+- **The garden** is seen from above. It has the camera, layers, parallax, walking, a crowd of ladybugs, reflections, the dialogue, the rain and the steam. See [`garden.scene`](Example/Data/garden.scene) for the place, [`Garden.cpp`](Example/Garden.cpp) for everyone in it, and [`garden.txt`](Example/Data/garden.txt) for the conversation.
+- **The cellar** is dark, and seen from the side. It has a tile map for the walls, lights that move along with the robot and the batteries, sparks, physics, platforms, overlap events, and batteries that become children of whoever collects them. See [`cellar.scene`](Example/Data/cellar.scene) and [`cellar.csv`](Example/Data/cellar.csv) for the place, and [`Cellar.cpp`](Example/Cellar.cpp) for the rest.
 
 Walk with the arrow keys or WASD, jump with up or space, and use things with E. F11 switches to full screen, and Escape ends it. The graphics were made for this example.
 
