@@ -18,9 +18,10 @@ namespace arche
 		SDLSoundSystem& operator=(const SDLSoundSystem&) = delete;
 		SDLSoundSystem& operator=(SDLSoundSystem&&) = delete;
 
-		void PlaySound(SoundGroup group, const std::string& fileName, int volume) override;
+		void PlaySound(SoundGroup group, const std::string& fileName, int volume, const SoundDetails& details) override;
 		void PlayLoop(SoundGroup group, const std::string& fileName, int volume, float fadeTime) override;
 		void StopLoop(SoundGroup group, float fadeTime) override;
+		void SetMuffle(SoundGroup group, float amount) override;
 		void SetVolume(SoundGroup group, int volume) override;
 
 	private:

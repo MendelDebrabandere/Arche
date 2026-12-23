@@ -372,6 +372,11 @@ void DialogueBoxComponent::PlayVoice(float timeBefore) const
 	const DialogueVoice& voice{ GetSpeaker().Voice };
 	if (voice.Files.empty()) return;
 
+	// A little from the side of the portrait
+	constexpr float pan{ 0.2f };
+	const auto& pPortrait{ GetSpeaker().pPortrait };
+	const SoundDetails details{ .Pan = !pPortrait ? 0.f : pPortrait->IsOnLeft ? -pan : pan };
+
 	constexpr size_t lettersPerSound{ 4 };
 	for (size_t i{}; i < m_Letters.size(); i += lettersPerSound)
 	{
@@ -380,7 +385,7 @@ void DialogueBoxComponent::PlayVoice(float timeBefore) const
 		if (!isNew || !std::isalnum(static_cast<unsigned char>(letter.Character))) continue;
 
 		const std::string& file{ voice.Files[static_cast<size_t>(std::tolower(letter.Character)) % voice.Files.size()] };
-		ServiceLocator::GetSoundSystem().PlaySound(SoundGroup::Voices, file, voice.Volume);
+		ServiceLocator::GetSoundSystem().PlaySound(SoundGroup::Voices, file, voice.Volume, details);
 	}
 }
 

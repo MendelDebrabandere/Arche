@@ -208,7 +208,13 @@
     <ClInclude Include="Sound\NullSoundSystem.h">
       <Filter>Sound</Filter>
     </ClInclude>
+    <ClInclude Include="Sound\Hearing.h">
+      <Filter>Sound</Filter>
+    </ClInclude>
     <ClInclude Include="Sound\SDLSoundSystem.h">
+      <Filter>Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="Sound\SoundFilters.h">
       <Filter>Sound</Filter>
     </ClInclude>
     <ClInclude Include="Sound\SoundSystem.h">
@@ -355,7 +361,13 @@
     <ClCompile Include="Scene\Transform.cpp">
       <Filter>Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Sound\Hearing.cpp">
+      <Filter>Sound</Filter>
+    </ClCompile>
     <ClCompile Include="Sound\SDLSoundSystem.cpp">
+      <Filter>Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Sound\SoundFilters.cpp">
       <Filter>Sound</Filter>
     </ClCompile>
     <ClCompile Include="Text\BitmapFont.cpp">

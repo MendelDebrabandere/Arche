@@ -82,6 +82,8 @@ Listeners can add or remove listeners while they handle an event.
 
 **Sound goes through a service locator** instead, because it has more than one version. Without a sound system, the locator returns one that does nothing, so a game never has to check if there is sound. `SDLSoundSystem` loads and starts sounds on its own thread, because loading a file would hold up a frame. The game only puts a request in a queue. Music and ambience take much longer to load than the rest, so they get a second thread, and the old loop goes on until the new one is ready. Every sound belongs to a group, such as music or voices, because that is what a player wants to set the volume of.
 
+**A sound can have a place.** `Hear` turns a position in the world into how much it comes from the left or the right, and how loud it is from there. `SoundDetails` takes that along, together with a pitch: footsteps that are all a little higher or lower don't sound like a machine. SDL_mixer can't change the pitch, so `SoundFilters` stretches the samples of the sound first. It also has the filter that takes the high tones away from a muffled loop. The filters only work on lists of numbers, so the tests can check them without any sound.
+
 **Resources are shared.** The resource manager keeps one copy of each texture and font. Components hold a `std::shared_ptr`, and at the end of each frame the manager lets go of everything that nobody else holds.
 
 ## Changes while the game is running

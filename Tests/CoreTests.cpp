@@ -123,9 +123,10 @@ namespace
 	public:
 		explicit CountingSoundSystem(int& soundCount) : m_SoundCount{ soundCount } {}
 
-		void PlaySound(SoundGroup, const std::string&, int) override { ++m_SoundCount; }
+		void PlaySound(SoundGroup, const std::string&, int, const SoundDetails&) override { ++m_SoundCount; }
 		void PlayLoop(SoundGroup, const std::string&, int, float) override {}
 		void StopLoop(SoundGroup, float) override {}
+		void SetMuffle(SoundGroup, float) override {}
 		void SetVolume(SoundGroup, int) override {}
 
 	private:

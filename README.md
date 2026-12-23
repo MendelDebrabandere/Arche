@@ -23,7 +23,7 @@ Arche is my own 2D game engine in C++20. It is small, clean, and built around th
 - **Dialogue** in plain text files, with portraits, expressions, choices, also ones that show but can't be picked, talking sounds and words that move or change color, a history to read back, and a memory that can be saved so that conversations depend on what happened before
 - **Input** from the keyboard and any brand of controller through commands, also when it is connected later, and the device that was used last to show the right buttons
 - **Events** through an event queue, subjects and observers
-- **Sound** on its own thread, behind a service locator: sounds that play over each other, loops that fade into each other, and a volume each for music, ambience, effects and voices
+- **Sound** on its own thread, behind a service locator: sounds that play over each other, loops that fade into each other, and a volume each for music, ambience, effects and voices. A sound comes from where it is on the screen, can be a little higher or lower each time, and a loop can sound as if it is behind a wall
 - **Options for players**: pausing by letting no time go by, full screen, how fast text appears, and text and menus without movement
 
 [How it works](Docs/Architecture.md) explains the main patterns and why they are there, and what the engine doesn't do.

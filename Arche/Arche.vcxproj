@@ -238,7 +238,9 @@
     <ClInclude Include="Core\ResourceManager.h" />
     <ClInclude Include="Scene\Scene.h" />
     <ClInclude Include="Scene\SceneManager.h" />
+    <ClInclude Include="Sound\Hearing.h" />
     <ClInclude Include="Sound\SDLSoundSystem.h" />
+    <ClInclude Include="Sound\SoundFilters.h" />
     <ClInclude Include="Core\ServiceLocator.h" />
     <ClInclude Include="Core\Singleton.h" />
     <ClInclude Include="Sound\SoundSystem.h" />
@@ -296,7 +298,9 @@
     <ClCompile Include="Core\ResourceManager.cpp" />
     <ClCompile Include="Scene\Scene.cpp" />
     <ClCompile Include="Scene\SceneManager.cpp" />
+    <ClCompile Include="Sound\Hearing.cpp" />
     <ClCompile Include="Sound\SDLSoundSystem.cpp" />
+    <ClCompile Include="Sound\SoundFilters.cpp" />
     <ClCompile Include="Core\ServiceLocator.cpp" />
     <ClCompile Include="Rendering\SpriteComponent.cpp" />
     <ClCompile Include="Text\TextComponent.cpp" />
