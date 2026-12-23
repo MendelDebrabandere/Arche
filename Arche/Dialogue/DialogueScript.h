@@ -20,8 +20,11 @@ namespace arche
 	{
 		std::string Mark{};
 		std::string Text{};
-		std::string Section{}; // Where the dialogue goes on when this is picked
+		std::string Section{}; // Where the dialogue goes on when this is picked. Empty for a locked choice.
 		DialogueCondition Condition{}; // It is only offered when this holds
+
+		// The player can see a locked choice, but can't pick it
+		bool IsLocked() const { return Section.empty(); }
 	};
 
 	struct DialogueCommand
@@ -53,6 +56,7 @@ namespace arche
 	 * ? [honest] A friend -> friend       a choice, with a mark and the section it leads to
 	 * ? [lie] Nobody -> nobody
 	 * ? [lie] Me again -> friend if met_guard
+	 * ? [honest] Lost -x                  a locked choice, which shows up but can't be picked
 	 *
 	 * # friend
 	 * GUARD: Then come in. {pause} {shake Quickly!}      with tags for how the words look, see ParseStyledText

@@ -182,7 +182,7 @@ void DialogueBoxComponent::ShowLine()
 {
 	LayOutText();
 	ShowPage(0);
-	m_SelectedChoice = 0;
+	SelectChoice(0, 1);
 	m_Accent = GetSpeaker().Accent;
 
 	ShowPortrait(GetSpeaker(), m_pLine->Expression);
@@ -291,12 +291,21 @@ void DialogueBoxComponent::Confirm()
 	}
 }
 
-void DialogueBoxComponent::MoveSelection(int amount)
+void DialogueBoxComponent::MoveSelection(int direction)
 {
-	if (!IsChoosing()) return;
+	if (IsChoosing())
+		SelectChoice(m_SelectedChoice + direction, direction);
+}
 
-	const int choiceCount{ static_cast<int>(m_pDialogue->GetChoices()->size()) };
-	m_SelectedChoice = (m_SelectedChoice + amount + choiceCount) % choiceCount;
+void DialogueBoxComponent::SelectChoice(int choiceIndex, int direction)
+{
+	const auto pChoices{ m_pDialogue->GetChoices() };
+	const int choiceCount{ pChoices ? static_cast<int>(pChoices->size()) : 0 };
+	for (int i{}; i < choiceCount; ++i)
+	{
+		m_SelectedChoice = (choiceIndex + i * direction + choiceCount) % choiceCount;
+		if (!(*pChoices)[m_SelectedChoice].IsLocked()) return;
+	}
 }
 
 float DialogueBoxComponent::GetPageEnd() const
@@ -543,7 +552,7 @@ void DialogueBoxComponent::RenderChoices() const
 	{
 		const DialogueChoice& choice{ choices[i] };
 		const bool isSelected{ i == m_SelectedChoice };
-		const PanelStyle& style{ isSelected ? m_Style.SelectedChoice : m_Style.Choice };
+		const PanelStyle& style{ choice.IsLocked() ? m_Style.LockedChoice : isSelected ? m_Style.SelectedChoice : m_Style.Choice };
 
 		const SDL_Rect panel{ left + (isSelected ? 6 : 0), bottom - (choiceCount - i) * rowHeight, width, panelHeight };
 		RenderPanel(panel, style);
@@ -552,7 +561,8 @@ void DialogueBoxComponent::RenderChoices() const
 		if (it != m_Style.MarkNames.end())
 		{
 			const SDL_Rect source{ static_cast<int>(it - m_Style.MarkNames.begin()) * markSize, 0, markSize, markSize };
-			Renderer::GetInstance().RenderTexture(*m_Style.pMarks, { panel.x + 6, panel.y + 4 }, source);
+			const Uint8 alpha{ static_cast<Uint8>(choice.IsLocked() ? 90 : 255) };
+			Renderer::GetInstance().RenderTexture(*m_Style.pMarks, { panel.x + 6, panel.y + 4 }, source, { .Tint = { 255, 255, 255, alpha } });
 		}
 		font.Render(choice.Text, { panel.x + markSize + 12, panel.y + 6 }, style.Text);
 	}

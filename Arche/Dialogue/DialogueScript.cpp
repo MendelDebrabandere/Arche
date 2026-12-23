@@ -10,6 +10,7 @@ using namespace arche;
 namespace
 {
 	const std::string g_Arrow{ "->" };
+	const std::string g_Lock{ "-x" }; // Instead of the arrow
 	const std::string g_If{ " if " };
 
 	std::string Trim(const std::string& text)
@@ -133,15 +134,20 @@ DialogueStep DialogueScript::ParseStep(const std::string& line, const std::strin
 DialogueChoice DialogueScript::ParseChoice(const std::string& line)
 {
 	const size_t arrow{ line.rfind(g_Arrow) };
-	if (arrow == std::string::npos)
+	const size_t end{ arrow == std::string::npos ? line.rfind(g_Lock) : arrow };
+	if (end == std::string::npos)
 		throw std::runtime_error("A choice needs -> and the section it leads to");
 
-	std::string text{ Trim(line.substr(1, arrow - 1)) };
+	std::string text{ Trim(line.substr(1, end - 1)) };
 	const std::string mark{ TakeBrackets(text, '[', ']') };
 	if (text.find_first_of("{}") != std::string::npos)
 		throw std::runtime_error("The text of a choice can't have {tags}");
 
-	const DialogueJump jump{ ParseJump(line.substr(arrow + g_Arrow.size())) };
+	const DialogueJump jump{ ParseJump(line.substr(end + g_Arrow.size())) };
+	const bool isLocked{ arrow == std::string::npos };
+	if (jump.Section.empty() != isLocked)
+		throw std::runtime_error("A choice leads to a section after ->, or to nothing after -x");
+
 	return { mark, text, jump.Section, jump.Condition };
 }
 
@@ -194,7 +200,10 @@ void DialogueScript::CheckSectionsExist() const
 			if (const auto pChoices{ std::get_if<DialogueChoices>(&step) })
 			{
 				for (const DialogueChoice& choice : *pChoices)
-					GetSection(choice.Section);
+				{
+					if (!choice.IsLocked())
+						GetSection(choice.Section);
+				}
 			}
 		}
 	}

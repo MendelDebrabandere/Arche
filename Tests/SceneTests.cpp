@@ -18,9 +18,11 @@ namespace
 	public:
 		std::function<void()> OnUpdate{};
 		std::function<void()> OnFixedUpdate{};
+		std::function<void()> OnRender{};
 
 		void Update() override { if (OnUpdate) OnUpdate(); }
 		void FixedUpdate() override { if (OnFixedUpdate) OnFixedUpdate(); }
+		void Render() const override { if (OnRender) OnRender(); }
 	};
 
 	class OtherComponent final : public Component {};
@@ -127,6 +129,26 @@ TEST("A destroyed object stops right away and is removed later, with its childre
 
 	scene.UpdateCleanup();
 	CHECK(scene.GetAllObjects().size() == 1);
+}
+
+TEST("An object that isn't visible still updates, but isn't drawn")
+{
+	Scene scene{ "test" };
+	int updateCount{};
+	int renderCount{};
+	GameObject* pParent{ scene.CreateGameObject() };
+	const auto pScript{ pParent->CreateGameObject()->AddComponent<ScriptComponent>() };
+	pScript->OnUpdate = [&] { ++updateCount; };
+	pScript->OnRender = [&] { ++renderCount; };
+
+	pParent->SetVisible(false);
+	scene.Update();
+	scene.Render();
+	CHECK(updateCount == 1 && renderCount == 0);
+
+	pParent->SetVisible(true);
+	scene.Render();
+	CHECK(renderCount == 1);
 }
 
 TEST("Removing everything during an update is safe")

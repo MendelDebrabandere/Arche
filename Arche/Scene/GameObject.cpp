@@ -51,6 +51,8 @@ void GameObject::Update()
 
 void GameObject::Render() const
 {
+	if (!m_IsVisible) return;
+
 	for (size_t i{}; i < m_Components.size(); ++i)
 	{
 		m_Components[i]->Render();

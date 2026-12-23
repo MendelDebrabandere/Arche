@@ -112,7 +112,7 @@ namespace arche
 		Condition m_IsCommandDone{};
 
 		const DialogueLine* m_pLine{};
-		DialogueChoices m_Choices{}; // Only the ones that the player can pick
+		DialogueChoices m_Choices{}; // Only the ones whose condition holds
 		std::deque<DialogueRecord> m_History{};
 	};
 }

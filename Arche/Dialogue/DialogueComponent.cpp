@@ -72,6 +72,8 @@ void DialogueComponent::Choose(size_t choiceIndex, const std::string& speaker)
 	if (m_Choices.empty()) return;
 
 	const DialogueChoice choice{ m_Choices.at(choiceIndex) };
+	if (choice.IsLocked()) return;
+
 	Record(speaker, choice.Text, true);
 	GoTo({ &m_Script.GetSection(choice.Section) });
 }

@@ -20,6 +20,7 @@ namespace arche
 		PanelStyle Box{}; // The edge gets the accent color of the speaker
 		PanelStyle Choice{};
 		PanelStyle SelectedChoice{};
+		PanelStyle LockedChoice{};
 		SDL_Color Name{};
 		SDL_Color Emphasis{}; // For text between [square brackets]
 
@@ -48,7 +49,8 @@ namespace arche
 
 		// Shows the rest of the text, goes on to the next text, or picks the selected choice
 		void Confirm();
-		void MoveSelection(int amount);
+		// To the next choice that isn't locked
+		void MoveSelection(int direction);
 
 		// In letters per second
 		void SetTypingSpeed(float speed) { m_TypingSpeed = speed; }
@@ -86,6 +88,8 @@ namespace arche
 		void ShowLine();
 		void LayOutText();
 		void ShowPortrait(const DialogueSpeaker& speaker, const std::string& expression);
+		// This choice, or the first one after it in this direction that isn't locked
+		void SelectChoice(int choiceIndex, int direction);
 
 		void ShowPage(size_t page);
 		// The typing time at which the whole page is there

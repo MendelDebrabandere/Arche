@@ -154,6 +154,8 @@ TEST("A mistake in a script says where it is")
 	CHECK_THROWS(MakeScript("# a\n# a"), "line 2: There already is a section called a");
 	CHECK_THROWS(MakeScript("# a\n? Yes -> a"), "line 2: A choice has to come right after a spoken line");
 	CHECK_THROWS(MakeScript("# a\nA: Well?\n? Yes"), "line 3: A choice needs ->");
+	CHECK_THROWS(MakeScript("# a\nA: Well?\n? Yes ->"), "line 3: A choice leads to a section");
+	CHECK_THROWS(MakeScript("# a\nA: Well?\n? Yes -x a"), "line 3: A choice leads to a section");
 	CHECK_THROWS(MakeScript("# a\n-> a if trust >"), "line 2: This is not a condition");
 	CHECK_THROWS(MakeScript("# a\nA (happy: Hello"), "line 2");
 	CHECK_THROWS(MakeScript("# a\n-> b"), "no section called \"b\"");
@@ -196,6 +198,22 @@ TEST("The player can only pick choices that are offered")
 	talk.pDialogue->Choose(0);
 	CHECK(talk.Listen() == "Good");
 	CHECK(!talk.pDialogue->GetChoices());
+}
+
+TEST("A locked choice is shown, but the player can't pick it")
+{
+	Conversation talk{ "# a\nA: Well?\n? [ask] Ask for help -x\n? Yes -> yes\n? Secret -x if knows\n# yes\nB: Good" };
+	talk.pDialogue->Start("a");
+	talk.Listen();
+	const DialogueChoices& choices{ *talk.pDialogue->GetChoices() };
+	CHECK(choices.size() == 2);
+	CHECK(choices[0].IsLocked() && choices[0].Mark == "ask" && choices[0].Text == "Ask for help");
+	CHECK(!choices[1].IsLocked());
+
+	talk.pDialogue->Choose(0);
+	CHECK(talk.Listen() == "Well?");
+	talk.pDialogue->Choose(1);
+	CHECK(talk.Listen() == "Good");
 }
 
 TEST("A conversation waits for a command that takes time")
@@ -359,6 +377,23 @@ TEST("A question that comes back is typed again")
 	CHECK(talk.Listen() == "Again?");
 	pBox->Confirm();
 	CHECK(talk.Listen().empty());
+}
+
+TEST("The dialogue box skips the choices that are locked")
+{
+	Conversation talk{ "# a\nA: Well?\n? Zero -x\n? One -> one\n? Two -x\n? Three -> three\n# one\nB: 1\n# three\nB: 3" };
+	const auto pBox{ AddBox(talk) };
+	const auto pick = [&](int direction)
+		{
+			talk.pDialogue->Start("a");
+			ListenFor(talk, 1.f);
+			if (direction != 0) pBox->MoveSelection(direction);
+			pBox->Confirm();
+			return talk.Listen();
+		};
+	CHECK(pick(0) == "1");
+	CHECK(pick(1) == "3");
+	CHECK(pick(-1) == "3");
 }
 
 TEST("A dialogue box doesn't need icons in front of its choices")

@@ -54,6 +54,10 @@ namespace arche
 		void SetScrollFactor(float factor) { m_ScrollFactor = factor; }
 		float GetScrollFactor() const { return m_ScrollFactor; }
 
+		// While it isn't visible, it isn't drawn and neither are its children. They still update.
+		void SetVisible(bool isVisible) { m_IsVisible = isVisible; }
+		bool IsVisible() const { return m_IsVisible; }
+
 		void RemoveDeadChildren();
 
 		// An object can only have one of each. Adding a second one throws an error.
@@ -88,6 +92,7 @@ namespace arche
 		RenderLayer m_RenderLayer{ RenderLayer::Background };
 		float m_ScrollFactor{ 1.f };
 
+		bool m_IsVisible{ true };
 		bool m_IsMarkedDead{};
 
 		// Doesn't own anything. The handles watch it to know if this object is still there.
