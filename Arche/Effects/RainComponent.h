@@ -16,6 +16,8 @@ namespace arche
 	public:
 		// The rain falls from the top of the world and lands somewhere on the ground
 		void Start(const SDL_FRect& ground, int dropCount);
+		// No new drops fall, but the ones in the air still land
+		void Stop() { m_IsRaining = false; }
 
 		void Update() override;
 		void Render() const override;
@@ -35,6 +37,7 @@ namespace arche
 
 		SDL_FRect m_Ground{};
 		std::vector<Drop> m_Drops{};
+		bool m_IsRaining{};
 		std::minstd_rand m_Random{ std::random_device{}() };
 	};
 }

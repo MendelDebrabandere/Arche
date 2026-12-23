@@ -250,6 +250,16 @@ TEST("A conversation can be interrupted before its first line")
 	CHECK(talk.GoOn() == "One");
 }
 
+TEST("The jumps at the top of a section can be followed without playing it")
+{
+	Conversation talk{ "# a\n-> b if rain\n-> c if snow\nA: One\n-> b\n# b\n-> c\n# c\nA: Three" };
+	CHECK(talk.pDialogue->FollowJumps("a") == "a");
+	CHECK(talk.pDialogue->FollowJumps("b") == "c");
+	talk.pDialogue->GetMemory().Set("rain");
+	CHECK(talk.pDialogue->FollowJumps("a") == "c");
+	CHECK(!talk.pDialogue->IsPlaying());
+}
+
 TEST("The history has what was said and picked, without tags")
 {
 	Conversation talk{ "# empty" };

@@ -16,6 +16,7 @@ namespace
 void RainComponent::Start(const SDL_FRect& ground, int dropCount)
 {
 	m_Ground = ground;
+	m_IsRaining = true;
 	m_Drops.resize(dropCount);
 
 	for (Drop& drop : m_Drops)
@@ -39,9 +40,12 @@ void RainComponent::Update()
 		}
 
 		drop.splashTime += deltaTime;
-		if (drop.splashTime >= g_SplashDuration)
+		if (m_IsRaining && drop.splashTime >= g_SplashDuration)
 			Respawn(drop);
 	}
+
+	if (!m_IsRaining)
+		std::erase_if(m_Drops, [](const Drop& drop) { return drop.splashTime >= g_SplashDuration; });
 }
 
 void RainComponent::Render() const

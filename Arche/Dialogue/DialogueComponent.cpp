@@ -4,6 +4,7 @@
 #include <iterator>
 #include <ranges>
 #include <stdexcept>
+#include <variant>
 
 using namespace arche;
 
@@ -30,6 +31,23 @@ void DialogueComponent::Interrupt(const std::string& section)
 		m_Interrupted = { m_Next.pSection, std::max<size_t>(m_Next.Step, 1) - 1 };
 
 	GoTo({ &m_Script.GetSection(section) });
+}
+
+std::string DialogueComponent::FollowJumps(std::string section) const
+{
+	while (true)
+	{
+		const DialogueSection& steps{ m_Script.GetSection(section) };
+		const auto itStep{ std::ranges::find_if(steps, [this](const DialogueStep& step)
+			{
+				const auto pJump{ std::get_if<DialogueJump>(&step) };
+				return !pJump || m_Memory.Holds(pJump->Condition);
+			}) };
+
+		const auto pJump{ itStep != steps.end() ? std::get_if<DialogueJump>(&*itStep) : nullptr };
+		if (!pJump) return section;
+		section = pJump->Section;
+	}
 }
 
 void DialogueComponent::GoTo(const Bookmark& bookmark)

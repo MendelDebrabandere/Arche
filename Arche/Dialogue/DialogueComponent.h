@@ -49,6 +49,9 @@ namespace arche
 		// Plays another section first. When that ends without going anywhere else, what it interrupted starts again.
 		void Interrupt(const std::string& section);
 
+		// Where someone who starts this section ends up right now, because of the jumps at the top of it
+		std::string FollowJumps(std::string section) const;
+
 		void Update() override;
 
 		// False once the conversation has ended. While it waits for a command, nobody says anything but it is still playing.
