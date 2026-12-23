@@ -1,5 +1,5 @@
 #pragma once
-#include <SDL_rect.h>
+#include "Arche/Core/Rect.h"
 
 #include "Arche/Scene/Component.h"
 
@@ -15,7 +15,7 @@ namespace arche
 	{
 	public:
 		// The reflection only shows inside this part of the world
-		void SetSurface(const SDL_Rect& surface) { m_Surface = surface; }
+		void SetSurface(const Rect& surface) { m_Surface = surface; }
 
 		// How visible the reflection is at the feet, from 0 to 1. It fades out from there.
 		void SetStrength(float strength) { m_Strength = strength; }
@@ -26,7 +26,7 @@ namespace arche
 		void Render() const override;
 
 	private:
-		SDL_Rect m_Surface{};
+		Rect m_Surface{};
 		float m_Strength{ 0.4f };
 		float m_RippleWidth{ 1.f };
 	};

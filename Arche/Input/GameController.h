@@ -1,6 +1,9 @@
 #pragma once
 #include <bitset>
-#include <SDL.h>
+
+#include "Arche/Input/Buttons.h"
+
+struct _SDL_GameController;
 
 namespace arche
 {
@@ -20,21 +23,23 @@ namespace arche
 		void Update();
 
 		// Since this frame
-		bool IsDown(SDL_GameControllerButton button) const { return m_Buttons[button] && !m_PreviousButtons[button]; }
-		bool IsUp(SDL_GameControllerButton button) const { return !m_Buttons[button] && m_PreviousButtons[button]; }
+		bool IsDown(Button button) const { return m_Buttons[static_cast<size_t>(button)] && !m_PreviousButtons[static_cast<size_t>(button)]; }
+		bool IsUp(Button button) const { return !m_Buttons[static_cast<size_t>(button)] && m_PreviousButtons[static_cast<size_t>(button)]; }
 		// For as long as it is held
-		bool IsPressed(SDL_GameControllerButton button) const { return m_Buttons[button]; }
+		bool IsPressed(Button button) const { return m_Buttons[static_cast<size_t>(button)]; }
 		bool IsAnyPressed() const { return m_Buttons.any(); }
 
 		// Its buttons have shapes instead of letters
 		bool IsPlayStation() const;
-		SDL_JoystickID GetId() const;
+		int GetId() const;
 
 	private:
-		bool IsStickPushed(SDL_GameControllerButton direction) const;
+		static constexpr size_t m_ButtonCount{ static_cast<size_t>(Button::Right) + 1 };
 
-		SDL_GameController* m_pController{};
-		std::bitset<SDL_CONTROLLER_BUTTON_MAX> m_Buttons{};
-		std::bitset<SDL_CONTROLLER_BUTTON_MAX> m_PreviousButtons{};
+		bool IsStickPushed(Button direction) const;
+
+		_SDL_GameController* m_pController{};
+		std::bitset<m_ButtonCount> m_Buttons{};
+		std::bitset<m_ButtonCount> m_PreviousButtons{};
 	};
 }

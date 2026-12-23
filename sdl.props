@@ -6,7 +6,9 @@
   <ItemDefinitionGroup>
     <Link>
       <AdditionalLibraryDirectories>$(MSBuildThisFileDirectory)3rdParty\SDL2_mixer\lib\$(PlatformTarget);$(MSBuildThisFileDirectory)3rdParty\SDL2_ttf\lib\$(PlatformTarget);$(MSBuildThisFileDirectory)3rdParty\SDL2_image\lib\$(PlatformTarget);$(MSBuildThisFileDirectory)3rdParty\SDL2\lib\$(PlatformTarget);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>SDL2.lib;SDL2main.lib;SDL2_mixer.lib;SDL2_image.lib;SDL2_ttf.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>SDL2.lib;SDL2_mixer.lib;SDL2_image.lib;SDL2_ttf.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <!-- Lets a program without a console start in main as well -->
+      <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
     </Link>
     <ClCompile>
       <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)3rdParty\SDL2_mixer\include;$(MSBuildThisFileDirectory)3rdParty\SDL2_ttf\include;$(MSBuildThisFileDirectory)3rdParty\SDL2_image\include;$(MSBuildThisFileDirectory)3rdParty\glm;$(MSBuildThisFileDirectory)3rdParty\SDL2\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>

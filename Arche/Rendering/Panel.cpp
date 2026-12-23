@@ -2,23 +2,25 @@
 
 #include "Arche/Rendering/Renderer.h"
 
+using namespace arche;
+
 namespace
 {
-	void RenderRoundedRect(const SDL_Rect& rect, const SDL_Color& color)
+	void RenderRoundedRect(const Rect& rect, const Color& color)
 	{
-		const auto& renderer{ arche::Renderer::GetInstance() };
+		const auto& renderer{ Renderer::GetInstance() };
 		renderer.RenderRect({ rect.x + 1, rect.y, rect.w - 2, 1 }, color);
 		renderer.RenderRect({ rect.x, rect.y + 1, rect.w, rect.h - 2 }, color);
 		renderer.RenderRect({ rect.x + 1, rect.y + rect.h - 1, rect.w - 2, 1 }, color);
 	}
 
-	SDL_Rect Shrink(const SDL_Rect& rect, int amount)
+	Rect Shrink(const Rect& rect, int amount)
 	{
 		return { rect.x + amount, rect.y + amount, rect.w - amount * 2, rect.h - amount * 2 };
 	}
 }
 
-void arche::RenderPanel(const SDL_Rect& rect, const PanelStyle& style)
+void arche::RenderPanel(const Rect& rect, const PanelStyle& style)
 {
 	RenderRoundedRect(rect, style.Outline);
 	RenderRoundedRect(Shrink(rect, 1), style.Border);

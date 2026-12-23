@@ -22,8 +22,7 @@ void ReflectionComponent::Render() const
 
 	const glm::vec2 feet{ m_pOwner->GetTransform()->GetWorldPosition() };
 	const float left{ feet.x + pSprite->GetRenderOffset().x };
-	const SDL_Rect& frame{ pSprite->GetFrame() };
-	const SDL_RendererFlip flip{ pSprite->IsFlipped() ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE };
+	const Rect& frame{ pSprite->GetFrame() };
 
 	// Draw the sprite row by row, from the feet to the head
 	const int height{ static_cast<int>(-pSprite->GetRenderOffset().y) };
@@ -43,9 +42,9 @@ void ReflectionComponent::Render() const
 
 		// A flipped sprite shows the other side of its frame there
 		const int hiddenInFrame{ pSprite->IsFlipped() ? hiddenRight : hiddenLeft };
-		const SDL_Rect source{ frame.x + hiddenInFrame, frame.y + height - 1 - row, frame.w - hiddenLeft - hiddenRight, 1 };
+		const Rect source{ frame.x + hiddenInFrame, frame.y + height - 1 - row, frame.w - hiddenLeft - hiddenRight, 1 };
 
-		const Uint8 alpha{ static_cast<Uint8>(255.f * m_Strength * fade) };
-		Renderer::GetInstance().RenderTexture(pSprite->GetTexture(), { x + hiddenLeft, y }, source, { .Tint = { 255, 255, 255, alpha }, .Flip = flip });
+		const std::uint8_t alpha{ static_cast<std::uint8_t>(255.f * m_Strength * fade) };
+		Renderer::GetInstance().RenderTexture(pSprite->GetTexture(), { x + hiddenLeft, y }, source, { .Tint = { 255, 255, 255, alpha }, .IsFlipped = pSprite->IsFlipped() });
 	}
 }

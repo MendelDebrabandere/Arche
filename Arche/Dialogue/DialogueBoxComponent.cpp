@@ -126,13 +126,13 @@ namespace
 		return others[static_cast<size_t>(index + GetTick(0.07f)) % others.size()];
 	}
 
-	SDL_Color WithAlpha(const SDL_Color& color, Uint8 alpha)
+	Color WithAlpha(const Color& color, std::uint8_t alpha)
 	{
 		return { color.r, color.g, color.b, alpha };
 	}
 
 	// A box that leans to the right
-	void RenderSlantedRect(const SDL_Rect& rect, const SDL_Color& color)
+	void RenderSlantedRect(const Rect& rect, const Color& color)
 	{
 		constexpr int slope{ 3 };
 		for (int row{}; row < rect.h; ++row)
@@ -237,7 +237,7 @@ void DialogueBoxComponent::LayOutText()
 			if (itStyled->HasPause)
 				typingTime += g_LongPause;
 
-			const SDL_Color color{ isEmphasized ? m_Style.Emphasis : style.Color.value_or(GetSpeaker().TextColor) };
+			const Color color{ isEmphasized ? m_Style.Emphasis : style.Color.value_or(GetSpeaker().TextColor) };
 			m_Letters.push_back({ character, color, style.Motion, i / g_LinesPerPage, position, typingTime });
 
 			typingTime += 1.f / style.Speed;
@@ -386,7 +386,7 @@ void DialogueBoxComponent::Render() const
 	const auto& renderer{ Renderer::GetInstance() };
 	const glm::ivec2& screen{ renderer.GetResolution() };
 	constexpr float darkness{ 0.55f };
-	renderer.RenderRect({ 0, 0, screen.x, screen.y }, { 20, 10, 48, static_cast<Uint8>(255.f * darkness * std::max(m_LeftSlot.Slide, m_RightSlot.Slide)) });
+	renderer.RenderRect({ 0, 0, screen.x, screen.y }, { 20, 10, 48, static_cast<std::uint8_t>(255.f * darkness * std::max(m_LeftSlot.Slide, m_RightSlot.Slide)) });
 
 	RenderPortrait(m_RightSlot);
 	RenderPortrait(m_LeftSlot);
@@ -412,7 +412,7 @@ void DialogueBoxComponent::RenderPortrait(const Slot& slot) const
 
 	// Dim whoever is listening
 	constexpr float listeningBrightness{ 140.f };
-	const Uint8 brightness{ static_cast<Uint8>(std::lerp(listeningBrightness, 255.f, focus)) };
+	const std::uint8_t brightness{ static_cast<std::uint8_t>(std::lerp(listeningBrightness, 255.f, focus)) };
 	const TextureStyle style{ .Tint = { brightness, brightness, brightness, 255 } };
 	if (portrait.pBody)
 		Renderer::GetInstance().RenderTexture(*portrait.pBody, position, style);
@@ -441,7 +441,7 @@ void DialogueBoxComponent::RenderFace(const Slot& slot, const glm::vec2& positio
 	}
 
 	const glm::ivec2 size{ GetFaceSize(portrait) };
-	const SDL_Rect face{ column * size.x, slot.Expression * size.y, size.x, size.y };
+	const Rect face{ column * size.x, slot.Expression * size.y, size.x, size.y };
 	Renderer::GetInstance().RenderTexture(*pFaces, position, face, style);
 }
 
@@ -451,7 +451,7 @@ void DialogueBoxComponent::RenderBox() const
 	const glm::ivec2& screen{ renderer.GetResolution() };
 
 	const int visibleHeight{ static_cast<int>(static_cast<float>(g_BoxHeight + g_Margin) * EaseOut(m_BoxSlide)) };
-	const SDL_Rect box{ g_Margin, screen.y - visibleHeight, screen.x - g_Margin * 2, g_BoxHeight };
+	const Rect box{ g_Margin, screen.y - visibleHeight, screen.x - g_Margin * 2, g_BoxHeight };
 
 	PanelStyle panel{ m_Style.Box };
 	panel.Border = m_Accent;
@@ -463,7 +463,7 @@ void DialogueBoxComponent::RenderBox() const
 	constexpr int dotColumns{ 36 };
 	for (int column{}; column < dotColumns; ++column)
 	{
-		const Uint8 alpha{ static_cast<Uint8>(46 * (dotColumns - column) / dotColumns) };
+		const std::uint8_t alpha{ static_cast<std::uint8_t>(46 * (dotColumns - column) / dotColumns) };
 		for (int y{ box.y + 6 + column % 2 * 2 }; y < box.y + box.h - 5; y += dotSpacing)
 			renderer.RenderRect({ box.x + box.w - 7 - column * dotSpacing, y, 2, 2 }, WithAlpha(m_Accent, alpha));
 	}
@@ -488,7 +488,7 @@ void DialogueBoxComponent::RenderBox() const
 	}
 }
 
-void DialogueBoxComponent::RenderEdge(const SDL_Rect& box, const DialogueSpeaker& speaker) const
+void DialogueBoxComponent::RenderEdge(const Rect& box, const DialogueSpeaker& speaker) const
 {
 	const auto& renderer{ Renderer::GetInstance() };
 	if (!speaker.IsThinking)
@@ -509,7 +509,7 @@ void DialogueBoxComponent::RenderEdge(const SDL_Rect& box, const DialogueSpeaker
 	}
 }
 
-void DialogueBoxComponent::RenderNamePlate(const SDL_Rect& box, const DialogueSpeaker& speaker) const
+void DialogueBoxComponent::RenderNamePlate(const Rect& box, const DialogueSpeaker& speaker) const
 {
 	// The name overlaps the top of the box, on the side of whoever has it
 	constexpr int height{ 15 };
@@ -519,7 +519,7 @@ void DialogueBoxComponent::RenderNamePlate(const SDL_Rect& box, const DialogueSp
 	const bool isOnRight{ speaker.pPortrait && !speaker.pPortrait->IsOnLeft };
 	const int x{ isOnRight ? box.x + box.w - g_Margin - width - height / 3 : box.x + g_Margin };
 
-	const SDL_Rect plate{ x, box.y - 9, width, height };
+	const Rect plate{ x, box.y - 9, width, height };
 	RenderSlantedRect({ plate.x - 1, plate.y - 1, plate.w + 2, plate.h + 2 }, m_Style.Box.Outline);
 	RenderSlantedRect(plate, speaker.Accent);
 	font.Render(name, { plate.x + 10, plate.y + 4 }, m_Style.Name);
@@ -565,14 +565,14 @@ void DialogueBoxComponent::RenderChoices() const
 		const bool isSelected{ i == m_SelectedChoice };
 		const PanelStyle& style{ choice.IsLocked() ? m_Style.LockedChoice : isSelected ? m_Style.SelectedChoice : m_Style.Choice };
 
-		const SDL_Rect panel{ left + (isSelected ? 6 : 0), bottom - (choiceCount - i) * rowHeight, width, panelHeight };
+		const Rect panel{ left + (isSelected ? 6 : 0), bottom - (choiceCount - i) * rowHeight, width, panelHeight };
 		RenderPanel(panel, style);
 
 		const auto it{ std::ranges::find(m_Style.MarkNames, choice.Mark) };
 		if (it != m_Style.MarkNames.end())
 		{
-			const SDL_Rect source{ static_cast<int>(it - m_Style.MarkNames.begin()) * markSize, 0, markSize, markSize };
-			const Uint8 alpha{ static_cast<Uint8>(choice.IsLocked() ? 90 : 255) };
+			const Rect source{ static_cast<int>(it - m_Style.MarkNames.begin()) * markSize, 0, markSize, markSize };
+			const std::uint8_t alpha{ static_cast<std::uint8_t>(choice.IsLocked() ? 90 : 255) };
 			Renderer::GetInstance().RenderTexture(*m_Style.pMarks, { panel.x + 6, panel.y + 4 }, source, { .Tint = { 255, 255, 255, alpha } });
 		}
 		font.Render(choice.Text, { panel.x + markSize + 12, panel.y + 6 }, style.Text);

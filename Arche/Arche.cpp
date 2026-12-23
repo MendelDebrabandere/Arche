@@ -4,6 +4,7 @@
 #include <chrono>
 #include <stdexcept>
 #include <thread>
+#define SDL_MAIN_HANDLED // The game has a normal main function
 #include <SDL.h>
 
 #include "Arche/Core/ResourceManager.h"
@@ -37,6 +38,7 @@ Arche::Arche(const std::string& dataPath, const std::string& windowTitle, const 
 	// Without this, Windows stretches the window on screens with display scaling and blurs the pixels
 	SDL_SetHint(SDL_HINT_WINDOWS_DPI_AWARENESS, "permonitorv2");
 
+	SDL_SetMainReady();
 	if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) 
 	{
 		throw std::runtime_error(std::string("SDL_Init Error: ") + SDL_GetError());

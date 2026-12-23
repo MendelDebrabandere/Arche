@@ -2,8 +2,9 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <SDL_pixels.h>
 #include <glm/vec2.hpp>
+
+#include "Arche/Rendering/Color.h"
 
 namespace arche
 {
@@ -30,8 +31,8 @@ namespace arche
 	struct DialogueSpeaker
 	{
 		std::string Name{};
-		SDL_Color TextColor{};
-		SDL_Color Accent{}; // For the name plate and the edge of the text box
+		Color TextColor{};
+		Color Accent{}; // For the name plate and the edge of the text box
 		std::shared_ptr<DialoguePortrait> pPortrait{}; // Optional
 		bool IsThinking{}; // Thinking doesn't move the mouth
 		DialogueVoice Voice{}; // Optional

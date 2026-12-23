@@ -3,9 +3,10 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <SDL_pixels.h>
-#include <SDL_rect.h>
 #include <glm/vec2.hpp>
+
+#include "Arche/Core/Rect.h"
+#include "Arche/Rendering/Color.h"
 
 namespace arche
 {
@@ -26,9 +27,9 @@ namespace arche
 		BitmapFont& operator=(const BitmapFont&) = delete;
 		BitmapFont& operator=(BitmapFont&&) = delete;
 
-		void Render(const std::string& text, const glm::vec2& position, const SDL_Color& color, int scale = 1) const;
+		void Render(const std::string& text, const glm::vec2& position, const Color& color, int scale = 1) const;
 		// The position is the middle of the top of the text
-		void RenderCentered(const std::string& text, const glm::vec2& position, const SDL_Color& color, int scale = 1) const;
+		void RenderCentered(const std::string& text, const glm::vec2& position, const Color& color, int scale = 1) const;
 
 		int GetWidth(const std::string& text) const;
 		int GetHeight() const { return m_Glyphs[0].h; }
@@ -37,9 +38,9 @@ namespace arche
 		std::vector<std::string> Wrap(const std::string& text, int maxWidth) const;
 
 	private:
-		const SDL_Rect& GetGlyph(char character) const;
+		const Rect& GetGlyph(char character) const;
 
 		std::unique_ptr<Texture2D> m_pTexture{};
-		std::array<SDL_Rect, 96> m_Glyphs{};
+		std::array<Rect, 96> m_Glyphs{};
 	};
 }

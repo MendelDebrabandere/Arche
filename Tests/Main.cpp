@@ -164,14 +164,14 @@ void test::WriteText(const std::string& file, const std::string& text)
 	std::ofstream{ GetDataFolder() / file, std::ios::binary } << text;
 }
 
-void test::WriteImage(const std::string& file, const glm::ivec2& size, const std::function<SDL_Color(int x, int y)>& getColor)
+void test::WriteImage(const std::string& file, const glm::ivec2& size, const std::function<arche::Color(int x, int y)>& getColor)
 {
 	SDL_Surface* pSurface{ SDL_CreateRGBSurfaceWithFormat(0, size.x, size.y, 32, SDL_PIXELFORMAT_RGBA32) };
 	for (int y{}; y < size.y; ++y)
 	{
 		for (int x{}; x < size.x; ++x)
 		{
-			const SDL_Color color{ getColor(x, y) };
+			const arche::Color color{ getColor(x, y) };
 			const SDL_Rect pixel{ x, y, 1, 1 };
 			SDL_FillRect(pSurface, &pixel, SDL_MapRGBA(pSurface->format, color.r, color.g, color.b, color.a));
 		}
@@ -180,15 +180,15 @@ void test::WriteImage(const std::string& file, const glm::ivec2& size, const std
 	SDL_FreeSurface(pSurface);
 }
 
-SDL_Color test::GetPixel(int x, int y)
+arche::Color test::GetPixel(int x, int y)
 {
-	SDL_Color color{};
+	arche::Color color{};
 	const SDL_Rect pixel{ x, y, 1, 1 };
 	SDL_RenderReadPixels(arche::Renderer::GetInstance().GetSDLRenderer(), &pixel, SDL_PIXELFORMAT_RGBA32, &color, sizeof(color));
 	return color;
 }
 
-bool test::IsColor(const SDL_Color& left, const SDL_Color& right)
+bool test::IsColor(const arche::Color& left, const arche::Color& right)
 {
 	return left.r == right.r && left.g == right.g && left.b == right.b;
 }

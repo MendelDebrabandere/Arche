@@ -211,6 +211,7 @@
   <ItemGroup>
     <ClInclude Include="Physics\ColliderComponent.h" />
     <ClInclude Include="Physics\CollisionGrid.h" />
+    <ClInclude Include="Input\Buttons.h" />
     <ClInclude Include="Input\Command.h" />
     <ClInclude Include="Events\Event.h" />
     <ClInclude Include="Events\EventListener.h" />
@@ -225,6 +226,8 @@
     <ClInclude Include="Events\Observer.h" />
     <ClInclude Include="Physics\PhysicsComponent.h" />
     <ClInclude Include="Rendering\Renderer.h" />
+    <ClInclude Include="Core\Platform.h" />
+    <ClInclude Include="Core\Rect.h" />
     <ClInclude Include="Core\ResourceManager.h" />
     <ClInclude Include="Scene\Scene.h" />
     <ClInclude Include="Scene\SceneManager.h" />
@@ -251,6 +254,7 @@
     <ClInclude Include="Effects\RainComponent.h" />
     <ClInclude Include="Movement\WalkComponent.h" />
     <ClInclude Include="Effects\FadeComponent.h" />
+    <ClInclude Include="Rendering\Color.h" />
     <ClInclude Include="Rendering\Panel.h" />
     <ClInclude Include="Dialogue\DialogueScript.h" />
     <ClInclude Include="Dialogue\DialogueSpeaker.h" />
@@ -271,6 +275,7 @@
     <ClCompile Include="Arche.cpp" />
     <ClCompile Include="Physics\PhysicsComponent.cpp" />
     <ClCompile Include="Rendering\Renderer.cpp" />
+    <ClCompile Include="Core\Platform.cpp" />
     <ClCompile Include="Core\ResourceManager.cpp" />
     <ClCompile Include="Scene\Scene.cpp" />
     <ClCompile Include="Scene\SceneManager.cpp" />

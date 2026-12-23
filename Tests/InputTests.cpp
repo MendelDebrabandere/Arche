@@ -3,6 +3,7 @@
 #include <utility>
 #include <SDL.h>
 
+#include "Arche/Core/Platform.h"
 #include "Arche/Input/InputManager.h"
 #include "Test.h"
 
@@ -37,8 +38,8 @@ TEST("A key runs its command once when it goes down, and once when it comes up")
 	auto& input{ InputManager::GetInstance() };
 	int downCount{};
 	int upCount{};
-	input.AddKeyboardCommand(SDLK_a, InputManager::InputType::OnDown, std::make_unique<ScriptCommand>([&] { ++downCount; }));
-	input.AddKeyboardCommand(SDLK_a, InputManager::InputType::OnRelease, std::make_unique<ScriptCommand>([&] { ++upCount; }));
+	input.AddKeyboardCommand(Key::A, InputManager::InputType::OnDown, std::make_unique<ScriptCommand>([&] { ++downCount; }));
+	input.AddKeyboardCommand(Key::A, InputManager::InputType::OnRelease, std::make_unique<ScriptCommand>([&] { ++upCount; }));
 
 	PushKey(SDL_KEYDOWN, SDLK_a);
 	PushKey(SDL_KEYDOWN, SDLK_a, 1);
@@ -56,7 +57,7 @@ TEST("A command can remove all inputs, and then still finish")
 	auto& input{ InputManager::GetInstance() };
 	int count{};
 	const auto pAlive{ std::make_shared<int>(7) };
-	input.AddKeyboardCommand(SDLK_a, InputManager::InputType::OnDown, std::make_unique<ScriptCommand>([&count, pAlive]
+	input.AddKeyboardCommand(Key::A, InputManager::InputType::OnDown, std::make_unique<ScriptCommand>([&count, pAlive]
 		{
 			InputManager::GetInstance().RemoveAllInputs();
 			count += *pAlive;
@@ -70,9 +71,7 @@ TEST("A command can remove all inputs, and then still finish")
 
 TEST("Closing the window ends the game")
 {
-	SDL_Event event{};
-	event.type = SDL_QUIT;
-	SDL_PushEvent(&event);
+	Quit();
 	CHECK(!InputManager::GetInstance().ProcessInput());
 }
 
@@ -82,9 +81,9 @@ TEST("A controller that is connected later runs its commands")
 	int downCount{};
 	int holdCount{};
 	int upCount{};
-	input.AddControllerCommand(SDL_CONTROLLER_BUTTON_A, InputManager::InputType::OnDown, std::make_unique<ScriptCommand>([&] { ++downCount; }));
-	input.AddControllerCommand(SDL_CONTROLLER_BUTTON_A, InputManager::InputType::Pressed, std::make_unique<ScriptCommand>([&] { ++holdCount; }));
-	input.AddControllerCommand(SDL_CONTROLLER_BUTTON_A, InputManager::InputType::OnRelease, std::make_unique<ScriptCommand>([&] { ++upCount; }));
+	input.AddControllerCommand(Button::A, InputManager::InputType::OnDown, std::make_unique<ScriptCommand>([&] { ++downCount; }));
+	input.AddControllerCommand(Button::A, InputManager::InputType::Pressed, std::make_unique<ScriptCommand>([&] { ++holdCount; }));
+	input.AddControllerCommand(Button::A, InputManager::InputType::OnRelease, std::make_unique<ScriptCommand>([&] { ++upCount; }));
 
 	const int index{ SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER, SDL_CONTROLLER_AXIS_MAX, SDL_CONTROLLER_BUTTON_MAX, 0) };
 	CHECK(index >= 0);

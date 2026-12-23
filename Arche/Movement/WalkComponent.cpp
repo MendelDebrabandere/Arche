@@ -61,8 +61,7 @@ void WalkComponent::Update()
 
 bool WalkComponent::IsInBounds(const glm::vec2& position) const
 {
-	const SDL_FPoint point{ position.x, position.y };
-	return !m_Bounds || SDL_PointInFRect(&point, &*m_Bounds);
+	return !m_Bounds || m_Bounds->Contains(position);
 }
 
 void WalkComponent::Face(WalkDirection direction)
@@ -117,15 +116,15 @@ glm::vec2 WalkComponent::SlideAlongObstacles(const glm::vec2& from, const glm::v
 
 bool WalkComponent::IsBlocked(const glm::vec2& from, const glm::vec2& to) const
 {
-	const auto isTouching = [this](const glm::vec2& position, const SDL_FRect& obstacle)
+	const auto isTouching = [this](const glm::vec2& position, const FloatRect& obstacle)
 		{
 			const glm::vec2 topLeft{ position - m_Footprint / 2.f };
-			const SDL_FRect footprint{ topLeft.x, topLeft.y, m_Footprint.x, m_Footprint.y };
-			return SDL_HasIntersectionF(&footprint, &obstacle) == SDL_TRUE;
+			const FloatRect footprint{ topLeft.x, topLeft.y, m_Footprint.x, m_Footprint.y };
+			return footprint.Overlaps(obstacle);
 		};
 
 	// WalkTo can stop on top of an obstacle, and then it has to be possible to walk away
-	return std::ranges::any_of(m_Obstacles, [&](const SDL_FRect& obstacle)
+	return std::ranges::any_of(m_Obstacles, [&](const FloatRect& obstacle)
 		{
 			return isTouching(to, obstacle) && !isTouching(from, obstacle);
 		});

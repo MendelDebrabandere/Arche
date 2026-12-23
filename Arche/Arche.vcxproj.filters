@@ -37,6 +37,12 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Arche.h" />
+    <ClInclude Include="Core\Platform.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Rect.h">
+      <Filter>Core</Filter>
+    </ClInclude>
     <ClInclude Include="Core\ResourceManager.h">
       <Filter>Core</Filter>
     </ClInclude>
@@ -94,6 +100,9 @@
     <ClInclude Include="Events\Subject.h">
       <Filter>Events</Filter>
     </ClInclude>
+    <ClInclude Include="Input\Buttons.h">
+      <Filter>Input</Filter>
+    </ClInclude>
     <ClInclude Include="Input\Command.h">
       <Filter>Input</Filter>
     </ClInclude>
@@ -120,6 +129,9 @@
     </ClInclude>
     <ClInclude Include="Physics\PhysicsComponent.h">
       <Filter>Physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Rendering\Color.h">
+      <Filter>Rendering</Filter>
     </ClInclude>
     <ClInclude Include="Rendering\Panel.h">
       <Filter>Rendering</Filter>
@@ -187,6 +199,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Arche.cpp" />
+    <ClCompile Include="Core\Platform.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
     <ClCompile Include="Core\ResourceManager.cpp">
       <Filter>Core</Filter>
     </ClCompile>

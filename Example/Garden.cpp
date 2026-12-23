@@ -1,7 +1,6 @@
 #include "Garden.h"
 
 #include <map>
-#include <SDL_keycode.h>
 
 #include "Arche/Core/ResourceManager.h"
 #include "Arche/Core/Timer.h"
@@ -31,8 +30,8 @@ using namespace arche;
 namespace
 {
 	constexpr glm::vec2 g_WorldSize{ 720.f, 270.f };
-	constexpr SDL_FRect g_WalkArea{ 12.f, 104.f, 696.f, 158.f };
-	constexpr SDL_Rect g_Pool{ 250, 182, 220, 58 };
+	constexpr FloatRect g_WalkArea{ 12.f, 104.f, 696.f, 158.f };
+	constexpr Rect g_Pool{ 250, 182, 220, 58 };
 
 	// Places that the dialogue can send someone to
 	const std::map<std::string, glm::vec2> g_Spots{ { "home", { 560.f, 168.f } }, { "machine", { 594.f, 152.f } } };
@@ -72,13 +71,13 @@ void Garden::Enter()
 			return [this, direction] { if (!IsBusy()) m_pPlayer->Walk(direction); };
 		};
 	controls::Reset();
-	controls::OnHold({ SDLK_LEFT, SDLK_a }, walk({ -1.f, 0.f }));
-	controls::OnHold({ SDLK_RIGHT, SDLK_d }, walk({ 1.f, 0.f }));
-	controls::OnHold({ SDLK_UP, SDLK_w }, walk({ 0.f, -1.f }));
-	controls::OnHold({ SDLK_DOWN, SDLK_s }, walk({ 0.f, 1.f }));
-	controls::OnPress({ SDLK_UP, SDLK_w }, [this] { m_pBox->MoveSelection(-1); });
-	controls::OnPress({ SDLK_DOWN, SDLK_s }, [this] { m_pBox->MoveSelection(1); });
-	controls::OnPress({ SDLK_e, SDLK_SPACE }, [this] { Interact(); });
+	controls::OnHold({ Key::Left, Key::A }, walk({ -1.f, 0.f }));
+	controls::OnHold({ Key::Right, Key::D }, walk({ 1.f, 0.f }));
+	controls::OnHold({ Key::Up, Key::W }, walk({ 0.f, -1.f }));
+	controls::OnHold({ Key::Down, Key::S }, walk({ 0.f, 1.f }));
+	controls::OnPress({ Key::Up, Key::W }, [this] { m_pBox->MoveSelection(-1); });
+	controls::OnPress({ Key::Down, Key::S }, [this] { m_pBox->MoveSelection(1); });
+	controls::OnPress({ Key::E, Key::Space }, [this] { Interact(); });
 }
 
 void Garden::OnEvent(const Event& event)

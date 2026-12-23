@@ -2,8 +2,9 @@
 #include <functional>
 #include <string>
 #include <vector>
-#include <SDL_rect.h>
 #include <glm/vec2.hpp>
+
+#include "Arche/Core/Rect.h"
 
 #include "Arche/Events/EventListener.h"
 
@@ -58,7 +59,7 @@ private:
 	arche::WalkComponent* m_pFern{};
 	std::vector<InteractionComponent*> m_pInteractions{};
 	std::vector<arche::SpriteComponent*> m_pFlowers{};
-	std::vector<SDL_FRect> m_Obstacles{};
+	std::vector<arche::FloatRect> m_Obstacles{};
 
 	arche::RainComponent* m_pRain{};
 	arche::FadeComponent* m_pClouds{};

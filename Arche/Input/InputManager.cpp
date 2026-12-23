@@ -1,6 +1,13 @@
 #include "Arche/Input/InputManager.h"
 
+#include <SDL.h>
+
 using namespace arche;
+
+static_assert(static_cast<int>(Key::Enter) == SDLK_RETURN && static_cast<int>(Key::Z) == SDLK_z && static_cast<int>(Key::Number9) == SDLK_9);
+static_assert(static_cast<int>(Key::F1) == SDLK_F1 && static_cast<int>(Key::F12) == SDLK_F12);
+static_assert(static_cast<int>(Key::Right) == SDLK_RIGHT && static_cast<int>(Key::Up) == SDLK_UP && static_cast<int>(Key::LeftAlt) == SDLK_LALT);
+static_assert(static_cast<int>(Button::Start) == SDL_CONTROLLER_BUTTON_START && static_cast<int>(Button::Right) == SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
 
 bool InputManager::ProcessInput()
 {
@@ -15,7 +22,9 @@ bool InputManager::ProcessInput()
 			return false;
 		case SDL_KEYDOWN:
 		case SDL_KEYUP:
-			HandleKey(e.key);
+			// Repeats of a held down key don't count
+			if (e.key.repeat == 0)
+				HandleKey(static_cast<Key>(e.key.keysym.sym), e.type == SDL_KEYDOWN ? InputType::OnDown : InputType::OnRelease);
 			break;
 		//Also happens at the start for the controllers that are already there
 		case SDL_CONTROLLERDEVICEADDED:
@@ -56,15 +65,11 @@ bool InputManager::ProcessInput()
 	return true;
 }
 
-void InputManager::HandleKey(const SDL_KeyboardEvent& event)
+void InputManager::HandleKey(Key key, InputType type)
 {
-	//Repeats of a held down key don't count
-	if (event.repeat != 0) return;
-
 	m_LastDevice = InputDevice::Keyboard;
 
-	const InputType type{ event.type == SDL_KEYDOWN ? InputType::OnDown : InputType::OnRelease };
-	const auto it{ m_KeyboardActionMap.find({ static_cast<unsigned int>(event.keysym.sym), type }) };
+	const auto it{ m_KeyboardActionMap.find({ key, type }) };
 	if (it != m_KeyboardActionMap.end())
 	{
 		it->second->Execute();
@@ -91,19 +96,19 @@ void InputManager::UpdateControllers(std::vector<Command*>& commands)
 	}
 }
 
-void InputManager::AddControllerCommand(SDL_GameControllerButton button, InputType type, std::unique_ptr<Command> pCommand)
+void InputManager::AddControllerCommand(Button button, InputType type, std::unique_ptr<Command> pCommand)
 {
 	m_ControllerActionMap.insert({ InputDataController{ button, type }, std::move(pCommand) });
 }
 
-void InputManager::AddKeyboardCommand(unsigned int keyboardKey, InputType type, std::unique_ptr<Command> pCommand)
+void InputManager::AddKeyboardCommand(Key key, InputType type, std::unique_ptr<Command> pCommand)
 {
-	m_KeyboardActionMap.insert({ InputDataKeyboard{ keyboardKey, type }, std::move(pCommand) });
+	m_KeyboardActionMap.insert({ InputDataKeyboard{ key, type }, std::move(pCommand) });
 }
 
-bool InputManager::IsKeyboardKeyDown(unsigned int keyboardKey) const
+bool InputManager::IsKeyboardKeyDown(Key key) const
 {
-	return SDL_GetKeyboardState(nullptr)[SDL_GetScancodeFromKey(static_cast<SDL_Keycode>(keyboardKey))] != 0;
+	return SDL_GetKeyboardState(nullptr)[SDL_GetScancodeFromKey(static_cast<SDL_Keycode>(key))] != 0;
 }
 
 void InputManager::RemoveAllInputs()

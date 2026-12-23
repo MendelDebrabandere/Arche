@@ -46,10 +46,10 @@ void Cellar::Enter()
 	m_pTransition->Enter();
 
 	controls::Reset();
-	controls::OnHold({ SDLK_LEFT, SDLK_a }, [this] { m_pPlayer->Run(-1.f); });
-	controls::OnHold({ SDLK_RIGHT, SDLK_d }, [this] { m_pPlayer->Run(1.f); });
-	controls::OnPress({ SDLK_UP, SDLK_w, SDLK_SPACE }, [this] { m_pPlayer->Jump(); });
-	controls::OnPress({ SDLK_e }, [this] { m_pDoor->Interact(); });
+	controls::OnHold({ Key::Left, Key::A }, [this] { m_pPlayer->Run(-1.f); });
+	controls::OnHold({ Key::Right, Key::D }, [this] { m_pPlayer->Run(1.f); });
+	controls::OnPress({ Key::Up, Key::W, Key::Space }, [this] { m_pPlayer->Jump(); });
+	controls::OnPress({ Key::E }, [this] { m_pDoor->Interact(); });
 }
 
 void Cellar::AddWall(const glm::vec2& position, const glm::vec2& size, bool isPlatform)

@@ -7,7 +7,7 @@ using namespace arche;
 
 void ShadowComponent::Render() const
 {
-	constexpr SDL_Color color{ 15, 8, 35, 110 };
+	constexpr Color color{ 15, 8, 35, 110 };
 	const glm::ivec2 position{ m_pOwner->GetTransform()->GetWorldPosition() };
 
 	// Two overlapping bars make a small rounded shape

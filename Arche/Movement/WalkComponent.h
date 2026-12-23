@@ -2,8 +2,9 @@
 #include <functional>
 #include <optional>
 #include <vector>
-#include <SDL_rect.h>
 #include <glm/vec2.hpp>
+
+#include "Arche/Core/Rect.h"
 
 #include "Arche/Scene/Component.h"
 
@@ -41,11 +42,11 @@ namespace arche
 		WalkDirection GetDirection() const { return m_Direction; }
 
 		// Walk doesn't leave this area, but WalkTo can. Without it, there is no limit.
-		void SetBounds(const SDL_FRect& bounds) { m_Bounds = bounds; }
+		void SetBounds(const FloatRect& bounds) { m_Bounds = bounds; }
 		bool IsInBounds(const glm::vec2& position) const;
 
 		// Walk goes around these areas of the ground, but WalkTo can go through them
-		void SetObstacles(const std::vector<SDL_FRect>& obstacles) { m_Obstacles = obstacles; }
+		void SetObstacles(const std::vector<FloatRect>& obstacles) { m_Obstacles = obstacles; }
 
 		// How much ground the owner takes up, with its position in the middle
 		void SetFootprint(const glm::vec2& size) { m_Footprint = size; }
@@ -70,8 +71,8 @@ namespace arche
 		glm::vec2 m_Input{};
 		glm::vec2 m_LastInput{};
 		std::optional<glm::vec2> m_Destination{};
-		std::optional<SDL_FRect> m_Bounds{};
-		std::vector<SDL_FRect> m_Obstacles{};
+		std::optional<FloatRect> m_Bounds{};
+		std::vector<FloatRect> m_Obstacles{};
 		glm::vec2 m_Footprint{ 12.f, 4.f };
 
 		WalkDirection m_Direction{ WalkDirection::Down };

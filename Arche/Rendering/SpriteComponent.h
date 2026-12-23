@@ -2,9 +2,9 @@
 #include <memory>
 #include <optional>
 #include <string>
-#include <SDL_rect.h>
 #include <glm/vec2.hpp>
 
+#include "Arche/Core/Rect.h"
 #include "Arche/Rendering/SpriteAnimation.h"
 #include "Arche/Rendering/Texture2D.h"
 #include "Arche/Scene/Component.h"
@@ -39,7 +39,7 @@ namespace arche
 
 		// The frame that is showing right now
 		const Texture2D& GetTexture() const { return *m_pTexture; }
-		const SDL_Rect& GetFrame() const { return m_Frame; }
+		const Rect& GetFrame() const { return m_Frame; }
 
 	private:
 		const SpriteAnimation& GetAnimation() const { return m_OneTimeAnimation ? *m_OneTimeAnimation : m_Animation; }
@@ -52,7 +52,7 @@ namespace arche
 		std::optional<SpriteAnimation> m_OneTimeAnimation{};
 		int m_FrameIndex{};
 		float m_FrameTime{}; // How long the frame has been showing
-		SDL_Rect m_Frame{};
+		Rect m_Frame{};
 
 		bool m_IsPaused{};
 		bool m_IsVisible{ true };

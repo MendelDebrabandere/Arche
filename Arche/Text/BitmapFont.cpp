@@ -20,7 +20,7 @@ namespace
 	{
 		for (int y{ top }; y < top + height; ++y)
 		{
-			const auto pRow{ static_cast<const Uint8*>(pSurface->pixels) + y * pSurface->pitch };
+			const auto pRow{ static_cast<const std::uint8_t*>(pSurface->pixels) + y * pSurface->pitch };
 			const Uint32 pixel{ reinterpret_cast<const Uint32*>(pRow)[x] };
 			if ((pixel & pSurface->format->Amask) != 0)
 				return false;
@@ -43,7 +43,7 @@ BitmapFont::BitmapFont(const std::string& fullPath)
 
 	for (int i{}; i < static_cast<int>(m_Glyphs.size()); ++i)
 	{
-		SDL_Rect& glyph{ m_Glyphs[i] };
+		Rect& glyph{ m_Glyphs[i] };
 		glyph = { i % g_Columns * cellWidth, i / g_Columns * cellHeight, cellWidth, cellHeight };
 
 		while (glyph.w > 0 && IsColumnEmpty(pSurface, glyph.x + glyph.w - 1, glyph.y, glyph.h))
@@ -55,18 +55,18 @@ BitmapFont::BitmapFont(const std::string& fullPath)
 	SDL_FreeSurface(pSurface);
 }
 
-void BitmapFont::Render(const std::string& text, const glm::vec2& position, const SDL_Color& color, int scale) const
+void BitmapFont::Render(const std::string& text, const glm::vec2& position, const Color& color, int scale) const
 {
 	float x{ position.x };
 	for (const char character : text)
 	{
-		const SDL_Rect& glyph{ GetGlyph(character) };
+		const Rect& glyph{ GetGlyph(character) };
 		Renderer::GetInstance().RenderTexture(*m_pTexture, { x, position.y }, glyph, { .Tint = color, .Scale = static_cast<float>(scale) });
 		x += static_cast<float>((glyph.w + g_LetterSpacing) * scale);
 	}
 }
 
-void BitmapFont::RenderCentered(const std::string& text, const glm::vec2& position, const SDL_Color& color, int scale) const
+void BitmapFont::RenderCentered(const std::string& text, const glm::vec2& position, const Color& color, int scale) const
 {
 	const int halfWidth{ GetWidth(text) * scale / 2 };
 	Render(text, { position.x - static_cast<float>(halfWidth), position.y }, color, scale);
@@ -97,7 +97,7 @@ std::vector<std::string> BitmapFont::Wrap(const std::string& text, int maxWidth)
 	return lines;
 }
 
-const SDL_Rect& BitmapFont::GetGlyph(char character) const
+const Rect& BitmapFont::GetGlyph(char character) const
 {
 	const int index{ character - ' ' };
 	const bool isKnown{ index >= 0 && index < static_cast<int>(m_Glyphs.size()) };

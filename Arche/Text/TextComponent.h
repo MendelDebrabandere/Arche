@@ -1,7 +1,7 @@
 #pragma once
 #include <memory>
-#include <SDL_pixels.h>
 #include <string>
+#include "Arche/Rendering/Color.h"
 #include "Arche/Rendering/TextureComponent.h"
 #include "Arche/Scene/Component.h"
 #include "Arche/Text/Font.h"
@@ -22,7 +22,7 @@ namespace arche
 
 		std::string m_Text{ " " };
 		std::shared_ptr<Font> m_pFont{};
-		SDL_Color m_Color{ 255,255,255,255 };
+		Color m_Color{ 255,255,255,255 };
 
 		bool m_HasChanged{};
 

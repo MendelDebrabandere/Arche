@@ -1,7 +1,8 @@
 #pragma once
 #include <random>
 #include <vector>
-#include <SDL_rect.h>
+
+#include "Arche/Core/Rect.h"
 
 #include "Arche/Scene/Component.h"
 
@@ -15,7 +16,7 @@ namespace arche
 	{
 	public:
 		// The rain falls from the top of the world and lands somewhere on the ground
-		void Start(const SDL_FRect& ground, int dropCount);
+		void Start(const FloatRect& ground, int dropCount);
 		// No new drops fall, but the ones in the air still land
 		void Stop() { m_IsRaining = false; }
 
@@ -35,7 +36,7 @@ namespace arche
 		void Respawn(Drop& drop);
 		float GetRandom(float min, float max);
 
-		SDL_FRect m_Ground{};
+		FloatRect m_Ground{};
 		std::vector<Drop> m_Drops{};
 		bool m_IsRaining{};
 		std::minstd_rand m_Random{ std::random_device{}() };

@@ -3,9 +3,9 @@
 #include <map>
 #include <memory>
 #include <vector>
-#include <SDL.h>
 
 #include "Arche/Core/Singleton.h"
+#include "Arche/Input/Buttons.h"
 #include "Arche/Input/Command.h"
 #include "Arche/Input/GameController.h"
 
@@ -32,10 +32,10 @@ namespace arche
 		};
 
 		// These listen to every controller, also when it is connected later
-		void AddControllerCommand(SDL_GameControllerButton button, InputType type, std::unique_ptr<Command> pCommand);
-		void AddKeyboardCommand(unsigned int keyboardKey, InputType type, std::unique_ptr<Command> pCommand);
+		void AddControllerCommand(Button button, InputType type, std::unique_ptr<Command> pCommand);
+		void AddKeyboardCommand(Key key, InputType type, std::unique_ptr<Command> pCommand);
 
-		bool IsKeyboardKeyDown(unsigned int keyboardKey) const;
+		bool IsKeyboardKeyDown(Key key) const;
 
 		// The one the player used last, to name the right buttons on the screen
 		InputDevice GetLastDevice() const { return m_LastDevice; }
@@ -47,7 +47,7 @@ namespace arche
 	private:
 		struct InputDataController
 		{
-			SDL_GameControllerButton button{};
+			Button button{};
 			InputType type{};
 
 			// The order in the map
@@ -56,7 +56,7 @@ namespace arche
 
 		struct InputDataKeyboard
 		{
-			unsigned int key{};
+			Key key{};
 			InputType type{};
 
 			// The order in the map
@@ -66,7 +66,7 @@ namespace arche
 		friend class Singleton<InputManager>;
 		InputManager() = default;
 
-		void HandleKey(const SDL_KeyboardEvent& event);
+		void HandleKey(Key key, InputType type);
 		void UpdateControllers(std::vector<Command*>& commands);
 
 		std::map<InputDataController, std::unique_ptr<Command>> m_ControllerActionMap{};

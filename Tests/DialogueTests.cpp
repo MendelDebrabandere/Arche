@@ -339,7 +339,7 @@ namespace
 	// Every letter is 3 pixels wide in a cell of 4 by 8
 	DialogueBoxComponent* AddBox(const Conversation& talk)
 	{
-		WriteImage("letters.png", { 64, 48 }, [](int x, int) { return SDL_Color{ 255, 255, 255, static_cast<Uint8>(x % 4 == 3 ? 0 : 255) }; });
+		WriteImage("letters.png", { 64, 48 }, [](int x, int) { return Color{ 255, 255, 255, static_cast<std::uint8_t>(x % 4 == 3 ? 0 : 255) }; });
 		DialogueStyle style{};
 		style.pFont = ResourceManager::GetInstance().LoadBitmapFont("letters.png");
 

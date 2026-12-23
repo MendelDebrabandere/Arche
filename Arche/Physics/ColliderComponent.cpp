@@ -55,7 +55,7 @@ void ColliderComponent::Render() const
 {
 	if (!m_IsRendering) return;
 
-	constexpr SDL_Color color{ 255, 0, 0, 90 };
+	constexpr Color color{ 255, 0, 0, 90 };
 	const glm::ivec2 position{ GetPosition() };
 	const glm::ivec2 size{ m_Size };
 	Renderer::GetInstance().RenderRect({ position.x, position.y, size.x, size.y }, color);

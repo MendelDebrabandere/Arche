@@ -37,7 +37,7 @@ void SpriteComponent::Render() const
 
 	const glm::vec2 position{ m_pOwner->GetTransform()->GetWorldPosition() + m_RenderOffset };
 	Renderer::GetInstance().RenderTexture(*m_pTexture, position, m_Frame,
-		{ .Scale = m_Scale, .Flip = m_IsFlipped ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE });
+		{ .Scale = m_Scale, .IsFlipped = m_IsFlipped });
 }
 
 void SpriteComponent::SetTexture(const std::string& filename)

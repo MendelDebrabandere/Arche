@@ -1,5 +1,7 @@
 #include "Arche/Input/GameController.h"
 
+#include <SDL.h>
+
 using namespace arche;
 
 GameController::GameController(int deviceIndex)
@@ -15,14 +17,14 @@ GameController::~GameController()
 void GameController::Update()
 {
 	m_PreviousButtons = m_Buttons;
-	for (int i{}; i < SDL_CONTROLLER_BUTTON_MAX; ++i)
+	for (size_t i{}; i < m_ButtonCount; ++i)
 	{
-		const auto button{ static_cast<SDL_GameControllerButton>(i) };
-		m_Buttons[button] = SDL_GameControllerGetButton(m_pController, button) || IsStickPushed(button);
+		m_Buttons[i] = SDL_GameControllerGetButton(m_pController, static_cast<SDL_GameControllerButton>(i))
+			|| IsStickPushed(static_cast<Button>(i));
 	}
 }
 
-bool GameController::IsStickPushed(SDL_GameControllerButton direction) const
+bool GameController::IsStickPushed(Button direction) const
 {
 	const int x{ SDL_GameControllerGetAxis(m_pController, SDL_CONTROLLER_AXIS_LEFTX) };
 	const int y{ SDL_GameControllerGetAxis(m_pController, SDL_CONTROLLER_AXIS_LEFTY) };
@@ -30,17 +32,17 @@ bool GameController::IsStickPushed(SDL_GameControllerButton direction) const
 	// Letting go takes more than pushing, so a stick that trembles in between doesn't count twice
 	constexpr int pushDistance{ 16000 };
 	constexpr int releaseDistance{ 11000 };
-	const int distance{ m_PreviousButtons[direction] ? releaseDistance : pushDistance };
+	const int distance{ m_PreviousButtons[static_cast<size_t>(direction)] ? releaseDistance : pushDistance };
 
 	switch (direction)
 	{
-	case SDL_CONTROLLER_BUTTON_DPAD_UP:
+	case Button::Up:
 		return y < -distance;
-	case SDL_CONTROLLER_BUTTON_DPAD_DOWN:
+	case Button::Down:
 		return y > distance;
-	case SDL_CONTROLLER_BUTTON_DPAD_LEFT:
+	case Button::Left:
 		return x < -distance;
-	case SDL_CONTROLLER_BUTTON_DPAD_RIGHT:
+	case Button::Right:
 		return x > distance;
 	default:
 		return false;
@@ -53,7 +55,7 @@ bool GameController::IsPlayStation() const
 	return type == SDL_CONTROLLER_TYPE_PS3 || type == SDL_CONTROLLER_TYPE_PS4 || type == SDL_CONTROLLER_TYPE_PS5;
 }
 
-SDL_JoystickID GameController::GetId() const
+int GameController::GetId() const
 {
 	return SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(m_pController));
 }

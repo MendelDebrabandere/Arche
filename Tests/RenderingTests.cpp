@@ -16,15 +16,15 @@ using namespace test;
 
 namespace
 {
-	constexpr SDL_Color g_Black{ 0, 0, 0, 255 };
-	constexpr SDL_Color g_Red{ 255, 0, 0, 255 };
-	constexpr SDL_Color g_Green{ 0, 255, 0, 255 };
-	constexpr SDL_Color g_Blue{ 0, 0, 255, 255 };
+	constexpr Color g_Black{ 0, 0, 0, 255 };
+	constexpr Color g_Red{ 255, 0, 0, 255 };
+	constexpr Color g_Green{ 0, 255, 0, 255 };
+	constexpr Color g_Blue{ 0, 0, 255, 255 };
 
 	class RectComponent final : public Component
 	{
 	public:
-		SDL_Color Color{};
+		arche::Color Color{};
 
 		void Render() const override
 		{
@@ -33,7 +33,7 @@ namespace
 		}
 	};
 
-	GameObject* AddRect(Scene& scene, const glm::vec2& position, const SDL_Color& color, RenderLayer layer)
+	GameObject* AddRect(Scene& scene, const glm::vec2& position, const Color& color, RenderLayer layer)
 	{
 		GameObject* pRect{ scene.CreateGameObject() };
 		pRect->GetTransform()->SetLocalPosition(position);
@@ -121,7 +121,7 @@ TEST("A fade darkens everything, and knows when it is done")
 	Update(scene, 0.05f);
 	CHECK(!pFade->IsDone());
 	scene.Render();
-	const Uint8 halfway{ GetPixel(5, 5).r };
+	const std::uint8_t halfway{ GetPixel(5, 5).r };
 	CHECK(halfway > 100 && halfway < 150);
 
 	Update(scene, 0.05f);
@@ -208,7 +208,7 @@ TEST("A pixel font measures its letters and wraps its lines")
 		{
 			const bool isA{ x / 6 == ('A' - ' ') % 16 && y / 8 == ('A' - ' ') / 16 };
 			const int width{ isA ? 4 : 2 };
-			return SDL_Color{ 255, 255, 255, static_cast<Uint8>(x % 6 < width ? 255 : 0) };
+			return Color{ 255, 255, 255, static_cast<std::uint8_t>(x % 6 < width ? 255 : 0) };
 		});
 	const auto pFont{ ResourceManager::GetInstance().LoadBitmapFont("font.png") };
 

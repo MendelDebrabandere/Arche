@@ -21,7 +21,7 @@ void arche::TextComponent::SetText(const std::string& text)
 
 void arche::TextComponent::SetColor(unsigned char r, unsigned char g, unsigned char b)
 {
-	m_Color = SDL_Color{ r, g, b, 255 };
+	m_Color = { r, g, b, 255 };
 	m_HasChanged = true;
 }
 
@@ -52,7 +52,7 @@ void arche::TextComponent::ReloadTexture()
 	}
 
 	// Create a texture using the current font, text and color
-	const auto surf = TTF_RenderText_Blended(m_pFont->GetFont(), m_Text.c_str(), m_Color);
+	const auto surf = TTF_RenderText_Blended(m_pFont->GetFont(), m_Text.c_str(), { m_Color.r, m_Color.g, m_Color.b, m_Color.a });
 	if (surf == nullptr)
 	{
 		throw std::runtime_error(std::string("Render text failed: ") + SDL_GetError());

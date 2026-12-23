@@ -73,6 +73,8 @@ Listeners can add or remove listeners while they handle an event.
 **Resources are shared.** The resource manager keeps one copy of each texture and font. Components hold a `std::shared_ptr`, and at the end of each frame the manager lets go of everything that nobody else holds.
 
 ## Drawing
+**SDL stays inside the engine.** A game only sees Arche's own types, such as `Color`, `Rect`, `Key` and `Button`, and it never includes an SDL header. SDL is only used in the source files that talk to the computer: the renderer, textures, fonts, input, sound and `Platform`. Moving to another version or library then changes those files, and not every game.
+
 The game draws at its own resolution, such as 480 by 270. SDL shows that a whole number of times larger, so that every pixel stays a square of the same size. The camera is rounded to whole pixels too, separately from the objects. Without that, objects next to each other would shake while the camera moves.
 
 Root objects are sorted by layer. In the `World` layer, whoever is lower on the screen is closer, and is drawn in front. The `Interface` layer ignores the camera. A scroll factor makes a layer of hills move slower than the ground in front of it.

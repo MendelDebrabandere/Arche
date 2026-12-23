@@ -3,8 +3,10 @@
 #include <string>
 #include <vector>
 
+#include "Arche/Core/Rect.h"
 #include "Arche/Dialogue/DialogueScript.h"
 #include "Arche/Dialogue/DialogueSpeaker.h"
+#include "Arche/Rendering/Color.h"
 #include "Arche/Rendering/Panel.h"
 #include "Arche/Scene/Component.h"
 #include "Arche/Text/StyledText.h"
@@ -22,8 +24,8 @@ namespace arche
 		PanelStyle Choice{};
 		PanelStyle SelectedChoice{};
 		PanelStyle LockedChoice{};
-		SDL_Color Name{};
-		SDL_Color Emphasis{}; // For text between [square brackets]
+		Color Name{};
+		Color Emphasis{}; // For text between [square brackets]
 
 		// Optional, the icons in front of the choices in a row of squares
 		std::shared_ptr<Texture2D> pMarks{};
@@ -70,7 +72,7 @@ namespace arche
 		struct Letter
 		{
 			char Character{};
-			SDL_Color Color{};
+			arche::Color Color{};
 			TextMotion Motion{};
 			size_t Page{};
 			glm::vec2 Position{}; // From the top left of the text
@@ -109,8 +111,8 @@ namespace arche
 		void RenderPortrait(const Slot& slot) const;
 		void RenderFace(const Slot& slot, const glm::vec2& position, const TextureStyle& style) const;
 		void RenderBox() const;
-		void RenderEdge(const SDL_Rect& box, const DialogueSpeaker& speaker) const;
-		void RenderNamePlate(const SDL_Rect& box, const DialogueSpeaker& speaker) const;
+		void RenderEdge(const Rect& box, const DialogueSpeaker& speaker) const;
+		void RenderNamePlate(const Rect& box, const DialogueSpeaker& speaker) const;
 		void RenderText(const glm::vec2& position) const;
 		void RenderChoices() const;
 
@@ -131,6 +133,6 @@ namespace arche
 		Slot m_LeftSlot{};
 		Slot m_RightSlot{};
 		float m_BoxSlide{};
-		SDL_Color m_Accent{};
+		Color m_Accent{};
 	};
 }

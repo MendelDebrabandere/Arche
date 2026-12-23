@@ -13,7 +13,7 @@ namespace
 	constexpr float g_SplashDuration{ 0.27f };
 }
 
-void RainComponent::Start(const SDL_FRect& ground, int dropCount)
+void RainComponent::Start(const FloatRect& ground, int dropCount)
 {
 	m_Ground = ground;
 	m_IsRaining = true;
@@ -50,8 +50,8 @@ void RainComponent::Update()
 
 void RainComponent::Render() const
 {
-	constexpr SDL_Color nearColor{ 200, 235, 255, 140 };
-	constexpr SDL_Color farColor{ 140, 150, 220, 115 };
+	constexpr Color nearColor{ 200, 235, 255, 140 };
+	constexpr Color farColor{ 140, 150, 220, 115 };
 	const auto& renderer{ Renderer::GetInstance() };
 
 	for (const Drop& drop : m_Drops)

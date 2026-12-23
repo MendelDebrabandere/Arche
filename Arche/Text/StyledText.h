@@ -3,7 +3,8 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include <SDL_pixels.h>
+
+#include "Arche/Rendering/Color.h"
 
 namespace arche
 {
@@ -18,7 +19,7 @@ namespace arche
 
 	struct TextStyle
 	{
-		std::optional<SDL_Color> Color{}; // Without it, the text keeps its own color
+		std::optional<arche::Color> Color{}; // Without it, the text keeps its own color
 		TextMotion Motion{ TextMotion::None };
 		float Speed{ 1.f }; // How fast it is typed, compared to the text around it
 	};

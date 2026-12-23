@@ -1,4 +1,7 @@
+#include <cstring>
 #include <stdexcept>
+#include <string>
+#include <SDL.h>
 #include <glm/common.hpp>
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Rendering/Texture2D.h"
@@ -58,44 +61,44 @@ void arche::Renderer::Destroy()
 void arche::Renderer::RenderTexture(const Texture2D& texture, const glm::vec2& position, const TextureStyle& style) const
 {
 	const glm::ivec2 size{ texture.GetSize() };
-	RenderTexture(texture, position, SDL_Rect{ 0, 0, size.x, size.y }, style);
+	RenderTexture(texture, position, Rect{ 0, 0, size.x, size.y }, style);
 }
 
-void arche::Renderer::RenderTexture(const Texture2D& texture, const glm::vec2& position, const SDL_Rect& source, const TextureStyle& style) const
+void arche::Renderer::RenderTexture(const Texture2D& texture, const glm::vec2& position, const Rect& source, const TextureStyle& style) const
 {
-	const SDL_Point topLeft{ ToScreen(position) };
+	const glm::ivec2 topLeft{ ToScreen(position) };
+	const SDL_Rect sourcePixels{ source.x, source.y, source.w, source.h };
 	const SDL_Rect target{ topLeft.x, topLeft.y,
 		static_cast<int>(static_cast<float>(source.w) * style.Scale), static_cast<int>(static_cast<float>(source.h) * style.Scale) };
 
 	// Other objects can share this texture, so set these every time
 	SDL_SetTextureColorMod(texture.GetSDLTexture(), style.Tint.r, style.Tint.g, style.Tint.b);
 	SDL_SetTextureAlphaMod(texture.GetSDLTexture(), style.Tint.a);
-	SDL_RenderCopyEx(m_renderer, texture.GetSDLTexture(), &source, &target, 0, nullptr, style.Flip);
+	SDL_RenderCopyEx(m_renderer, texture.GetSDLTexture(), &sourcePixels, &target, 0, nullptr, style.IsFlipped ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 }
 
-void arche::Renderer::RenderRect(const SDL_Rect& rect, const SDL_Color& color) const
+void arche::Renderer::RenderRect(const Rect& rect, const Color& color) const
 {
-	const SDL_Point topLeft{ ToScreen({ rect.x, rect.y }) };
+	const glm::ivec2 topLeft{ ToScreen({ rect.x, rect.y }) };
 	const SDL_Rect target{ topLeft.x, topLeft.y, rect.w, rect.h };
 
 	SDL_SetRenderDrawColor(m_renderer, color.r, color.g, color.b, color.a);
 	SDL_RenderFillRect(m_renderer, &target);
 }
 
-void arche::Renderer::RenderLine(const glm::ivec2& start, const glm::ivec2& end, const SDL_Color& color) const
+void arche::Renderer::RenderLine(const glm::ivec2& start, const glm::ivec2& end, const Color& color) const
 {
-	const SDL_Point from{ ToScreen(start) };
-	const SDL_Point to{ ToScreen(end) };
+	const glm::ivec2 from{ ToScreen(start) };
+	const glm::ivec2 to{ ToScreen(end) };
 
 	SDL_SetRenderDrawColor(m_renderer, color.r, color.g, color.b, color.a);
 	SDL_RenderDrawLine(m_renderer, from.x, from.y, to.x, to.y);
 }
 
-SDL_Point arche::Renderer::ToScreen(const glm::vec2& position) const
+glm::ivec2 arche::Renderer::ToScreen(const glm::vec2& position) const
 {
 	// Round the camera separately, so that everything moves by the same whole pixels when it scrolls
-	const glm::ivec2 screen{ glm::floor(position) - glm::floor(m_cameraPosition) };
-	return { screen.x, screen.y };
+	return glm::floor(position) - glm::floor(m_cameraPosition);
 }
 
 void arche::Renderer::SetFullscreen(bool isFullscreen) const

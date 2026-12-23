@@ -1,7 +1,12 @@
 #pragma once
-#include <SDL.h>
 #include <glm/vec2.hpp>
+
+#include "Arche/Core/Rect.h"
 #include "Arche/Core/Singleton.h"
+#include "Arche/Rendering/Color.h"
+
+struct SDL_Renderer;
+struct SDL_Window;
 
 namespace arche
 {
@@ -9,9 +14,9 @@ namespace arche
 
 	struct TextureStyle
 	{
-		SDL_Color Tint{ 255, 255, 255, 255 }; // Its alpha makes the texture see-through
+		Color Tint{ 255, 255, 255, 255 }; // Its alpha makes the texture see-through
 		float Scale{ 1.f };
-		SDL_RendererFlip Flip{ SDL_FLIP_NONE };
+		bool IsFlipped{}; // Left and right change places
 	};
 
 	/**
@@ -21,7 +26,7 @@ namespace arche
 	{
 		SDL_Renderer* m_renderer{};
 		SDL_Window* m_window{};
-		SDL_Color m_clearColor{};
+		Color m_clearColor{};
 		glm::ivec2 m_resolution{};
 		glm::vec2 m_cameraPosition{};
 
@@ -39,22 +44,23 @@ namespace arche
 
 		void RenderTexture(const Texture2D& texture, const glm::vec2& position, const TextureStyle& style = {}) const;
 		// Draws only this part of the texture
-		void RenderTexture(const Texture2D& texture, const glm::vec2& position, const SDL_Rect& source, const TextureStyle& style = {}) const;
+		void RenderTexture(const Texture2D& texture, const glm::vec2& position, const Rect& source, const TextureStyle& style = {}) const;
 
 		// Blends the color over what is already there, so its alpha matters
-		void RenderRect(const SDL_Rect& rect, const SDL_Color& color) const;
-		void RenderLine(const glm::ivec2& start, const glm::ivec2& end, const SDL_Color& color) const;
+		void RenderRect(const Rect& rect, const Color& color) const;
+		void RenderLine(const glm::ivec2& start, const glm::ivec2& end, const Color& color) const;
 
+		// Only for the parts of the engine that create textures
 		SDL_Renderer* GetSDLRenderer() const { return m_renderer; }
 
 		const glm::ivec2& GetResolution() const { return m_resolution; }
 		void SetFullscreen(bool isFullscreen) const;
 
-		const SDL_Color& GetBackgroundColor() const { return m_clearColor; }
-		void SetBackgroundColor(const SDL_Color& color) { m_clearColor = color; }
+		const Color& GetBackgroundColor() const { return m_clearColor; }
+		void SetBackgroundColor(const Color& color) { m_clearColor = color; }
 
 	private:
-		SDL_Point ToScreen(const glm::vec2& position) const;
+		glm::ivec2 ToScreen(const glm::vec2& position) const;
 	};
 }
 

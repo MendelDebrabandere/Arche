@@ -50,7 +50,7 @@ TEST("No time goes by while the game is paused")
 
 TEST("A texture is loaded once, and let go when nobody uses it")
 {
-	WriteImage("shared.png", { 4, 2 }, [](int, int) { return SDL_Color{ 255, 0, 0, 255 }; });
+	WriteImage("shared.png", { 4, 2 }, [](int, int) { return Color{ 255, 0, 0, 255 }; });
 	auto& resources{ ResourceManager::GetInstance() };
 
 	std::shared_ptr<Texture2D> pFirst{ resources.LoadTexture("shared.png") };

@@ -26,7 +26,7 @@ namespace
 	// Four directions of two frames, each of 8 by 8 pixels
 	WalkComponent* AddWalker(Scene& scene, const glm::vec2& position)
 	{
-		WriteImage("walker.png", { 16, 32 }, [](int, int) { return SDL_Color{ 255, 255, 255, 255 }; });
+		WriteImage("walker.png", { 16, 32 }, [](int, int) { return Color{ 255, 255, 255, 255 }; });
 
 		GameObject* pWalker{ scene.CreateGameObject() };
 		pWalker->GetTransform()->SetLocalPosition(position);
@@ -249,4 +249,15 @@ TEST("Someone in a crowd goes around in one smooth curve, on the side where ther
 		CHECK(turnCount == 1);
 		CHECK(std::abs(lastY - lane) < 1.f);
 	}
+}
+
+TEST("Areas next to each other share no points")
+{
+	constexpr FloatRect left{ 0.f, 0.f, 10.f, 10.f };
+	constexpr FloatRect right{ 10.f, 0.f, 10.f, 10.f };
+	CHECK(left.Contains({ 0.f, 0.f }) && left.Contains({ 9.9f, 9.9f }));
+	CHECK(!left.Contains({ 10.f, 5.f }) && right.Contains({ 10.f, 5.f }));
+	CHECK(!left.Overlaps(right));
+	CHECK(left.Overlaps({ 9.f, 9.f, 10.f, 10.f }));
+	CHECK(!left.Overlaps({ 5.f, 5.f, 0.f, 0.f }));
 }
