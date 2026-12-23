@@ -64,8 +64,8 @@ TEST("A burst of particles stays behind when the object moves on")
 	Scene scene{ "test" };
 	const auto pParticles{ AddParticles(scene, { .Rate = 0.f, .Life = 3.f, .Velocity = { 10.f, 0.f }, .StartSize = 4.f, .EndSize = 4.f, .StartColor = g_Red, .EndColor = g_Red }) };
 
-	pParticles->Burst(3);
-	CHECK(pParticles->GetCount() == 3);
+	pParticles->Burst(50);
+	CHECK(pParticles->GetCount() == 50);
 	CHECK(IsColor(RenderPixel(scene, 20, 20), g_Red));
 
 	pParticles->GetOwner()->GetTransform()->SetLocalPosition(100.f, 100.f);

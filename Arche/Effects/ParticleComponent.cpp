@@ -13,7 +13,7 @@ namespace
 {
 	std::uint8_t Mix(std::uint8_t start, std::uint8_t end, float progress)
 	{
-		return static_cast<std::uint8_t>(glm::mix(static_cast<float>(start), static_cast<float>(end), progress));
+		return static_cast<std::uint8_t>(glm::mix(static_cast<float>(start), static_cast<float>(end), progress) + 0.5f);
 	}
 
 	Color Mix(const Color& start, const Color& end, float progress)
