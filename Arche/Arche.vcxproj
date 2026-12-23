@@ -216,6 +216,7 @@
     <ClInclude Include="Events\EventQueue.h" />
     <ClInclude Include="Text\Font.h" />
     <ClInclude Include="Scene\GameObject.h" />
+    <ClInclude Include="Scene\GameObjectHandle.h" />
     <ClInclude Include="Scene\Component.h" />
     <ClInclude Include="Input\InputManager.h" />
     <ClInclude Include="Arche.h" />

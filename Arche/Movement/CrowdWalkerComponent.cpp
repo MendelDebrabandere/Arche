@@ -42,9 +42,7 @@ void CrowdWalkerComponent::Update()
 
 void CrowdWalkerComponent::RemoveToAvoid(const GameObject* pObject)
 {
-	std::erase(m_pToAvoid, pObject);
-	if (m_pInTheWay == pObject)
-		m_pInTheWay = nullptr;
+	std::erase_if(m_ToAvoid, [pObject](const GameObjectHandle& handle) { return handle.Get() == pObject; });
 }
 
 float CrowdWalkerComponent::FindLane()
@@ -53,18 +51,21 @@ float CrowdWalkerComponent::FindLane()
 	constexpr float lookBehind{ 10.f };
 	constexpr float shoulderRoom{ 14.f };
 
+	std::erase_if(m_ToAvoid, [](const GameObjectHandle& handle) { return !handle.Get(); });
+
 	const float x{ m_pOwner->GetTransform()->GetWorldPosition().x };
-	for (const GameObject* pObject : m_pToAvoid)
+	for (const GameObjectHandle& handle : m_ToAvoid)
 	{
+		GameObject* pObject{ handle.Get() };
 		const glm::vec2& position{ pObject->GetTransform()->GetWorldPosition() };
 		const float distanceAhead{ (position.x - x) * m_Direction };
 		const bool isInTheWay{ distanceAhead > -lookBehind && distanceAhead < lookAhead && std::abs(position.y - m_LaneY) < shoulderRoom };
 		if (!isInTheWay) continue;
 
 		// They choose the nearest side with room to walk once, and stay on it until they are past
-		if (m_pInTheWay != pObject)
+		if (m_InTheWay.Get() != pObject)
 		{
-			m_pInTheWay = pObject;
+			m_InTheWay = handle;
 			m_Side = m_LaneY < position.y ? -1.f : 1.f;
 			if (!m_pWalk->IsInBounds({ x, position.y + m_Side * shoulderRoom }))
 				m_Side = -m_Side;
@@ -72,6 +73,6 @@ float CrowdWalkerComponent::FindLane()
 		return position.y + m_Side * shoulderRoom;
 	}
 
-	m_pInTheWay = nullptr;
+	m_InTheWay = {};
 	return m_LaneY;
 }

@@ -2,6 +2,7 @@
 #include <string>
 
 #include "Arche/Scene/CameraComponent.h"
+#include "Arche/Scene/GameObjectHandle.h"
 #include "Arche/Scene/Scene.h"
 #include "Arche/Scene/SceneManager.h"
 #include "Test.h"
@@ -193,4 +194,31 @@ TEST("Only the active scene updates")
 
 	CHECK_THROWS(manager.SetActiveScene("third"), "third");
 	CHECK(manager.GetActiveScene()->GetName() == "second");
+}
+
+TEST("A handle knows when its object is gone")
+{
+	GameObjectHandle fromScene{};
+	CHECK(!fromScene.Get());
+	CHECK(!GameObjectHandle{ nullptr }.Get());
+	{
+		Scene scene{ "test" };
+		GameObject* pParent{ scene.CreateGameObject() };
+		GameObject* pChild{ pParent->CreateGameObject() };
+		const GameObjectHandle parent{ pParent };
+		const GameObjectHandle child{ pChild };
+		CHECK(parent.Get() == pParent && child.Get() == pChild);
+
+		// Right away, just like it stops updating, and also for its children
+		pParent->Destroy();
+		CHECK(!parent.Get() && !child.Get());
+		CHECK(!GameObjectHandle{ pParent }.Get());
+		scene.UpdateCleanup();
+		CHECK(!parent.Get() && !child.Get());
+
+		fromScene = scene.CreateGameObject();
+		CHECK(fromScene.Get());
+	}
+	// Nobody destroyed this one, but its scene is gone
+	CHECK(!fromScene.Get());
 }

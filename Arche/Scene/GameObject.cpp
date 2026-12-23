@@ -1,11 +1,18 @@
 #include "Arche/Core/ResourceManager.h"
 #include "Arche/Scene/Component.h"
 #include "Arche/Scene/GameObject.h"
+#include "Arche/Scene/GameObjectHandle.h"
 #include "Arche/Scene/Scene.h"
 
 #include <algorithm>
 
 using namespace arche;
+
+GameObjectHandle::GameObjectHandle(GameObject* pObject)
+{
+	if (pObject)
+		m_pObject = pObject->m_pSelf;
+}
 
 void GameObject::Init()
 {
@@ -128,6 +135,7 @@ void GameObject::RemoveDeadChildren()
 void GameObject::Destroy()
 {
 	m_IsMarkedDead = true;
+	m_pSelf.reset();
 
 	// Destroy all children
 	for (const auto& child : m_pChildren)

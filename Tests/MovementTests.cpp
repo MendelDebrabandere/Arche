@@ -197,6 +197,26 @@ TEST("A crowd walks around whoever is in the way, and starts again at the other 
 	CHECK_THROWS(scene.CreateGameObject()->AddComponent<CrowdWalkerComponent>(), "needs a WalkComponent");
 }
 
+TEST("A crowd forgets whoever is destroyed")
+{
+	Scene scene{ "test" };
+	const auto pWalk{ AddWalker(scene, { 60.f, 50.f }) };
+	GameObject* pStone{ scene.CreateGameObject() };
+	pStone->GetTransform()->SetLocalPosition(80.f, 51.f);
+
+	const auto pCrowdWalker{ pWalk->GetOwner()->AddComponent<CrowdWalkerComponent>() };
+	pCrowdWalker->Setup(0.f, 200.f, 1.f);
+	pCrowdWalker->AddToAvoid(pStone);
+	Play(scene, 0.1f);
+	CHECK(GetPosition(pWalk).y < 50.f);
+
+	pStone->Destroy();
+	Play(scene, 0.5f);
+	scene.UpdateCleanup();
+	Play(scene, 0.5f);
+	CHECK(IsNear(GetPosition(pWalk).y, 50.f, 1.f));
+}
+
 TEST("Someone in a crowd goes around in one smooth curve, on the side where there is room")
 {
 	Scene scene{ "test" };

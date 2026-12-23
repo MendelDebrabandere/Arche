@@ -27,6 +27,8 @@ A scene owns game objects, and a game object owns its components and its childre
 
 Components are updated and drawn in the order they were added. That is why a reflection is added before the sprite it belongs to: the sprite is then drawn on top.
 
+**A handle knows when its object is gone.** An object that was destroyed leaves every raw pointer to it behind, and using one of those crashes, or worse, doesn't. Whoever keeps another object that can disappear first, uses a `GameObjectHandle`: it returns the object, or `nullptr` once it is destroyed. In a crowd, everyone keeps handles to the people they walk around, so those can leave at any time. A raw pointer is still fine for something that lives just as long, such as another component of the same object.
+
 **Transforms are only calculated when needed.** A child stores its position relative to its parent. When something moves, it and its children are marked as changed, and the world position is calculated the next time someone asks for it (a dirty flag).
 
 ### Changing the scene while it updates
@@ -94,7 +96,6 @@ A controller is simulated by SDL. The sound thread and the game loop itself have
 - **Collisions check every object against every other one.** That is fine for the size of the games so far. A grid would be the next step for hundreds of moving objects.
 - **Only root objects collide.** The colliders of children are ignored.
 - **Scenes are never removed one by one**, only all together when the game ends. Removing all scenes from inside an update isn't safe.
-- **Raw pointers to other objects are not checked.** `CrowdWalkerComponent` keeps pointers to who it avoids, so those have to live as long as it does. A handle that knows when its object is gone would be safer.
 - **A conversation can be interrupted once.** A second interruption replaces the first one instead of coming back to it.
 - **Reflections ignore the scale of a sprite.**
 - **The dialogue box has a fixed layout** that suits a width of about 480 pixels.

@@ -2,6 +2,7 @@
 #include <vector>
 
 #include "Arche/Scene/Component.h"
+#include "Arche/Scene/GameObjectHandle.h"
 
 namespace arche
 {
@@ -16,8 +17,8 @@ namespace arche
 	public:
 		// Walks to the right with 1, or to the left with -1
 		void Setup(float left, float right, float direction);
-		void AddToAvoid(const GameObject* pObject) { m_pToAvoid.push_back(pObject); }
-		// This has to happen before the object is gone
+		void AddToAvoid(GameObject* pObject) { m_ToAvoid.push_back(pObject); }
+		// Only for an object that is still there. They forget a destroyed one by themselves.
 		void RemoveToAvoid(const GameObject* pObject);
 
 		void Initialize() override;
@@ -28,8 +29,8 @@ namespace arche
 		float FindLane();
 
 		WalkComponent* m_pWalk{};
-		std::vector<const GameObject*> m_pToAvoid{};
-		const GameObject* m_pInTheWay{};
+		std::vector<GameObjectHandle> m_ToAvoid{};
+		GameObjectHandle m_InTheWay{};
 		float m_Side{}; // Where to go around it: 1 is below, and -1 is above
 
 		float m_Left{};

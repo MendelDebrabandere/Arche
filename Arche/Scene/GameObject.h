@@ -73,6 +73,8 @@ namespace arche
 		bool HasComponent() const;
 
 	private:
+		friend class GameObjectHandle;
+
 		std::unique_ptr<GameObject> ReleaseChild(const GameObject* pChild);
 
 		Scene* m_pScene{};
@@ -87,6 +89,9 @@ namespace arche
 		float m_ScrollFactor{ 1.f };
 
 		bool m_IsMarkedDead{};
+
+		// Doesn't own anything. The handles watch it to know if this object is still there.
+		std::shared_ptr<GameObject> m_pSelf{ this, [](GameObject*) {} };
 	};
 
 
