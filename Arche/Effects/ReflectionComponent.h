@@ -25,6 +25,7 @@ namespace arche
 		void Render() const override;
 		// When its sprite gives light, so does this
 		void RenderLight() const override;
+		void DescribeProperties(PropertyList& properties) override;
 
 	private:
 		void Render(float strength, bool isLight) const;

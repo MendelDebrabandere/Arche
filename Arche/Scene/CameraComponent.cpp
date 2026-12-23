@@ -4,6 +4,7 @@
 
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Scene/GameObject.h"
+#include "Arche/Scene/PropertyList.h"
 #include "Arche/Scene/Scene.h"
 
 using namespace arche;
@@ -15,4 +16,9 @@ void CameraComponent::Update()
 	const glm::vec2 furthest{ glm::max(m_WorldSize - screenSize, glm::vec2{}) };
 
 	m_pOwner->GetScene()->SetCameraPosition(glm::clamp(centered, glm::vec2{}, furthest));
+}
+
+void CameraComponent::DescribeProperties(PropertyList& properties)
+{
+	properties.Add("world_size", m_WorldSize);
 }

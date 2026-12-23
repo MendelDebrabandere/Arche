@@ -7,6 +7,7 @@
 #include "Arche/Physics/CollisionGrid.h"
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Scene/GameObject.h"
+#include "Arche/Scene/PropertyList.h"
 #include "Arche/Scene/Scene.h"
 
 using namespace arche;
@@ -111,4 +112,12 @@ bool ColliderComponent::CanTouch(const ColliderComponent* pOther) const
 		&& (m_CollidesWith & pOther->m_Layers) && (pOther->m_CollidesWith & m_Layers)
 		&& !pOther->m_pOwner->IsMarkedAsDead()
 		&& GetRoot(m_pOwner) != GetRoot(pOther->m_pOwner);
+}
+
+void ColliderComponent::DescribeProperties(PropertyList& properties)
+{
+	properties.Add("size", m_Size, [this](const glm::vec2& size) { SetSize(size); });
+	properties.Add("layers", m_Layers);
+	properties.Add("collides_with", m_CollidesWith);
+	properties.Add("rendering", m_IsRendering);
 }

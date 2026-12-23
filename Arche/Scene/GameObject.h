@@ -31,6 +31,10 @@ namespace arche
 		void Render() const;
 		void RenderLight() const;
 
+		// To find it in its scene. Names don't have to be unique.
+		void SetName(const std::string& name) { m_Name = name; }
+		const std::string& GetName() const { return m_Name; }
+
 		Transform* GetTransform() const { return m_pTransform; }
 		// Keeps the world position. Pass nullptr to make this a root object of the scene again.
 		// When called during an update, the change happens at the end of that update.
@@ -61,6 +65,8 @@ namespace arche
 
 		void RemoveDeadChildren();
 
+		const std::vector<std::unique_ptr<Component>>& GetComponents() const { return m_Components; }
+
 		// An object can only have one of each. Adding a second one throws an error.
 		template <class T>
 		T* AddComponent();
@@ -82,6 +88,7 @@ namespace arche
 
 		std::unique_ptr<GameObject> ReleaseChild(const GameObject* pChild);
 
+		std::string m_Name{};
 		Scene* m_pScene{};
 		GameObject* m_pParent{};
 		std::vector<std::unique_ptr<GameObject>> m_pChildren{};

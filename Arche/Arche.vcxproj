@@ -209,6 +209,9 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Scene\SceneFile.h" />
+    <ClInclude Include="Scene\ComponentRegistry.h" />
+    <ClInclude Include="Scene\PropertyList.h" />
     <ClInclude Include="Physics\ColliderComponent.h" />
     <ClInclude Include="Physics\CollisionGrid.h" />
     <ClInclude Include="Input\Buttons.h" />
@@ -266,6 +269,9 @@
     <ClInclude Include="Movement\GlideComponent.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Scene\SceneFile.cpp" />
+    <ClCompile Include="Scene\ComponentRegistry.cpp" />
+    <ClCompile Include="Scene\PropertyList.cpp" />
     <ClCompile Include="Physics\ColliderComponent.cpp" />
     <ClCompile Include="Physics\CollisionGrid.cpp" />
     <ClCompile Include="Events\EventQueue.cpp" />

@@ -5,6 +5,7 @@
 #include "Arche/Core/Timer.h"
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Scene/GameObject.h"
+#include "Arche/Scene/PropertyList.h"
 
 using namespace arche;
 
@@ -35,4 +36,12 @@ void LightComponent::RenderLight(const glm::vec2& size, float strength) const
 	Color color{ m_Color };
 	color.a = static_cast<std::uint8_t>(static_cast<float>(color.a) * strength * flicker);
 	Renderer::GetInstance().RenderLight(position, size, color);
+}
+
+void LightComponent::DescribeProperties(PropertyList& properties)
+{
+	properties.Add("size", m_Size);
+	properties.Add("color", m_Color);
+	properties.Add("glow", m_Glow);
+	properties.Add("flicker", m_Flicker);
 }

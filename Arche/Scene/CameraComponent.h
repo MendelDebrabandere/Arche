@@ -15,6 +15,7 @@ namespace arche
 		void SetWorldSize(const glm::vec2& size) { m_WorldSize = size; }
 
 		void Update() override;
+		void DescribeProperties(PropertyList& properties) override;
 
 	private:
 		glm::vec2 m_WorldSize{};

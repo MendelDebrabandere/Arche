@@ -8,6 +8,7 @@ Arche is my own 2D game engine in C++20. It is small, clean, and built around th
 
 ## What it does
 - **Scenes** made of game objects, components and parent-child transforms
+- **Scene files**: objects and their components in a readable text file, which can be loaded and saved, also with the components of your own game
 - **Pixel art** that stays crisp: the game draws at its own low resolution, and the window shows it a whole number of times larger
 - **A camera** that follows an object, layers that draw closer objects in front, and parallax scrolling
 - **Sprites and text**: sprite animation, font files, and pixel fonts that measure their own letters
@@ -54,7 +55,7 @@ GitHub builds every configuration and runs the tests in each of them on every pu
 ## The example
 Fern's garden is dry, and the rain machine has no batteries. The example is a few minutes long and has two places:
 
-- **The garden** is seen from above. It has the camera, layers, parallax, walking, a crowd of ladybugs, reflections, the dialogue and the rain. See [`Garden.cpp`](Example/Garden.cpp), and [`garden.txt`](Example/Data/garden.txt) for the conversation.
+- **The garden** is seen from above. It has the camera, layers, parallax, walking, a crowd of ladybugs, reflections, the dialogue and the rain. See [`garden.scene`](Example/Data/garden.scene) for the place, [`Garden.cpp`](Example/Garden.cpp) for everyone in it, and [`garden.txt`](Example/Data/garden.txt) for the conversation.
 - **The cellar** is dark, and seen from the side. It has lights that move along with the robot and the batteries, physics, platforms, overlap events, and batteries that become children of whoever collects them. See [`Cellar.cpp`](Example/Cellar.cpp).
 
 Walk with the arrow keys or WASD, jump with up or space, and use things with E. F11 switches to full screen, and Escape ends it. The graphics were made for this example.

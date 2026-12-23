@@ -18,7 +18,8 @@ SDL_Texture* arche::Texture2D::GetSDLTexture() const
 	return m_texture;
 }
 
-arche::Texture2D::Texture2D(SDL_Texture* texture)
+arche::Texture2D::Texture2D(SDL_Texture* texture, const std::string& file)
+	: m_File{ file }
 {
 	m_texture = texture;
 }

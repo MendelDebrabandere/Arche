@@ -40,6 +40,13 @@ namespace arche
 		void SetName(const std::string& name);
 
 		std::vector<std::unique_ptr<GameObject>>& GetAllObjects() { return m_objects; }
+		const std::vector<std::unique_ptr<GameObject>>& GetAllObjects() const { return m_objects; }
+
+		// Everything with this name, also the children of other objects
+		std::vector<GameObject*> FindAll(const std::string& name) const;
+		// The first one with this name. Throws an error when there is none.
+		GameObject* Find(const std::string& name) const;
+
 		CollisionGrid& GetCollisionGrid() { return m_CollisionGrid; }
 
 		~Scene();

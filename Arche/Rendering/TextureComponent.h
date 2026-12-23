@@ -14,6 +14,7 @@ namespace arche
 		void SetTexture(const std::shared_ptr<Texture2D>& pTexture);
 
 		void Render() const override;
+		void DescribeProperties(PropertyList& properties) override;
 
 		glm::vec2 GetTextureSize() const;
 

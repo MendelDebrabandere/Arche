@@ -15,9 +15,9 @@
 #include "Arche/Movement/WalkComponent.h"
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Rendering/SpriteComponent.h"
-#include "Arche/Rendering/TextureComponent.h"
 #include "Arche/Scene/CameraComponent.h"
 #include "Arche/Scene/Scene.h"
+#include "Arche/Scene/SceneFile.h"
 #include "Arche/Scene/SceneManager.h"
 #include "BatteryComponent.h"
 #include "Controls.h"
@@ -40,8 +40,7 @@ namespace
 Garden::Garden(const std::function<void()>& onLeave)
 	: m_pScene{ SceneManager::GetInstance().CreateScene("Garden") }
 {
-	AddBackground();
-	AddPlants();
+	AddPlaces();
 	AddPeople();
 	AddLadybugs();
 	AddHatch(onLeave);
@@ -88,46 +87,17 @@ void Garden::OnEvent(const Event& event)
 	memory.Set("batteries", memory.Get("batteries") + 1);
 }
 
-void Garden::AddBackground()
+void Garden::AddPlaces()
 {
 	Renderer::GetInstance().SetBackgroundColor({ 190, 232, 240, 255 });
+	LoadScene(*m_pScene, ResourceManager::GetInstance().GetFullPath("garden.scene"));
 
-	// What is further away scrolls slower
-	AddPicture("hills_far.png", { 0.f, 32.f })->SetScrollFactor(0.3f);
-	AddPicture("hills_near.png", { 0.f, 50.f })->SetScrollFactor(0.6f);
-	AddPicture("garden.png", { 0.f, 90.f });
-}
-
-void Garden::AddPlants()
-{
-	for (const glm::vec2& position : { glm::vec2{ 36.f, 134.f }, { 330.f, 122.f }, { 486.f, 128.f }, { 694.f, 136.f }, { 96.f, 240.f }, { 212.f, 262.f }, { 640.f, 252.f } })
+	for (GameObject* pTree : m_pScene->FindAll("tree"))
 	{
-		GameObject* pTree{ m_pScene->CreateGameObject() };
-		pTree->SetRenderLayer(RenderLayer::World);
-		pTree->GetTransform()->SetLocalPosition(position);
-		pTree->AddComponent<ShadowComponent>()->SetWidth(26);
-
-		const auto pSprite{ pTree->AddComponent<SpriteComponent>() };
-		pSprite->SetTexture("tree.png");
-		pSprite->SetRenderOffset({ -24.f, -58.f });
+		const glm::vec2& position{ pTree->GetTransform()->GetWorldPosition() };
 		m_Obstacles.push_back({ position.x - 5.f, position.y - 4.f, 10.f, 6.f });
 	}
-
-	int kind{};
-	for (const glm::vec2& position : { glm::vec2{ 84.f, 122.f }, { 112.f, 128.f }, { 236.f, 126.f }, { 262.f, 120.f }, { 390.f, 124.f }, { 418.f, 119.f }, { 540.f, 122.f }, { 566.f, 128.f },
-										{ 30.f, 200.f }, { 62.f, 214.f }, { 150.f, 206.f }, { 178.f, 222.f }, { 226.f, 200.f }, { 500.f, 204.f }, { 526.f, 226.f }, { 560.f, 210.f }, { 588.f, 236.f }, { 680.f, 204.f } })
-	{
-		constexpr int kindCount{ 3 };
-		GameObject* pFlower{ m_pScene->CreateGameObject() };
-		pFlower->SetRenderLayer(RenderLayer::World);
-		pFlower->GetTransform()->SetLocalPosition(position);
-
-		const auto pSprite{ pFlower->AddComponent<SpriteComponent>() };
-		pSprite->SetTexture("flowers.png");
-		pSprite->SetRenderOffset({ -6.f, -14.f });
-		pSprite->Play({ .Rows = kindCount, .Columns = 2, .FirstFrame = kind++ % kindCount * 2, .FrameCount = 1 });
-		m_pFlowers.push_back(pSprite);
-	}
+	m_Obstacles.push_back({ 604.f, 130.f, 36.f, 13.f }); // The machine
 
 	// Only the water, so that people can stand on the edge and see themselves
 	m_Obstacles.push_back({ static_cast<float>(g_Pool.x), static_cast<float>(g_Pool.y), static_cast<float>(g_Pool.w), static_cast<float>(g_Pool.h) });
@@ -135,10 +105,6 @@ void Garden::AddPlants()
 
 void Garden::AddPeople()
 {
-	GameObject* pMachine{ AddPicture("machine.png", { 604.f, 98.f }) };
-	pMachine->SetRenderLayer(RenderLayer::Background);
-	m_Obstacles.push_back({ 604.f, 130.f, 36.f, 13.f });
-
 	m_pPlayer = AddWalker("robot.png", { 130.f, 156.f }, 4);
 	m_pPlayer->SetSpeed(1.3f);
 	m_pPlayer->GetOwner()->AddComponent<CameraComponent>()->SetWorldSize(g_WorldSize);
@@ -168,14 +134,7 @@ void Garden::AddLadybugs()
 
 void Garden::AddHatch(const std::function<void()>& onLeave)
 {
-	GameObject* pHatch{ m_pScene->CreateGameObject() };
-	pHatch->GetTransform()->SetLocalPosition(176.f, 122.f);
-
-	const auto pSprite{ pHatch->AddComponent<SpriteComponent>() };
-	pSprite->SetTexture("hatch.png");
-	pSprite->SetRenderOffset({ -15.f, -14.f });
-
-	const auto pInteraction{ pHatch->AddComponent<InteractionComponent>() };
+	const auto pInteraction{ m_pScene->Find("hatch")->AddComponent<InteractionComponent>() };
 	pInteraction->Setup(m_pPlayer->GetOwner(), 18.f, [this] { return IsBusy(); }, [this, onLeave] { m_pTransition->Leave(onLeave); });
 	m_pInteractions.push_back(pInteraction);
 }
@@ -248,14 +207,6 @@ void Garden::AddCommands()
 		});
 }
 
-GameObject* Garden::AddPicture(const std::string& file, const glm::vec2& position)
-{
-	GameObject* pPicture{ m_pScene->CreateGameObject() };
-	pPicture->GetTransform()->SetLocalPosition(position);
-	pPicture->AddComponent<TextureComponent>()->SetTexture(ResourceManager::GetInstance().LoadTexture(file));
-	return pPicture;
-}
-
 WalkComponent* Garden::AddWalker(const std::string& file, const glm::vec2& position, int frameCount)
 {
 	GameObject* pWalker{ m_pScene->CreateGameObject() };
@@ -306,9 +257,13 @@ void Garden::StartRain()
 	m_pClouds->FadeTo(0.2f, 1.5f);
 
 	// Each flower opens, and then stays like that
-	constexpr int kindCount{ 3 };
-	for (size_t i{}; i < m_pFlowers.size(); ++i)
-		m_pFlowers[i]->Play({ .Rows = kindCount, .Columns = 2, .FirstFrame = static_cast<int>(i) % kindCount * 2 + 1, .FrameCount = 1 });
+	for (const GameObject* pFlower : m_pScene->FindAll("flower"))
+	{
+		const auto pSprite{ pFlower->GetComponent<SpriteComponent>() };
+		SpriteAnimation flower{ pSprite->GetAnimation() };
+		++flower.FirstFrame;
+		pSprite->Play(flower);
+	}
 }
 
 bool Garden::IsBusy() const

@@ -1,8 +1,10 @@
 #include "Arche/Rendering/TextureComponent.h"
 
+#include "Arche/Core/ResourceManager.h"
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Rendering/Texture2D.h"
 #include "Arche/Scene/GameObject.h"
+#include "Arche/Scene/PropertyList.h"
 #include "Arche/Scene/Transform.h"
 
 using namespace arche;
@@ -24,4 +26,10 @@ void TextureComponent::Render() const
 glm::vec2 TextureComponent::GetTextureSize() const
 {
 	return m_pTexture->GetSize();
+}
+
+void TextureComponent::DescribeProperties(PropertyList& properties)
+{
+	const std::string file{ m_pTexture ? m_pTexture->GetFile() : "" };
+	properties.Add("texture", file, [this](const std::string& newFile) { SetTexture(ResourceManager::GetInstance().LoadTexture(newFile)); });
 }

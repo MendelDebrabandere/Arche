@@ -1,0 +1,287 @@
+// Everything in the garden that never moves. Whoever walks around in it is in Garden.cpp.
+// How this works is explained in Arche/Scene/SceneFile.h.
+
+// What is further away scrolls slower
+object hills
+	position 0 32
+	scroll_factor 0.3
+	component Texture
+		texture hills_far.png
+
+object hills
+	position 0 50
+	scroll_factor 0.6
+	component Texture
+		texture hills_near.png
+
+object ground
+	position 0 90
+	component Texture
+		texture garden.png
+
+object tree
+	position 36 134
+	layer World
+	component Shadow
+		width 26
+	component Sprite
+		texture tree.png
+		offset -24 -58
+
+object tree
+	position 330 122
+	layer World
+	component Shadow
+		width 26
+	component Sprite
+		texture tree.png
+		offset -24 -58
+
+object tree
+	position 486 128
+	layer World
+	component Shadow
+		width 26
+	component Sprite
+		texture tree.png
+		offset -24 -58
+
+object tree
+	position 694 136
+	layer World
+	component Shadow
+		width 26
+	component Sprite
+		texture tree.png
+		offset -24 -58
+
+object tree
+	position 96 240
+	layer World
+	component Shadow
+		width 26
+	component Sprite
+		texture tree.png
+		offset -24 -58
+
+object tree
+	position 212 262
+	layer World
+	component Shadow
+		width 26
+	component Sprite
+		texture tree.png
+		offset -24 -58
+
+object tree
+	position 640 252
+	layer World
+	component Shadow
+		width 26
+	component Sprite
+		texture tree.png
+		offset -24 -58
+
+// There are three kinds. The first column is closed, and the second one is open.
+object flower
+	position 84 122
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		frame_count 1
+
+object flower
+	position 112 128
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		first_frame 2
+		frame_count 1
+
+object flower
+	position 236 126
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		first_frame 4
+		frame_count 1
+
+object flower
+	position 262 120
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		frame_count 1
+
+object flower
+	position 390 124
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		first_frame 2
+		frame_count 1
+
+object flower
+	position 418 119
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		first_frame 4
+		frame_count 1
+
+object flower
+	position 540 122
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		frame_count 1
+
+object flower
+	position 566 128
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		first_frame 2
+		frame_count 1
+
+object flower
+	position 30 200
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		first_frame 4
+		frame_count 1
+
+object flower
+	position 62 214
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		frame_count 1
+
+object flower
+	position 150 206
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		first_frame 2
+		frame_count 1
+
+object flower
+	position 178 222
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		first_frame 4
+		frame_count 1
+
+object flower
+	position 226 200
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		frame_count 1
+
+object flower
+	position 500 204
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		first_frame 2
+		frame_count 1
+
+object flower
+	position 526 226
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		first_frame 4
+		frame_count 1
+
+object flower
+	position 560 210
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		frame_count 1
+
+object flower
+	position 588 236
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		first_frame 2
+		frame_count 1
+
+object flower
+	position 680 204
+	layer World
+	component Sprite
+		texture flowers.png
+		offset -6 -14
+		rows 3
+		columns 2
+		first_frame 4
+		frame_count 1
+
+object machine
+	position 604 98
+	component Texture
+		texture machine.png
+
+object hatch
+	position 176 122
+	component Sprite
+		texture hatch.png
+		offset -15 -14

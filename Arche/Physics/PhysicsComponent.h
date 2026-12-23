@@ -15,6 +15,7 @@ namespace arche
 	{
 	public:
 		void FixedUpdate() override;
+		void DescribeProperties(PropertyList& properties) override;
 
 		void SetPhysicsSettings(bool gravity, bool collision, bool isStatic);
 		void Jump(float speed);

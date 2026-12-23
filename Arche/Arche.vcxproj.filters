@@ -36,6 +36,15 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Scene\SceneFile.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Scene\ComponentRegistry.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Scene\PropertyList.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
     <ClInclude Include="Arche.h" />
     <ClInclude Include="Core\Platform.h">
       <Filter>Core</Filter>
@@ -201,6 +210,15 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Scene\SceneFile.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Scene\ComponentRegistry.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
+    <ClCompile Include="Scene\PropertyList.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
     <ClCompile Include="Arche.cpp" />
     <ClCompile Include="Core\Platform.cpp">
       <Filter>Core</Filter>

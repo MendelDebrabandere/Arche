@@ -4,6 +4,7 @@ namespace arche
 {
 	class Transform;
 	class GameObject;
+	class PropertyList;
 
 	class Component
 	{
@@ -22,6 +23,9 @@ namespace arche
 		virtual void RenderLight() const {}
 		virtual void FixedUpdate() {}
 		virtual void Update() {}
+
+		// Lists what a scene file can change about this
+		virtual void DescribeProperties(PropertyList& /*properties*/) {}
 
 		GameObject* GetOwner() const;
 		void SetOwner(GameObject* pParent);

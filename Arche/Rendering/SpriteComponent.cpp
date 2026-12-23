@@ -1,9 +1,12 @@
 #include "Arche/Rendering/SpriteComponent.h"
 
+#include <stdexcept>
+
 #include "Arche/Core/ResourceManager.h"
 #include "Arche/Core/Timer.h"
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Scene/GameObject.h"
+#include "Arche/Scene/PropertyList.h"
 
 using namespace arche;
 
@@ -44,7 +47,7 @@ void SpriteComponent::RenderLight() const
 
 void SpriteComponent::Render(float strength, bool isLight) const
 {
-	if (!m_IsVisible) return;
+	if (!m_IsVisible || !m_pTexture) return;
 
 	const glm::vec2 position{ m_pOwner->GetTransform()->GetWorldPosition() + m_RenderOffset };
 	Renderer::GetInstance().RenderTexture(*m_pTexture, position, m_Frame,
@@ -79,10 +82,50 @@ void SpriteComponent::ShowFrame(int index)
 {
 	m_FrameIndex = index;
 	m_FrameTime = 0.f;
+	if (!m_pTexture) return;
 
 	const SpriteAnimation& animation{ GetAnimation() };
 	const glm::ivec2 textureSize{ m_pTexture->GetSize() };
 	const int width{ textureSize.x / animation.Columns };
 	const int height{ textureSize.y / animation.Rows };
 	m_Frame = { index % animation.Columns * width, index / animation.Columns * height, width, height };
+}
+
+void SpriteComponent::DescribeProperties(PropertyList& properties)
+{
+	const std::string file{ m_pTexture ? m_pTexture->GetFile() : "" };
+	properties.Add("texture", file, [this](const std::string& newFile)
+		{
+			m_pTexture = ResourceManager::GetInstance().LoadTexture(newFile);
+			Restart();
+		});
+	properties.Add("offset", m_RenderOffset);
+	properties.Add("scale", m_Scale);
+	properties.Add("flipped", m_IsFlipped);
+	properties.Add("own_light", m_OwnLight);
+
+	const auto addAnimation = [this, &properties](const std::string& name, auto& value)
+		{
+			properties.Add(name, value, [this, &value](const auto& newValue)
+				{
+					value = newValue;
+					Restart();
+				});
+		};
+	const auto addFrameCount = [this, &properties](const std::string& name, int& value)
+		{
+			properties.Add(name, value, [this, &value](int newValue)
+				{
+					if (newValue < 1)
+						throw std::runtime_error("needs at least 1");
+					value = newValue;
+					Restart();
+				});
+		};
+	addFrameCount("rows", m_Animation.Rows);
+	addFrameCount("columns", m_Animation.Columns);
+	addAnimation("first_frame", m_Animation.FirstFrame);
+	addAnimation("frame_count", m_Animation.FrameCount);
+	addAnimation("start_frame", m_Animation.StartFrame);
+	addAnimation("frame_time", m_Animation.FrameTime);
 }

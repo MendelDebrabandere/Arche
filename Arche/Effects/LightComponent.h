@@ -28,6 +28,7 @@ namespace arche
 		void Update() override;
 		void Render() const override;
 		void RenderLight() const override;
+		void DescribeProperties(PropertyList& properties) override;
 
 	private:
 		void RenderLight(const glm::vec2& size, float strength) const;

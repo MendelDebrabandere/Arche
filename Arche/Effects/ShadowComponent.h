@@ -12,6 +12,7 @@ namespace arche
 		void SetWidth(int width) { m_Width = width; }
 
 		void Render() const override;
+		void DescribeProperties(PropertyList& properties) override;
 
 	private:
 		int m_Width{ 12 };

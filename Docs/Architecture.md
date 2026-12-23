@@ -43,6 +43,15 @@ A component can create, destroy or move objects at any time, also while the scen
 
 The scene tests check each of these, and the ASan configuration checks that no deleted memory is used.
 
+## Scenes in files
+A scene can be written in code, or in a text file that `LoadScene` reads. The file has the objects, their components and the values of those components, and [`SceneFile.h`](../Arche/Scene/SceneFile.h) explains how it looks. `SaveScene` writes the same file again.
+
+Two small things make that work:
+- **`DescribeProperties`**: a component lists what can be changed about it, each with a name. Loading, saving, and later an editor all use that same list, so nothing has to be written twice.
+- **`ComponentRegistry`**: knows which component belongs to the name in the file. This is the Factory Method pattern. A game registers its own components, and then they work like those of the engine.
+
+What an object does with others, such as who follows whom, stays in code. The code finds an object from the file by its name with `Scene::Find`. In the example, [`garden.scene`](../Example/Data/garden.scene) has everything that doesn't move, and `Garden.cpp` has the rest.
+
 ## Collisions
 Finding what touches takes two steps, as in most engines. The **broad phase** quickly finds what is close, and the **narrow phase** calculates exactly how far two boxes overlap.
 

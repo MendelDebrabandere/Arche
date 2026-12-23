@@ -72,6 +72,7 @@
     <ClCompile Include="MovementTests.cpp" />
     <ClCompile Include="PhysicsTests.cpp" />
     <ClCompile Include="RenderingTests.cpp" />
+    <ClCompile Include="SceneFileTests.cpp" />
     <ClCompile Include="SceneTests.cpp" />
   </ItemGroup>
   <ItemGroup>

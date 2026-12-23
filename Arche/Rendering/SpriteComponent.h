@@ -17,6 +17,7 @@ namespace arche
 		void Update() override;
 		void Render() const override;
 		void RenderLight() const override;
+		void DescribeProperties(PropertyList& properties) override;
 
 		// Shows the whole picture, until it plays an animation
 		void SetTexture(const std::string& filename);
@@ -37,6 +38,9 @@ namespace arche
 		void SetOwnLight(float strength) { m_OwnLight = strength; }
 		float GetOwnLight() const { return m_OwnLight; }
 
+		// What is playing now
+		const SpriteAnimation& GetAnimation() const { return m_OneTimeAnimation ? *m_OneTimeAnimation : m_Animation; }
+
 		glm::vec2 GetSize() const { return glm::vec2{ m_Frame.w, m_Frame.h } * m_Scale; }
 
 		void SetRenderOffset(const glm::vec2& offset) { m_RenderOffset = offset; }
@@ -48,7 +52,6 @@ namespace arche
 
 	private:
 		void Render(float strength, bool isLight) const;
-		const SpriteAnimation& GetAnimation() const { return m_OneTimeAnimation ? *m_OneTimeAnimation : m_Animation; }
 		void Restart();
 		void ShowFrame(int index);
 

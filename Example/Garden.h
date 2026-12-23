@@ -16,7 +16,6 @@ namespace arche
 	class GameObject;
 	class RainComponent;
 	class Scene;
-	class SpriteComponent;
 	class WalkComponent;
 }
 class InteractionComponent;
@@ -36,8 +35,7 @@ public:
 	void OnEvent(const arche::Event& event) override;
 
 private:
-	void AddBackground();
-	void AddPlants();
+	void AddPlaces();
 	void AddPeople();
 	void AddLadybugs();
 	void AddHatch(const std::function<void()>& onLeave);
@@ -45,7 +43,6 @@ private:
 	void AddDialogue();
 	void AddCommands();
 
-	arche::GameObject* AddPicture(const std::string& file, const glm::vec2& position);
 	arche::WalkComponent* AddWalker(const std::string& file, const glm::vec2& position, int frameCount);
 
 	void Interact() const;
@@ -58,7 +55,6 @@ private:
 	arche::WalkComponent* m_pPlayer{};
 	arche::WalkComponent* m_pFern{};
 	std::vector<InteractionComponent*> m_pInteractions{};
-	std::vector<arche::SpriteComponent*> m_pFlowers{};
 	std::vector<arche::FloatRect> m_Obstacles{};
 
 	arche::RainComponent* m_pRain{};

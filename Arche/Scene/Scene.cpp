@@ -1,10 +1,24 @@
 #include "Arche/Scene/Scene.h"
 
 #include <algorithm>
+#include <stdexcept>
 
 #include "Arche/Rendering/Renderer.h"
 
 using namespace arche;
+
+namespace
+{
+	void AddWithName(const std::vector<std::unique_ptr<GameObject>>& pObjects, const std::string& name, std::vector<GameObject*>& pFound)
+	{
+		for (const auto& pObject : pObjects)
+		{
+			if (pObject->GetName() == name)
+				pFound.push_back(pObject.get());
+			AddWithName(pObject->GetChildren(), name, pFound);
+		}
+	}
+}
 
 Scene::Scene(const std::string& name) : m_name(name) {}
 
@@ -60,6 +74,22 @@ GameObject* Scene::CreateGameObject()
 
 	Add(std::move(pGameObject));
 	return pGameObjectPtr;
+}
+
+std::vector<GameObject*> Scene::FindAll(const std::string& name) const
+{
+	std::vector<GameObject*> pFound{};
+	AddWithName(m_objects, name, pFound);
+	AddWithName(m_PendingObjects, name, pFound);
+	return pFound;
+}
+
+GameObject* Scene::Find(const std::string& name) const
+{
+	const std::vector<GameObject*> pFound{ FindAll(name) };
+	if (pFound.empty())
+		throw std::runtime_error("The scene " + m_name + " has no object called " + name);
+	return pFound.front();
 }
 
 void Scene::FixedUpdate()

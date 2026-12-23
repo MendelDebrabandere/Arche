@@ -5,6 +5,7 @@
 #include "Arche/Core/Timer.h"
 #include "Arche/Physics/ColliderComponent.h"
 #include "Arche/Scene/GameObject.h"
+#include "Arche/Scene/PropertyList.h"
 
 using namespace arche;
 
@@ -102,4 +103,12 @@ void PhysicsComponent::DoGravityLogic()
 	m_VerticalSpeed = std::min(m_MaxFallSpeed, m_VerticalSpeed);
 
 	m_pOwner->GetTransform()->Translate(0, fixedTimeStep * m_VerticalSpeed);
+}
+
+void PhysicsComponent::DescribeProperties(PropertyList& properties)
+{
+	properties.Add("gravity", m_Gravity);
+	properties.Add("collision", m_Collision);
+	properties.Add("static", m_Static);
+	properties.Add("platform", m_Platform);
 }

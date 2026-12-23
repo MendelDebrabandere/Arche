@@ -8,6 +8,7 @@
 #include "Arche/Rendering/SpriteComponent.h"
 #include "Arche/Rendering/Texture2D.h"
 #include "Arche/Scene/GameObject.h"
+#include "Arche/Scene/PropertyList.h"
 
 using namespace arche;
 
@@ -60,4 +61,11 @@ void ReflectionComponent::Render(float strength, bool isLight) const
 		Renderer::GetInstance().RenderTexture(pSprite->GetTexture(), { x + hiddenLeft, y }, source,
 			{ .Tint = { 255, 255, 255, alpha }, .IsFlipped = pSprite->IsFlipped(), .IsLight = isLight });
 	}
+}
+
+void ReflectionComponent::DescribeProperties(PropertyList& properties)
+{
+	properties.Add("surface", m_Surface);
+	properties.Add("strength", m_Strength);
+	properties.Add("ripple_width", m_RippleWidth);
 }

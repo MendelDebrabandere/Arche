@@ -38,6 +38,7 @@ namespace arche
 		void Initialize() override;
 		void FixedUpdate() override;
 		void Render() const override;
+		void DescribeProperties(PropertyList& properties) override;
 
 		void SetSize(const glm::vec2& size);
 		const glm::vec2& GetSize() const { return m_Size; }
