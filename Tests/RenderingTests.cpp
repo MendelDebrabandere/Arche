@@ -187,6 +187,52 @@ namespace
 	}
 }
 
+TEST("A fade can close in the shape of a picture")
+{
+	// The left half is dark, so it closes first
+	WriteImage("wipe.png", { 160, 90 }, [](int x, int) { return x < 80 ? Color{ 50, 50, 50, 255 } : Color{ 200, 200, 200, 255 }; });
+
+	Scene scene{ "test" };
+	GameObject* pObject{ scene.CreateGameObject() };
+	const auto pFade{ pObject->AddComponent<FadeComponent>() };
+	pFade->SetPattern("wipe.png");
+
+	const auto isBlack = [&](float darkness, int x)
+		{
+			Renderer::GetInstance().RenderRect({ 0, 0, 160, 90 }, g_Red);
+			pFade->FadeTo(darkness, 0.f);
+			scene.Render();
+			return IsColor(GetPixel(x, 40), { 0, 0, 0, 255 });
+		};
+	CHECK(!isBlack(0.f, 40));
+	CHECK(isBlack(0.5f, 40));
+	CHECK(!isBlack(0.5f, 120));
+	CHECK(isBlack(1.f, 120));
+
+	pFade->SetPattern("");
+	CHECK(!isBlack(0.5f, 40));
+}
+
+TEST("The light of a scene changes slowly")
+{
+	Scene scene{ "test" };
+	scene.SetAmbientLight({ 200, 100, 0, 255 });
+	scene.SetAmbientLight({ 100, 200, 0, 255 }, 0.1f);
+
+	const auto play = [&scene](int frames)
+		{
+			for (int i{}; i < frames; ++i)
+			{
+				Time::GetInstance().Advance(0.01f);
+				scene.Update();
+			}
+		};
+	play(5);
+	CHECK(IsColor(scene.GetAmbientLight(), { 150, 150, 0, 255 }));
+	play(10);
+	CHECK(scene.GetAmbientLight() == Color(100, 200, 0, 255));
+}
+
 TEST("A reflection mirrors the sprite below its feet")
 {
 	Scene scene{ "test" };

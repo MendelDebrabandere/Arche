@@ -12,7 +12,6 @@ namespace arche
 {
 	class DialogueBoxComponent;
 	class DialogueComponent;
-	class FadeComponent;
 	class GameObject;
 	class RainComponent;
 	class Scene;
@@ -58,7 +57,6 @@ private:
 	std::vector<arche::FloatRect> m_Obstacles{};
 
 	arche::RainComponent* m_pRain{};
-	arche::FadeComponent* m_pClouds{};
 	arche::DialogueComponent* m_pDialogue{};
 	arche::DialogueBoxComponent* m_pBox{};
 	TransitionComponent* m_pTransition{};

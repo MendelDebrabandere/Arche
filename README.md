@@ -13,11 +13,11 @@ Arche is my own 2D game engine in C++20. It is small, clean, and built around th
 - **Tile maps**: levels made of small tiles, from the free editor [Tiled](https://www.mapeditor.org) or any text editor, with walls and platforms that work right away
 - **A camera** that follows an object smoothly, zooms in and shakes, layers that draw closer objects in front, and parallax scrolling
 - **Sprites and text**: sprite animation, font files, and pixel fonts that measure their own letters
-- **Lighting**: a dark ambient light with lamps of any color that can glow, flicker and cast shadows, and pictures with bright parts that stay bright in the dark
+- **Lighting**: an ambient light that can slowly change, with lamps of any color that can glow, flicker and cast shadows, and pictures with bright parts that stay bright in the dark
 - **Smooth animation**: any number can slide, pop, bounce or hop to another one, for menus, cards and whole pages. The portraits and choices in a conversation do this too.
 - **Live reload**: save a picture or a conversation while the game is running, and it shows the new version right away, without losing your place
 - **Particles** for steam, sparks or dust, which can glow in the dark
-- **Effects**: rippling reflections in water and wet ground, shadows, rain, and screen fades
+- **Effects**: rippling reflections in water and wet ground, shadows, rain, and screen fades that can close in any shape
 - **Movement seen from above**: walking in four directions by input or to a position, sliding along obstacles, crowds that walk around whoever stands in their way, and a signal for every footstep
 - **Physics seen from the side**: gravity, collisions with layers and a grid that only checks what is nearby, one-way platforms and overlap events, at a fixed time step
 - **Dialogue** in plain text files, with portraits, expressions, choices, also ones that show but can't be picked, talking sounds and words that move or change color, a history to read back, and a memory that can be saved so that conversations depend on what happened before

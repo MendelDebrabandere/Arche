@@ -249,6 +249,7 @@
     <ClInclude Include="Events\Subject.h" />
     <ClInclude Include="Text\TextComponent.h" />
     <ClInclude Include="Rendering\Texture2D.h" />
+    <ClInclude Include="Rendering\WipePattern.h" />
     <ClInclude Include="Rendering\TextureComponent.h" />
     <ClInclude Include="Core\Tween.h" />
     <ClInclude Include="Core\Timer.h" />
@@ -305,6 +306,7 @@
     <ClCompile Include="Rendering\SpriteComponent.cpp" />
     <ClCompile Include="Text\TextComponent.cpp" />
     <ClCompile Include="Rendering\Texture2D.cpp" />
+    <ClCompile Include="Rendering\WipePattern.cpp" />
     <ClCompile Include="Rendering\TextureComponent.cpp" />
     <ClCompile Include="Core\Tween.cpp" />
     <ClCompile Include="Core\Timer.cpp" />

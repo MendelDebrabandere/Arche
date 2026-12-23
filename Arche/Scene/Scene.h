@@ -33,7 +33,8 @@ namespace arche
 		const Camera& GetCamera() const { return m_Camera; }
 
 		// How light it is where no lamp shines. White is as light as everything was drawn, and then lamps make no difference.
-		void SetAmbientLight(const Color& color) { m_AmbientLight = color; }
+		// With a time it changes slowly, for a sunset or a cloud.
+		void SetAmbientLight(const Color& color, float seconds = 0.f);
 		const Color& GetAmbientLight() const { return m_AmbientLight; }
 
 		const std::string& GetName() const;
@@ -59,6 +60,7 @@ namespace arche
 
 		void ApplyPendingChanges();
 		void ApplyCamera(const GameObject* pObject) const;
+		void UpdateAmbientLight();
 		void RenderLighting(const std::vector<GameObject*>& pObjects) const;
 
 		std::string m_name;
@@ -67,6 +69,10 @@ namespace arche
 
 		Camera m_Camera{};
 		Color m_AmbientLight{ 255, 255, 255, 255 };
+		Color m_StartLight{ m_AmbientLight };
+		Color m_EndLight{ m_AmbientLight };
+		float m_LightTime{};
+		float m_LightDuration{};
 
 		bool m_IsIterating{};
 		std::vector<std::unique_ptr<GameObject>> m_PendingObjects{};

@@ -6,7 +6,6 @@
 #include "Arche/Core/Timer.h"
 #include "Arche/Dialogue/DialogueBoxComponent.h"
 #include "Arche/Dialogue/DialogueComponent.h"
-#include "Arche/Effects/FadeComponent.h"
 #include "Arche/Effects/ParticleComponent.h"
 #include "Arche/Effects/RainComponent.h"
 #include "Arche/Effects/ReflectionComponent.h"
@@ -148,10 +147,6 @@ void Garden::AddWeather()
 	GameObject* pRain{ m_pScene->CreateGameObject() };
 	pRain->SetRenderLayer(RenderLayer::Foreground);
 	m_pRain = pRain->AddComponent<RainComponent>();
-
-	GameObject* pClouds{ m_pScene->CreateGameObject() };
-	pClouds->SetRenderLayer(RenderLayer::Interface);
-	m_pClouds = pClouds->AddComponent<FadeComponent>();
 }
 
 void Garden::AddDialogue()
@@ -268,7 +263,7 @@ void Garden::StartRain()
 {
 	m_pRain->Start({ 0.f, g_WalkArea.y, g_WorldSize.x, g_WalkArea.h }, 320);
 	m_pScene->GetCamera().Shake(2.5f, 1.f);
-	m_pClouds->FadeTo(0.2f, 1.5f);
+	m_pScene->SetAmbientLight({ 186, 202, 226, 255 }, 3.f); // The clouds make everything darker and colder
 	m_pScene->Find("steam")->GetComponent<ParticleComponent>()->SetPlaying(true);
 
 	// Each flower opens, and then stays like that

@@ -9,7 +9,7 @@ namespace arche
 }
 
 /**
- * Hides the change from one place to another behind a black screen
+ * Hides the change from one place to another behind a black screen, which closes and opens like a drop
  */
 class TransitionComponent final : public arche::Component
 {

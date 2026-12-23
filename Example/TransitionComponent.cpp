@@ -10,6 +10,7 @@ using namespace arche;
 void TransitionComponent::Initialize()
 {
 	m_pFade = m_pOwner->GetOrAddComponent<FadeComponent>();
+	m_pFade->SetPattern("drop.png");
 }
 
 void TransitionComponent::Update()

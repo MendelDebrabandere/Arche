@@ -178,6 +178,9 @@
     <ClInclude Include="Rendering\Texture2D.h">
       <Filter>Rendering</Filter>
     </ClInclude>
+    <ClInclude Include="Rendering\WipePattern.h">
+      <Filter>Rendering</Filter>
+    </ClInclude>
     <ClInclude Include="Rendering\TextureComponent.h">
       <Filter>Rendering</Filter>
     </ClInclude>
@@ -338,6 +341,9 @@
       <Filter>Rendering</Filter>
     </ClCompile>
     <ClCompile Include="Rendering\Texture2D.cpp">
+      <Filter>Rendering</Filter>
+    </ClCompile>
+    <ClCompile Include="Rendering\WipePattern.cpp">
       <Filter>Rendering</Filter>
     </ClCompile>
     <ClCompile Include="Rendering\TextureComponent.cpp">

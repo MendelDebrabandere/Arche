@@ -102,6 +102,8 @@ When the camera follows someone smoothly, it is always a whole number of pixels 
 
 **Menus move with tweens.** A `Tween` is a number on its way to another number, such as the position of a card that slides in. An `Ease` says how it gets there: slowly at the end, a little too far and back, or bouncing. It isn't a component and doesn't know what it moves, so anything can have one, or five. A list uses one tween with a delay for each row. For players who don't want movement, one switch puts every tween at its end right away.
 
+**A wipe is one grey picture.** While a `FadeComponent` with a pattern closes, every pixel of the picture that is darker than some brightness is black on the screen, and that brightness goes up. The dark parts close first. So a new shape for the change between two places is only a new picture, such as the drop in the example, and the engine doesn't have to know any shapes.
+
 **Light is a second picture.** When a scene has a dark ambient light, everything is drawn as usual first. Then a light map of the same size starts out in that dark color, and every `LightComponent` adds a soft round light to it. The world is multiplied by the light map, so it stays as it was drawn under a lamp and turns dark further away. The interface comes after that, so it is always readable.
 
 - **It needs no shaders**, only two ways of blending that SDL has on every computer, also without a graphics card. That is why the tests can check the light too. Shaders become worth it for light that falls on a surface from one side, or for shadows with soft edges.

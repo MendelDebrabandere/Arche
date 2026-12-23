@@ -1,8 +1,10 @@
 #include "Arche/Scene/Scene.h"
 
 #include <algorithm>
+#include <cmath>
 #include <stdexcept>
 
+#include "Arche/Core/Timer.h"
 #include "Arche/Rendering/Renderer.h"
 
 using namespace arche;
@@ -116,7 +118,31 @@ void Scene::Update()
 	m_IsIterating = false;
 
 	m_Camera.Update();
+	UpdateAmbientLight();
 	ApplyPendingChanges();
+}
+
+void Scene::SetAmbientLight(const Color& color, float seconds)
+{
+	m_StartLight = m_AmbientLight;
+	m_EndLight = color;
+	m_LightTime = 0.f;
+	m_LightDuration = seconds;
+	if (seconds <= 0.f)
+		m_AmbientLight = color;
+}
+
+void Scene::UpdateAmbientLight()
+{
+	if (m_AmbientLight == m_EndLight) return;
+
+	m_LightTime += Time::GetInstance().GetDelta();
+	const float progress{ std::min(m_LightTime / m_LightDuration, 1.f) };
+	const auto mix = [progress](std::uint8_t start, std::uint8_t end)
+		{
+			return static_cast<std::uint8_t>(std::lround(std::lerp(static_cast<float>(start), static_cast<float>(end), progress)));
+		};
+	m_AmbientLight = { mix(m_StartLight.r, m_EndLight.r), mix(m_StartLight.g, m_EndLight.g), mix(m_StartLight.b, m_EndLight.b), 255 };
 }
 
 void Scene::ApplyPendingChanges()
