@@ -104,3 +104,45 @@ TEST("A controller that is connected later runs its commands")
 	SDL_JoystickDetachVirtual(index);
 	input.ProcessInput();
 }
+
+TEST("A controller rumbles, but only while the player uses it")
+{
+	static int rumbleCount{};
+	static Uint16 heavy{};
+	rumbleCount = 0;
+
+	SDL_VirtualJoystickDesc description{};
+	description.version = SDL_VIRTUAL_JOYSTICK_DESC_VERSION;
+	description.type = SDL_JOYSTICK_TYPE_GAMECONTROLLER;
+	description.naxes = SDL_CONTROLLER_AXIS_MAX;
+	description.nbuttons = SDL_CONTROLLER_BUTTON_MAX;
+	description.Rumble = [](void*, Uint16 newHeavy, Uint16)
+		{
+			heavy = newHeavy;
+			++rumbleCount;
+			return 0;
+		};
+	const int index{ SDL_JoystickAttachVirtualEx(&description) };
+	CHECK(index >= 0);
+	SDL_Joystick* pJoystick{ SDL_JoystickOpen(index) };
+
+	auto& input{ InputManager::GetInstance() };
+	PushKey(SDL_KEYDOWN, SDLK_a);
+	input.ProcessInput();
+	input.StartRumble({ .Heavy = 1.f });
+	CHECK(rumbleCount == 0);
+
+	SDL_JoystickSetVirtualButton(pJoystick, SDL_CONTROLLER_BUTTON_A, SDL_PRESSED);
+	input.ProcessInput();
+	input.StartRumble({ .Heavy = 1.f });
+	CHECK(rumbleCount == 1 && heavy == 65535);
+
+	input.SetCanRumble(false);
+	input.StartRumble({ .Heavy = 0.5f });
+	CHECK(rumbleCount == 1);
+	input.SetCanRumble(true);
+
+	SDL_JoystickClose(pJoystick);
+	SDL_JoystickDetachVirtual(index);
+	input.ProcessInput();
+}

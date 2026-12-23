@@ -111,6 +111,16 @@ bool InputManager::IsKeyboardKeyDown(Key key) const
 	return SDL_GetKeyboardState(nullptr)[SDL_GetScancodeFromKey(static_cast<SDL_Keycode>(key))] != 0;
 }
 
+void InputManager::StartRumble(const Rumble& rumble)
+{
+	if (!m_CanRumble || m_LastDevice == InputDevice::Keyboard) return;
+
+	for (const auto& pController : m_ControllerPtrs)
+	{
+		pController->StartRumble(rumble);
+	}
+}
+
 void InputManager::RemoveAllInputs()
 {
 	//A command can call this while it is executing, so keep the commands alive until the next ProcessInput

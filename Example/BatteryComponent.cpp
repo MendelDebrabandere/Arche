@@ -6,6 +6,7 @@
 #include "Arche/Core/Timer.h"
 #include "Arche/Effects/ParticleComponent.h"
 #include "Arche/Events/EventQueue.h"
+#include "Arche/Input/InputManager.h"
 #include "Arche/Physics/ColliderComponent.h"
 #include "Arche/Rendering/SpriteComponent.h"
 #include "Arche/Scene/GameObject.h"
@@ -31,6 +32,7 @@ void BatteryComponent::Collect(GameObject* pCollector, int slot)
 {
 	m_Slot = slot;
 	m_pOwner->GetComponent<ParticleComponent>()->Burst(18);
+	InputManager::GetInstance().StartRumble({ .Heavy = 0.2f, .Light = 0.5f, .Seconds = 0.15f });
 	m_pOwner->RemoveComponent<ColliderComponent>();
 	m_pOwner->SetParent(pCollector);
 	EventQueue::GetInstance().SendEvent({ CollectedEvent });

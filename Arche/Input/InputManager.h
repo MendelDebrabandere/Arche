@@ -40,6 +40,11 @@ namespace arche
 		// The one the player used last, to name the right buttons on the screen
 		InputDevice GetLastDevice() const { return m_LastDevice; }
 
+		// Only while the player uses a controller
+		void StartRumble(const Rumble& rumble);
+		// For players who don't like it
+		void SetCanRumble(bool canRumble) { m_CanRumble = canRumble; }
+
 		void RemoveAllInputs();
 		// Lets go of the controllers, before SDL shuts down
 		void Destroy();
@@ -75,6 +80,7 @@ namespace arche
 		std::map<InputDataKeyboard, std::unique_ptr<Command>> m_KeyboardActionMap{};
 
 		InputDevice m_LastDevice{};
+		bool m_CanRumble{ true };
 		std::vector<std::unique_ptr<Command>> m_RetiredCommands{};
 		bool m_InputsRemoved{};
 	};

@@ -7,6 +7,14 @@ struct _SDL_GameController;
 
 namespace arche
 {
+	// How much a controller vibrates, from 0 to 1
+	struct Rumble
+	{
+		float Heavy{}; // Low and slow, like something that falls
+		float Light{}; // Small and quick, like a tick
+		float Seconds{ 0.1f };
+	};
+
 	// A controller of any brand. The left stick works as a directional pad too.
 	// One that can't be opened stays silent.
 	class GameController final
@@ -28,6 +36,9 @@ namespace arche
 		// For as long as it is held
 		bool IsPressed(Button button) const { return m_Buttons[static_cast<size_t>(button)]; }
 		bool IsAnyPressed() const { return m_Buttons.any(); }
+
+		// This replaces the rumble that is still going on. A controller without motors does nothing.
+		void StartRumble(const Rumble& rumble);
 
 		// Its buttons have shapes instead of letters
 		bool IsPlayStation() const;

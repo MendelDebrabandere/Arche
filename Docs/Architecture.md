@@ -75,7 +75,7 @@ There are three ways to send a message, from close to far apart:
 
 Listeners can add or remove listeners while they handle an event.
 
-**Input uses commands.** A key is bound to an object with an `Execute` function, so the input code knows nothing about the game, and another place can bind other commands to the same keys. A command can even remove all bindings, including its own. It is kept alive until the next frame so that it can finish. A controller works the same way, and its commands belong to a button instead of a device, so it doesn't matter which controller it is or when it is connected.
+**Input uses commands.** A key is bound to an object with an `Execute` function, so the input code knows nothing about the game, and another place can bind other commands to the same keys. A command can even remove all bindings, including its own. It is kept alive until the next frame so that it can finish. A controller works the same way, and its commands belong to a button instead of a device, so it doesn't matter which controller it is or when it is connected. It only rumbles while the player uses it, so one that lies on the table stays quiet.
 
 ## Services
 `Renderer`, `ResourceManager`, `InputManager`, `SceneManager`, `EventQueue` and `Time` are singletons. There is one window and one game loop, and nearly every component needs one of them. The price is that dependencies are not visible in a constructor, and that tests share them, so the tests empty them after each test.

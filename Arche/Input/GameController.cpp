@@ -1,5 +1,6 @@
 #include "Arche/Input/GameController.h"
 
+#include <algorithm>
 #include <SDL.h>
 
 using namespace arche;
@@ -47,6 +48,12 @@ bool GameController::IsStickPushed(Button direction) const
 	default:
 		return false;
 	}
+}
+
+void GameController::StartRumble(const Rumble& rumble)
+{
+	const auto toMotor = [](float strength) { return static_cast<Uint16>(std::clamp(strength, 0.f, 1.f) * 65535.f); };
+	SDL_GameControllerRumble(m_pController, toMotor(rumble.Heavy), toMotor(rumble.Light), static_cast<Uint32>(rumble.Seconds * 1000.f));
 }
 
 bool GameController::IsPlayStation() const
