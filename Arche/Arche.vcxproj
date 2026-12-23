@@ -251,6 +251,7 @@
     <ClInclude Include="Text\StyledText.h" />
     <ClInclude Include="Effects\ReflectionComponent.h" />
     <ClInclude Include="Effects\ShadowComponent.h" />
+    <ClInclude Include="Effects\LightComponent.h" />
     <ClInclude Include="Effects\RainComponent.h" />
     <ClInclude Include="Movement\WalkComponent.h" />
     <ClInclude Include="Effects\FadeComponent.h" />
@@ -294,6 +295,7 @@
     <ClCompile Include="Text\StyledText.cpp" />
     <ClCompile Include="Effects\ReflectionComponent.cpp" />
     <ClCompile Include="Effects\ShadowComponent.cpp" />
+    <ClCompile Include="Effects\LightComponent.cpp" />
     <ClCompile Include="Effects\RainComponent.cpp" />
     <ClCompile Include="Movement\WalkComponent.cpp" />
     <ClCompile Include="Effects\FadeComponent.cpp" />

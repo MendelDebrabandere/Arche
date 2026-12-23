@@ -120,13 +120,39 @@ void Scene::Render() const
 				&& pLeft->GetTransform()->GetWorldPosition().y < pRight->GetTransform()->GetWorldPosition().y;
 		});
 
-	auto& renderer{ Renderer::GetInstance() };
-	for (const GameObject* pObject : pSortedObjects)
+	// The interface is always readable, however dark the world is
+	const auto isInterface = [](const GameObject* pObject) { return pObject->GetRenderLayer() == RenderLayer::Interface; };
+	const std::vector<GameObject*> pInterface{ std::ranges::find_if(pSortedObjects, isInterface), pSortedObjects.end() };
+	pSortedObjects.resize(pSortedObjects.size() - pInterface.size());
+
+	const auto render = [this](const GameObject* pObject)
+		{
+			ApplyCamera(pObject);
+			pObject->Render();
+		};
+	std::ranges::for_each(pSortedObjects, render);
+	RenderLighting(pSortedObjects);
+	std::ranges::for_each(pInterface, render);
+}
+
+void Scene::RenderLighting(const std::vector<GameObject*>& pObjects) const
+{
+	if (m_AmbientLight == Color{ 255, 255, 255, 255 }) return;
+
+	const auto& renderer{ Renderer::GetInstance() };
+	renderer.BeginLighting(m_AmbientLight);
+	for (const GameObject* pObject : pObjects)
 	{
-		const float scrollFactor{ pObject->GetRenderLayer() == RenderLayer::Interface ? 0.f : pObject->GetScrollFactor() };
-		renderer.SetCameraPosition(m_CameraPosition * scrollFactor);
-		pObject->Render();
+		ApplyCamera(pObject);
+		pObject->RenderLight();
 	}
+	renderer.EndLighting();
+}
+
+void Scene::ApplyCamera(const GameObject* pObject) const
+{
+	const float scrollFactor{ pObject->GetRenderLayer() == RenderLayer::Interface ? 0.f : pObject->GetScrollFactor() };
+	Renderer::GetInstance().SetCameraPosition(m_CameraPosition * scrollFactor);
 }
 
 void Scene::UpdateCleanup()

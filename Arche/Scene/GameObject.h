@@ -29,6 +29,7 @@ namespace arche
 		void FixedUpdate();
 		void Update();
 		void Render() const;
+		void RenderLight() const;
 
 		Transform* GetTransform() const { return m_pTransform; }
 		// Keeps the world position. Pass nullptr to make this a root object of the scene again.

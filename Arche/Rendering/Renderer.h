@@ -6,6 +6,7 @@
 #include "Arche/Rendering/Color.h"
 
 struct SDL_Renderer;
+struct SDL_Texture;
 struct SDL_Window;
 
 namespace arche
@@ -17,6 +18,7 @@ namespace arche
 		Color Tint{ 255, 255, 255, 255 }; // Its alpha makes the texture see-through
 		float Scale{ 1.f };
 		bool IsFlipped{}; // Left and right change places
+		bool IsLight{}; // Adds its colors to what is already there, so black changes nothing
 	};
 
 	/**
@@ -29,6 +31,9 @@ namespace arche
 		Color m_clearColor{};
 		glm::ivec2 m_resolution{};
 		glm::vec2 m_cameraPosition{};
+
+		SDL_Texture* m_lightMap{};
+		SDL_Texture* m_lightTexture{}; // A round light that fades out towards its edge
 
 	public:
 		void Init(SDL_Window* window, const glm::ivec2& resolution);
@@ -50,6 +55,14 @@ namespace arche
 		void RenderRect(const Rect& rect, const Color& color) const;
 		void RenderLine(const glm::ivec2& start, const glm::ivec2& end, const Color& color) const;
 
+		// A soft round light, added to what is already there. Its alpha is how strong it is.
+		void RenderLight(const glm::vec2& center, const glm::vec2& size, const Color& color) const;
+
+		// What is drawn between these two only decides how light everything before it is.
+		// It starts out as the ambient light everywhere, and white is as light as it was drawn.
+		void BeginLighting(const Color& ambient) const;
+		void EndLighting() const;
+
 		// Only for the parts of the engine that create textures
 		SDL_Renderer* GetSDLRenderer() const { return m_renderer; }
 
@@ -60,6 +73,7 @@ namespace arche
 		void SetBackgroundColor(const Color& color) { m_clearColor = color; }
 
 	private:
+		void CreateLightTextures();
 		glm::ivec2 ToScreen(const glm::vec2& position) const;
 	};
 }

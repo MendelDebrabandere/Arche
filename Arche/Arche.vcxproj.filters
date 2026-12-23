@@ -76,6 +76,9 @@
     <ClInclude Include="Effects\FadeComponent.h">
       <Filter>Effects</Filter>
     </ClInclude>
+    <ClInclude Include="Effects\LightComponent.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
     <ClInclude Include="Effects\RainComponent.h">
       <Filter>Effects</Filter>
     </ClInclude>
@@ -227,6 +230,9 @@
       <Filter>Dialogue</Filter>
     </ClCompile>
     <ClCompile Include="Effects\FadeComponent.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Effects\LightComponent.cpp">
       <Filter>Effects</Filter>
     </ClCompile>
     <ClCompile Include="Effects\RainComponent.cpp">

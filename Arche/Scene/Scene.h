@@ -1,5 +1,6 @@
 #pragma once
 #include "Arche/Physics/CollisionGrid.h"
+#include "Arche/Rendering/Color.h"
 #include "Arche/Scene/GameObject.h"
 
 namespace arche
@@ -31,6 +32,10 @@ namespace arche
 		void SetCameraPosition(const glm::vec2& position) { m_CameraPosition = position; }
 		const glm::vec2& GetCameraPosition() const { return m_CameraPosition; }
 
+		// How light it is where no lamp shines. White is as light as everything was drawn, and then lamps make no difference.
+		void SetAmbientLight(const Color& color) { m_AmbientLight = color; }
+		const Color& GetAmbientLight() const { return m_AmbientLight; }
+
 		const std::string& GetName() const;
 		void SetName(const std::string& name);
 
@@ -46,12 +51,15 @@ namespace arche
 	private: 
 
 		void ApplyPendingChanges();
+		void ApplyCamera(const GameObject* pObject) const;
+		void RenderLighting(const std::vector<GameObject*>& pObjects) const;
 
 		std::string m_name;
 		CollisionGrid m_CollisionGrid{}; // Before the objects, because their colliders leave it when they are deleted
 		std::vector<std::unique_ptr<GameObject>> m_objects{};
 
 		glm::vec2 m_CameraPosition{};
+		Color m_AmbientLight{ 255, 255, 255, 255 };
 
 		bool m_IsIterating{};
 		std::vector<std::unique_ptr<GameObject>> m_PendingObjects{};

@@ -18,6 +18,8 @@ namespace arche
 
 		virtual void Initialize() {}
 		virtual void Render() const {}
+		// Draws how much light this gives, when its scene is dark
+		virtual void RenderLight() const {}
 		virtual void FixedUpdate() {}
 		virtual void Update() {}
 

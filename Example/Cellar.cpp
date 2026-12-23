@@ -1,6 +1,7 @@
 #include "Cellar.h"
 
 #include "Arche/Core/ResourceManager.h"
+#include "Arche/Effects/LightComponent.h"
 #include "Arche/Physics/ColliderComponent.h"
 #include "Arche/Physics/PhysicsComponent.h"
 #include "Arche/Rendering/SpriteComponent.h"
@@ -20,6 +21,7 @@ Cellar::Cellar(const std::function<void()>& onLeave)
 	: m_pScene{ SceneManager::GetInstance().CreateScene("Cellar") }
 {
 	m_pScene->CreateGameObject()->AddComponent<TextureComponent>()->SetTexture(ResourceManager::GetInstance().LoadTexture("cellar.png"));
+	m_pScene->SetAmbientLight({ 80, 75, 125, 255 });
 
 	AddWall({ 0.f, 240.f }, { 480.f, 32.f }, false);
 	AddWall({ 0.f, -32.f }, { 16.f, 272.f }, false);
@@ -50,6 +52,18 @@ void Cellar::Enter()
 	controls::OnHold({ Key::Right, Key::D }, [this] { m_pPlayer->Run(1.f); });
 	controls::OnPress({ Key::Up, Key::W, Key::Space }, [this] { m_pPlayer->Jump(); });
 	controls::OnPress({ Key::E }, [this] { m_pDoor->Interact(); });
+}
+
+void Cellar::AddLight(GameObject* pParent, const glm::vec2& position, const glm::vec2& size, const Color& color) const
+{
+	GameObject* pLight{ pParent->CreateGameObject() };
+	pLight->GetTransform()->SetLocalPosition(position);
+
+	const auto pComponent{ pLight->AddComponent<LightComponent>() };
+	pComponent->SetSize(size);
+	pComponent->SetColor(color);
+	pComponent->SetGlow(0.15f);
+	pComponent->SetFlicker(0.15f);
 }
 
 void Cellar::AddWall(const glm::vec2& position, const glm::vec2& size, bool isPlatform)
@@ -89,6 +103,7 @@ void Cellar::AddBattery(const glm::vec2& position)
 
 	pBattery->AddComponent<ColliderComponent>()->SetSize(pSprite->GetSize());
 	pBattery->AddComponent<BatteryComponent>();
+	AddLight(pBattery, pSprite->GetSize() / 2.f, { 110.f, 110.f }, { 255, 190, 90, 220 });
 }
 
 void Cellar::AddPlayer()
@@ -106,6 +121,7 @@ void Cellar::AddPlayer()
 	pCollider->SetOverlapFunction([this](const GameObject* pObject) { Collect(pObject); });
 
 	pPlayer->AddComponent<PhysicsComponent>();
+	AddLight(pPlayer, { 5.f, 8.f }, { 170.f, 170.f }, { 150, 220, 255, 170 });
 	m_pPlayer = pPlayer->AddComponent<PlatformerComponent>();
 }
 
@@ -117,6 +133,8 @@ void Cellar::AddDoor(const std::function<void()>& onLeave)
 	const auto pSprite{ pDoor->AddComponent<SpriteComponent>() };
 	pSprite->SetTexture("door.png");
 	pSprite->SetRenderOffset({ -pSprite->GetSize().x / 2.f, -pSprite->GetSize().y });
+
+	AddLight(pDoor, { 0.f, -18.f }, { 200.f, 150.f }, { 255, 220, 150, 230 });
 
 	m_pDoor = pDoor->AddComponent<InteractionComponent>();
 	m_pDoor->Setup(m_pPlayer->GetOwner(), 38.f, [this] { return m_pTransition->IsBusy(); }, [this, onLeave] { m_pTransition->Leave(onLeave); });

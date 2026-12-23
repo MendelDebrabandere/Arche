@@ -13,6 +13,18 @@ using namespace arche;
 
 void ReflectionComponent::Render() const
 {
+	Render(m_Strength, false);
+}
+
+void ReflectionComponent::RenderLight() const
+{
+	const auto pSprite{ m_pOwner->GetComponent<SpriteComponent>() };
+	if (pSprite && pSprite->GetOwnLight() > 0.f)
+		Render(m_Strength * pSprite->GetOwnLight(), true);
+}
+
+void ReflectionComponent::Render(float strength, bool isLight) const
+{
 	const auto pSprite{ m_pOwner->GetComponent<SpriteComponent>() };
 	if (!pSprite || !pSprite->IsVisible()) return;
 
@@ -44,7 +56,8 @@ void ReflectionComponent::Render() const
 		const int hiddenInFrame{ pSprite->IsFlipped() ? hiddenRight : hiddenLeft };
 		const Rect source{ frame.x + hiddenInFrame, frame.y + height - 1 - row, frame.w - hiddenLeft - hiddenRight, 1 };
 
-		const std::uint8_t alpha{ static_cast<std::uint8_t>(255.f * m_Strength * fade) };
-		Renderer::GetInstance().RenderTexture(pSprite->GetTexture(), { x + hiddenLeft, y }, source, { .Tint = { 255, 255, 255, alpha }, .IsFlipped = pSprite->IsFlipped() });
+		const std::uint8_t alpha{ static_cast<std::uint8_t>(255.f * strength * fade) };
+		Renderer::GetInstance().RenderTexture(pSprite->GetTexture(), { x + hiddenLeft, y }, source,
+			{ .Tint = { 255, 255, 255, alpha }, .IsFlipped = pSprite->IsFlipped(), .IsLight = isLight });
 	}
 }

@@ -1,8 +1,10 @@
 #include <cstring>
 #include <stdexcept>
 #include <string>
+#include <vector>
 #include <SDL.h>
 #include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Rendering/Texture2D.h"
 
@@ -36,6 +38,35 @@ void arche::Renderer::Init(SDL_Window* window, const glm::ivec2& resolution)
 	SDL_RenderSetLogicalSize(m_renderer, resolution.x, resolution.y);
 	SDL_RenderSetIntegerScale(m_renderer, SDL_TRUE);
 	SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
+
+	CreateLightTextures();
+}
+
+void arche::Renderer::CreateLightTextures()
+{
+	// At the resolution of the game, so that light has the same pixels as everything else
+	m_lightMap = SDL_CreateTexture(m_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, m_resolution.x, m_resolution.y);
+	SDL_SetTextureBlendMode(m_lightMap, SDL_BLENDMODE_MOD);
+
+	constexpr int size{ 128 };
+	std::vector<Color> pixels{};
+	for (int y{}; y < size; ++y)
+	{
+		for (int x{}; x < size; ++x)
+		{
+			const glm::vec2 fromCenter{ (glm::vec2{ x, y } + 0.5f) / (size / 2.f) - 1.f };
+			const float strength{ glm::max(0.f, 1.f - glm::dot(fromCenter, fromCenter)) };
+			pixels.push_back({ 255, 255, 255, static_cast<std::uint8_t>(strength * strength * 255.f) });
+		}
+	}
+
+	m_lightTexture = SDL_CreateTexture(m_renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, size, size);
+	if (!m_lightMap || !m_lightTexture)
+		throw std::runtime_error(std::string("Failed to create the textures for light: ") + SDL_GetError());
+
+	SDL_UpdateTexture(m_lightTexture, nullptr, pixels.data(), size * static_cast<int>(sizeof(Color)));
+	SDL_SetTextureBlendMode(m_lightTexture, SDL_BLENDMODE_ADD);
+	SDL_SetTextureScaleMode(m_lightTexture, SDL_ScaleModeLinear);
 }
 
 void arche::Renderer::Clear() const
@@ -53,6 +84,8 @@ void arche::Renderer::Destroy()
 {
 	if (m_renderer != nullptr)
 	{
+		SDL_DestroyTexture(m_lightMap);
+		SDL_DestroyTexture(m_lightTexture);
 		SDL_DestroyRenderer(m_renderer);
 		m_renderer = nullptr;
 	}
@@ -74,7 +107,13 @@ void arche::Renderer::RenderTexture(const Texture2D& texture, const glm::vec2& p
 	// Other objects can share this texture, so set these every time
 	SDL_SetTextureColorMod(texture.GetSDLTexture(), style.Tint.r, style.Tint.g, style.Tint.b);
 	SDL_SetTextureAlphaMod(texture.GetSDLTexture(), style.Tint.a);
+	SDL_BlendMode blendMode{};
+	SDL_GetTextureBlendMode(texture.GetSDLTexture(), &blendMode);
+	if (style.IsLight)
+		SDL_SetTextureBlendMode(texture.GetSDLTexture(), SDL_BLENDMODE_ADD);
+
 	SDL_RenderCopyEx(m_renderer, texture.GetSDLTexture(), &sourcePixels, &target, 0, nullptr, style.IsFlipped ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+	SDL_SetTextureBlendMode(texture.GetSDLTexture(), blendMode);
 }
 
 void arche::Renderer::RenderRect(const Rect& rect, const Color& color) const
@@ -93,6 +132,30 @@ void arche::Renderer::RenderLine(const glm::ivec2& start, const glm::ivec2& end,
 
 	SDL_SetRenderDrawColor(m_renderer, color.r, color.g, color.b, color.a);
 	SDL_RenderDrawLine(m_renderer, from.x, from.y, to.x, to.y);
+}
+
+void arche::Renderer::RenderLight(const glm::vec2& center, const glm::vec2& size, const Color& color) const
+{
+	const glm::ivec2 topLeft{ ToScreen(center - size / 2.f) };
+	const SDL_Rect target{ topLeft.x, topLeft.y, static_cast<int>(size.x), static_cast<int>(size.y) };
+
+	SDL_SetTextureColorMod(m_lightTexture, color.r, color.g, color.b);
+	SDL_SetTextureAlphaMod(m_lightTexture, color.a);
+	SDL_RenderCopy(m_renderer, m_lightTexture, nullptr, &target);
+}
+
+void arche::Renderer::BeginLighting(const Color& ambient) const
+{
+	SDL_SetRenderTarget(m_renderer, m_lightMap);
+	SDL_SetRenderDrawColor(m_renderer, ambient.r, ambient.g, ambient.b, 255);
+	SDL_RenderClear(m_renderer);
+}
+
+void arche::Renderer::EndLighting() const
+{
+	SDL_SetRenderTarget(m_renderer, nullptr);
+	const SDL_Rect screen{ 0, 0, m_resolution.x, m_resolution.y };
+	SDL_RenderCopy(m_renderer, m_lightMap, nullptr, &screen);
 }
 
 glm::ivec2 arche::Renderer::ToScreen(const glm::vec2& position) const

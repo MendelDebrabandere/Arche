@@ -4,6 +4,7 @@
 
 namespace arche
 {
+	struct Color;
 	class GameObject;
 	class Scene;
 }
@@ -22,6 +23,7 @@ public:
 	void Enter();
 
 private:
+	void AddLight(arche::GameObject* pParent, const glm::vec2& position, const glm::vec2& size, const arche::Color& color) const;
 	void AddWall(const glm::vec2& position, const glm::vec2& size, bool isPlatform);
 	void AddBattery(const glm::vec2& position);
 	void AddPlayer();

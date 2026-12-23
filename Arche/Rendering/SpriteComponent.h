@@ -16,6 +16,7 @@ namespace arche
 	public:
 		void Update() override;
 		void Render() const override;
+		void RenderLight() const override;
 
 		// Shows the whole picture, until it plays an animation
 		void SetTexture(const std::string& filename);
@@ -32,6 +33,10 @@ namespace arche
 		void SetFlipped(bool isFlipped) { m_IsFlipped = isFlipped; }
 		bool IsFlipped() const { return m_IsFlipped; }
 		void SetScale(float scale) { m_Scale = scale; }
+		// How much light its own colors give, from 0 to 1. In the dark, the windows of a house stay bright with this, and its walls don't.
+		void SetOwnLight(float strength) { m_OwnLight = strength; }
+		float GetOwnLight() const { return m_OwnLight; }
+
 		glm::vec2 GetSize() const { return glm::vec2{ m_Frame.w, m_Frame.h } * m_Scale; }
 
 		void SetRenderOffset(const glm::vec2& offset) { m_RenderOffset = offset; }
@@ -42,6 +47,7 @@ namespace arche
 		const Rect& GetFrame() const { return m_Frame; }
 
 	private:
+		void Render(float strength, bool isLight) const;
 		const SpriteAnimation& GetAnimation() const { return m_OneTimeAnimation ? *m_OneTimeAnimation : m_Animation; }
 		void Restart();
 		void ShowFrame(int index);
@@ -58,6 +64,7 @@ namespace arche
 		bool m_IsVisible{ true };
 		bool m_IsFlipped{};
 		float m_Scale{ 1.f };
+		float m_OwnLight{};
 		glm::vec2 m_RenderOffset{};
 	};
 }

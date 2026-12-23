@@ -33,11 +33,22 @@ void SpriteComponent::Update()
 
 void SpriteComponent::Render() const
 {
+	Render(1.f, false);
+}
+
+void SpriteComponent::RenderLight() const
+{
+	if (m_OwnLight > 0.f)
+		Render(m_OwnLight, true);
+}
+
+void SpriteComponent::Render(float strength, bool isLight) const
+{
 	if (!m_IsVisible) return;
 
 	const glm::vec2 position{ m_pOwner->GetTransform()->GetWorldPosition() + m_RenderOffset };
 	Renderer::GetInstance().RenderTexture(*m_pTexture, position, m_Frame,
-		{ .Scale = m_Scale, .IsFlipped = m_IsFlipped });
+		{ .Tint = { 255, 255, 255, static_cast<std::uint8_t>(strength * 255.f) }, .Scale = m_Scale, .IsFlipped = m_IsFlipped, .IsLight = isLight });
 }
 
 void SpriteComponent::SetTexture(const std::string& filename)

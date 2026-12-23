@@ -11,6 +11,7 @@ Arche is my own 2D game engine in C++20. It is small, clean, and built around th
 - **Pixel art** that stays crisp: the game draws at its own low resolution, and the window shows it a whole number of times larger
 - **A camera** that follows an object, layers that draw closer objects in front, and parallax scrolling
 - **Sprites and text**: sprite animation, font files, and pixel fonts that measure their own letters
+- **Lighting**: a dark ambient light with lamps of any color that can glow and flicker, and pictures with bright parts that stay bright in the dark
 - **Effects**: rippling reflections in water and wet ground, shadows, rain, and screen fades
 - **Movement seen from above**: walking in four directions by input or to a position, sliding along obstacles, crowds that walk around whoever stands in their way, and a signal for every footstep
 - **Physics seen from the side**: gravity, collisions with layers and a grid that only checks what is nearby, one-way platforms and overlap events, at a fixed time step
@@ -54,7 +55,7 @@ GitHub builds every configuration and runs the tests in each of them on every pu
 Fern's garden is dry, and the rain machine has no batteries. The example is a few minutes long and has two places:
 
 - **The garden** is seen from above. It has the camera, layers, parallax, walking, a crowd of ladybugs, reflections, the dialogue and the rain. See [`Garden.cpp`](Example/Garden.cpp), and [`garden.txt`](Example/Data/garden.txt) for the conversation.
-- **The cellar** is seen from the side. It has physics, platforms, overlap events, and batteries that become children of whoever collects them. See [`Cellar.cpp`](Example/Cellar.cpp).
+- **The cellar** is dark, and seen from the side. It has lights that move along with the robot and the batteries, physics, platforms, overlap events, and batteries that become children of whoever collects them. See [`Cellar.cpp`](Example/Cellar.cpp).
 
 Walk with the arrow keys or WASD, jump with up or space, and use things with E. F11 switches to full screen, and Escape ends it. The graphics were made for this example.
 
@@ -84,7 +85,7 @@ Every include starts with `Arche/`, so a game always shows what it takes from th
 | --- | --- |
 | `Core` | Time, loading resources, and finding services |
 | `Scene` | Scenes, game objects, components and the camera |
-| `Rendering`, `Text`, `Effects` | Textures and sprites, fonts, and fades, shadows, reflections and rain |
+| `Rendering`, `Text`, `Effects` | Textures and sprites, fonts, and light, fades, shadows, reflections and rain |
 | `Movement`, `Physics` | Walking and gliding seen from above, and gravity and collisions seen from the side |
 | `Dialogue` | Conversations from text files |
 | `Input`, `Events`, `Sound` | Commands, the event queue and observers, and the sound thread |

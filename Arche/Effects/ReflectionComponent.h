@@ -1,6 +1,5 @@
 #pragma once
 #include "Arche/Core/Rect.h"
-
 #include "Arche/Scene/Component.h"
 
 namespace arche
@@ -24,8 +23,12 @@ namespace arche
 		void SetRippleWidth(float width) { m_RippleWidth = width; }
 
 		void Render() const override;
+		// When its sprite gives light, so does this
+		void RenderLight() const override;
 
 	private:
+		void Render(float strength, bool isLight) const;
+
 		Rect m_Surface{};
 		float m_Strength{ 0.4f };
 		float m_RippleWidth{ 1.f };

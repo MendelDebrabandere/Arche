@@ -63,6 +63,16 @@ void GameObject::Render() const
 	}
 }
 
+void GameObject::RenderLight() const
+{
+	if (!m_IsVisible) return;
+
+	for (const auto& pComponent : m_Components)
+		pComponent->RenderLight();
+	for (const auto& pChild : m_pChildren)
+		pChild->RenderLight();
+}
+
 void GameObject::SetParent(GameObject* pParent)
 {
 	// The scene owns the root objects, so without one there is nothing to take ownership from

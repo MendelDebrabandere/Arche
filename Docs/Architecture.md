@@ -79,6 +79,13 @@ The game draws at its own resolution, such as 480 by 270. SDL shows that a whole
 
 Root objects are sorted by layer. In the `World` layer, whoever is lower on the screen is closer, and is drawn in front. The `Interface` layer ignores the camera. A scroll factor makes a layer of hills move slower than the ground in front of it.
 
+**Light is a second picture.** When a scene has a dark ambient light, everything is drawn as usual first. Then a light map of the same size starts out in that dark color, and every `LightComponent` adds a soft round light to it. The world is multiplied by the light map, so it stays as it was drawn under a lamp and turns dark further away. The interface comes after that, so it is always readable.
+
+- **It needs no shaders**, only two ways of blending that SDL has on every computer, also without a graphics card. That is why the tests can check the light too. Shaders become worth it for light that falls on a surface from one side, or for shadows with soft edges.
+- **Any component can give light** by overriding `RenderLight`. A sprite with its own light draws itself into the light map: its bright windows stay bright, and its dark walls don't, without a second picture for it.
+- **The light can't be brighter than white**, so lamps never make a picture brighter than it was drawn. The glow in the air around a lamp is drawn into the world itself.
+- **A scene without a dark ambient light skips all of this.**
+
 `RainComponent` is an object pool: a drop that is done splashing falls again from the top, so rain never allocates memory after it starts.
 
 ## Dialogue
@@ -107,6 +114,7 @@ flowchart LR
 A controller is simulated by SDL. The sound thread and the game loop itself have no automatic tests.
 
 ## Limits, and ideas for later
+- **Lamps have no shadows.** Light goes through walls.
 - **Colliders are boxes**, without rotation, and a moving object is only pushed back by its own collider. Those of its children only report what they touch.
 - **A conversation can be interrupted once.** A second interruption replaces the first one instead of coming back to it.
 - **Reflections ignore the scale of a sprite.**

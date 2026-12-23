@@ -1,9 +1,12 @@
+#include <algorithm>
+#include <cstdlib>
 #include <string>
 #include <vector>
 
 #include "Arche/Core/ResourceManager.h"
 #include "Arche/Core/Timer.h"
 #include "Arche/Effects/FadeComponent.h"
+#include "Arche/Effects/LightComponent.h"
 #include "Arche/Effects/ReflectionComponent.h"
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Rendering/SpriteComponent.h"
@@ -224,4 +227,101 @@ TEST("A pixel font measures its letters and wraps its lines")
 	pFont->Render("A", { 10.f, 10.f }, g_Green, 2);
 	CHECK(IsColor(GetPixel(17, 25), g_Green));
 	CHECK(IsColor(GetPixel(18, 25), g_Black));
+}
+
+TEST("Lamps only light what is around them, and never the interface")
+{
+	Scene scene{ "test" };
+	for (const float x : { 0.f, 40.f, 100.f, 120.f })
+		AddRect(scene, { x, 40.f }, { 200, 200, 200, 255 }, x == 120.f ? RenderLayer::Interface : RenderLayer::World);
+
+	GameObject* pPost{ scene.CreateGameObject() };
+	pPost->GetTransform()->SetLocalPosition(40.f, 0.f);
+	GameObject* pLamp{ pPost->CreateGameObject() };
+	pLamp->GetTransform()->SetLocalPosition(5.f, 45.f);
+	const auto pLight{ pLamp->AddComponent<LightComponent>() };
+	pLight->SetSize({ 60.f, 60.f });
+	pLight->SetColor({ 255, 0, 0, 255 });
+
+	const auto isNear = [](int value, int expected) { return std::abs(value - expected) <= 6; };
+	const auto render = [&]
+		{
+			Renderer::GetInstance().Clear();
+			scene.Render();
+		};
+
+	// Without darkness, a lamp makes no difference
+	render();
+	CHECK(IsColor(GetPixel(45, 45), { 200, 200, 200, 255 }));
+
+	scene.SetAmbientLight({ 102, 102, 102, 255 });
+	render();
+	CHECK(isNear(GetPixel(105, 45).r, 80) && isNear(GetPixel(105, 45).g, 80));
+	CHECK(isNear(GetPixel(45, 45).r, 200) && isNear(GetPixel(45, 45).g, 80));
+	CHECK(IsColor(GetPixel(125, 45), { 200, 200, 200, 255 }));
+
+	// It moves along with the camera and its parent, and goes out with it
+	scene.SetCameraPosition({ 20.f, 0.f });
+	render();
+	CHECK(isNear(GetPixel(25, 45).r, 200) && isNear(GetPixel(85, 45).r, 80));
+	scene.SetCameraPosition({});
+	pPost->GetTransform()->SetLocalPosition(100.f, 0.f);
+	render();
+	CHECK(isNear(GetPixel(105, 45).r, 200) && isNear(GetPixel(45, 45).r, 80));
+	pPost->SetVisible(false);
+	render();
+	CHECK(isNear(GetPixel(105, 45).r, 80));
+}
+
+TEST("A light can hang in the air, and flicker")
+{
+	Scene scene{ "test" };
+	GameObject* pLamp{ scene.CreateGameObject() };
+	pLamp->GetTransform()->SetLocalPosition(50.f, 50.f);
+	const auto pLight{ pLamp->AddComponent<LightComponent>() };
+	pLight->SetGlow(0.5f);
+	scene.Render();
+	const int steady{ GetPixel(50, 50).r };
+	CHECK(steady > 110 && steady < 140);
+	CHECK(IsColor(GetPixel(50, 80), g_Black));
+
+	pLight->SetFlicker(0.5f);
+	int darkest{ 255 };
+	int lightest{};
+	for (int i{}; i < 100; ++i)
+	{
+		Update(scene, 0.05f);
+		Renderer::GetInstance().Clear();
+		scene.Render();
+		darkest = std::min<int>(darkest, GetPixel(50, 50).r);
+		lightest = std::max<int>(lightest, GetPixel(50, 50).r);
+	}
+	CHECK(darkest >= steady / 2 - 3 && darkest < steady * 2 / 3);
+	CHECK(lightest <= steady && lightest > steady * 5 / 6);
+}
+
+TEST("The bright parts of a picture can stay bright in the dark")
+{
+	WriteImage("window.png", { 20, 20 }, [](int x, int) { return x < 10 ? Color{ 255, 255, 255, 255 } : Color{ 50, 50, 50, 255 }; });
+
+	Scene scene{ "test" };
+	scene.SetAmbientLight({ 51, 51, 51, 255 });
+	GameObject* pHouse{ scene.CreateGameObject() };
+	const auto pReflection{ pHouse->AddComponent<ReflectionComponent>() };
+	pReflection->SetSurface({ 0, 20, 20, 20 });
+	pReflection->SetStrength(1.f);
+	pReflection->SetRippleWidth(0.f);
+	const auto pSprite{ pHouse->AddComponent<SpriteComponent>() };
+	pSprite->SetTexture("window.png");
+	pSprite->SetRenderOffset({ 0.f, -20.f });
+	pHouse->GetTransform()->SetLocalPosition(0.f, 20.f);
+
+	scene.Render();
+	CHECK(GetPixel(5, 5).r < 60 && GetPixel(5, 20).r < 60);
+
+	pSprite->SetOwnLight(1.f);
+	Renderer::GetInstance().Clear();
+	scene.Render();
+	CHECK(GetPixel(5, 5).r > 250 && GetPixel(5, 20).r > 240);
+	CHECK(GetPixel(15, 5).r < 25);
 }
