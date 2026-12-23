@@ -71,6 +71,7 @@
     <ClCompile Include="Controls.cpp" />
     <ClCompile Include="Garden.cpp" />
     <ClCompile Include="InteractionComponent.cpp" />
+    <ClCompile Include="LiveReloadComponent.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="PlatformerComponent.cpp" />
     <ClCompile Include="TransitionComponent.cpp" />
@@ -83,6 +84,7 @@
     <ClInclude Include="Controls.h" />
     <ClInclude Include="Garden.h" />
     <ClInclude Include="InteractionComponent.h" />
+    <ClInclude Include="LiveReloadComponent.h" />
     <ClInclude Include="PlatformerComponent.h" />
     <ClInclude Include="Style.h" />
     <ClInclude Include="TransitionComponent.h" />

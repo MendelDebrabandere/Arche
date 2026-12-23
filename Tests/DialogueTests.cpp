@@ -304,6 +304,42 @@ TEST("A stranger gets their name once the memory knows it")
 	CHECK(talk.pDialogue->GetHistory()[1].Name == "Cleo");
 }
 
+TEST("A conversation goes on in the new version of its script")
+{
+	Conversation talk{ "# a\nA: One\nA: Two\nA: Three" };
+	talk.pDialogue->Start("a");
+	talk.Listen();
+	CHECK(talk.GoOn() == "Two");
+
+	// A line that was changed is said again
+	talk.pDialogue->ReplaceScript(MakeScript("# a\nA: One\nA: Too\nA: Three"));
+	CHECK(talk.Listen() == "Too");
+
+	// It is still the same line after something new came before it
+	talk.pDialogue->ReplaceScript(MakeScript("# new\nB: Hi\n# a\nA: Zero\nA: One\nA: Too\nA: Three"));
+	CHECK(talk.Listen() == "Too");
+	CHECK(talk.GoOn() == "Three");
+
+	// With a mistake, the old version stays
+	CHECK_THROWS(talk.pDialogue->ReplaceScript(MakeScript("# a\nNOBODY: One")), "NOBODY");
+	CHECK_THROWS(talk.pDialogue->ReplaceScript(MakeScript("# b\nA: One")), "a");
+	CHECK(talk.Listen() == "Three");
+}
+
+TEST("A command that takes time doesn't start again in the new version of a script")
+{
+	Conversation talk{ "# a\n@wait\nA: Done" };
+	talk.pDialogue->Start("a");
+	CHECK(talk.Listen().empty());
+
+	talk.pDialogue->ReplaceScript(MakeScript("# a\n@remember start\n@wait\nA: Finally"));
+	CHECK(talk.Listen().empty());
+	CHECK(!talk.pDialogue->GetMemory().Has("start"));
+
+	talk.IsDoneWaiting = true;
+	CHECK(talk.Listen() == "Finally");
+}
+
 TEST("Tags in the text change the letters inside them")
 {
 	const TextStyles styles{ { "loud", { .Motion = TextMotion::Shake } } };

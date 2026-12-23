@@ -42,6 +42,10 @@ namespace arche
 		// Add the speakers, commands and text styles first, because this checks that the script only uses known ones.
 		// Ends the conversation that is playing.
 		void SetScript(DialogueScript script);
+		// For a script that was changed while it plays. The conversation stays where it is: a line starts again, and a command
+		// that takes time goes on. When there is a mistake in the new script, it throws an error and the old one stays.
+		// Call this during the update, because nobody can keep a line of the old script.
+		void ReplaceScript(DialogueScript script);
 
 		// Can also be used to leave a command that is still waiting
 		void Start(const std::string& section);
@@ -94,7 +98,9 @@ namespace arche
 
 		void GoTo(const Bookmark& bookmark);
 		void Record(const std::string& speaker, const std::string& text, bool isAnswer);
-		void CheckScript() const;
+		// The same step in another version of the script
+		Bookmark FindAgain(const Bookmark& bookmark, const DialogueScript& script) const;
+		void CheckScript(const DialogueScript& script) const;
 		void CheckLine(const DialogueLine& line) const;
 
 		void Execute(const DialogueLine& line);

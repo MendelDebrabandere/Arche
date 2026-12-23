@@ -1,6 +1,7 @@
 #include <memory>
 #include <SDL.h>
 
+#include "Arche/Core/FileWatcher.h"
 #include "Arche/Core/ResourceManager.h"
 #include "Arche/Core/ServiceLocator.h"
 #include "Arche/Core/Timer.h"
@@ -65,6 +66,44 @@ TEST("A texture is loaded once, and let go when nobody uses it")
 	CHECK(!pWatched.expired());
 	resources.ReleaseUnused();
 	CHECK(pWatched.expired());
+}
+
+TEST("Everyone who has a texture gets the new one when its file changes")
+{
+	auto& resources{ ResourceManager::GetInstance() };
+	WriteImage("painting.png", { 4, 2 }, [](int, int) { return Color{ 255, 0, 0, 255 }; });
+	const auto pTexture{ resources.LoadTexture("painting.png") };
+
+	WriteImage("painting.png", { 6, 3 }, [](int, int) { return Color{ 0, 0, 255, 255 }; });
+	resources.Reload("painting.png");
+	CHECK(pTexture->GetSize() == glm::vec2(6.f, 3.f));
+
+	// With a mistake in the file, the old one stays
+	WriteText("painting.png", "This isn't a picture");
+	CHECK_THROWS(resources.Reload("painting.png"), "Failed to load texture");
+	CHECK(pTexture->GetSize() == glm::vec2(6.f, 3.f));
+
+	resources.Reload("nobody_has_this.png");
+}
+
+TEST("A file watcher tells once that a file was saved")
+{
+	WriteText("watched_old.txt", "before");
+	FileWatcher watcher{ ResourceManager::GetInstance().GetFullPath("") };
+	const auto look = [&watcher] { return watcher.GetChanges(1.f); };
+	CHECK(look().empty());
+
+	WriteText("watched_new.txt", "after");
+	CHECK(look().empty()); // Someone can still be writing it
+	CHECK(look() == std::vector<std::string>{ "watched_new.txt" });
+	CHECK(look().empty());
+
+	// It only looks now and then. Without the delay, both versions can have the same time.
+	SDL_Delay(30);
+	WriteText("watched_new.txt", "after that");
+	watcher.GetChanges(1.f);
+	CHECK(watcher.GetChanges(0.01f).empty());
+	CHECK(look() == std::vector<std::string>{ "watched_new.txt" });
 }
 
 TEST("A missing file is an error every time")

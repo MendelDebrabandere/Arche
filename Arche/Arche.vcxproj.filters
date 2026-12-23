@@ -61,6 +61,9 @@
     <ClInclude Include="Core\Rect.h">
       <Filter>Core</Filter>
     </ClInclude>
+    <ClInclude Include="Core\FileWatcher.h">
+      <Filter>Core</Filter>
+    </ClInclude>
     <ClInclude Include="Core\ResourceManager.h">
       <Filter>Core</Filter>
     </ClInclude>
@@ -245,6 +248,9 @@
     </ClCompile>
     <ClCompile Include="Arche.cpp" />
     <ClCompile Include="Core\Platform.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\FileWatcher.cpp">
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Core\ResourceManager.cpp">

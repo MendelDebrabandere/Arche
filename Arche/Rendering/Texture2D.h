@@ -15,6 +15,9 @@ namespace arche
 		explicit Texture2D(SDL_Texture* texture, const std::string& file = {});
 		~Texture2D();
 
+		// Shows this one from now on, and takes ownership of it
+		void Replace(SDL_Texture* texture);
+
 		glm::vec2 GetSize() const;
 		// Empty when it doesn't come from a file
 		const std::string& GetFile() const { return m_File; }

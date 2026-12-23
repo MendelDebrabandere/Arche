@@ -234,6 +234,7 @@
     <ClInclude Include="Rendering\Renderer.h" />
     <ClInclude Include="Core\Platform.h" />
     <ClInclude Include="Core\Rect.h" />
+    <ClInclude Include="Core\FileWatcher.h" />
     <ClInclude Include="Core\ResourceManager.h" />
     <ClInclude Include="Scene\Scene.h" />
     <ClInclude Include="Scene\SceneManager.h" />
@@ -291,6 +292,7 @@
     <ClCompile Include="Physics\PhysicsComponent.cpp" />
     <ClCompile Include="Rendering\Renderer.cpp" />
     <ClCompile Include="Core\Platform.cpp" />
+    <ClCompile Include="Core\FileWatcher.cpp" />
     <ClCompile Include="Core\ResourceManager.cpp" />
     <ClCompile Include="Scene\Scene.cpp" />
     <ClCompile Include="Scene\SceneManager.cpp" />

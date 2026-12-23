@@ -6,6 +6,8 @@
 
 #include "Arche/Core/Singleton.h"
 
+struct SDL_Texture;
+
 namespace arche
 {
 	class Texture2D;
@@ -25,9 +27,15 @@ namespace arche
 		std::shared_ptr<Texture2D> LoadTexture(const std::string& file);
 		std::shared_ptr<Font> LoadFont(const std::string& file, unsigned int size);
 		std::shared_ptr<BitmapFont> LoadBitmapFont(const std::string& file);
+
+		// Reads a texture again after its file changed, for everyone who has it. Nothing happens with any other file.
+		void Reload(const std::string& file);
 	private:
 		friend class Singleton<ResourceManager>;
 		ResourceManager() = default;
+
+		SDL_Texture* ReadTexture(const std::string& file) const;
+
 		std::string m_dataPath;
 
 		std::unordered_map<std::string, std::shared_ptr<Texture2D>> m_Textures{};

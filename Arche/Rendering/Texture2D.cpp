@@ -6,6 +6,12 @@ arche::Texture2D::~Texture2D()
 	SDL_DestroyTexture(m_texture);
 }
 
+void arche::Texture2D::Replace(SDL_Texture* texture)
+{
+	SDL_DestroyTexture(m_texture);
+	m_texture = texture;
+}
+
 glm::vec2 arche::Texture2D::GetSize() const
 {
 	SDL_Rect dst{};

@@ -23,6 +23,7 @@
 #include "BatteryComponent.h"
 #include "Controls.h"
 #include "InteractionComponent.h"
+#include "LiveReloadComponent.h"
 #include "Style.h"
 #include "TransitionComponent.h"
 
@@ -169,6 +170,7 @@ void Garden::AddDialogue()
 	AddCommands();
 	m_pDialogue->SetScript(DialogueScript{ { ResourceManager::GetInstance().GetFullPath("garden.txt") } });
 	m_pDialogue->Start("start");
+	m_pScene->CreateGameObject()->AddComponent<LiveReloadComponent>()->SetDialogue(m_pDialogue);
 
 	DialogueStyle look{};
 	look.pFont = style::GetFont();

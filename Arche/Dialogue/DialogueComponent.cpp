@@ -8,14 +8,67 @@
 
 using namespace arche;
 
+namespace
+{
+	bool IsSameStep(const DialogueStep& step, const DialogueStep& other)
+	{
+		const auto pLine{ std::get_if<DialogueLine>(&step) };
+		const auto pOtherLine{ std::get_if<DialogueLine>(&other) };
+		if (pLine && pOtherLine)
+			return pLine->Speaker == pOtherLine->Speaker && pLine->Text == pOtherLine->Text;
+
+		const auto pCommand{ std::get_if<DialogueCommand>(&step) };
+		const auto pOtherCommand{ std::get_if<DialogueCommand>(&other) };
+		return pCommand && pOtherCommand && pCommand->Name == pOtherCommand->Name && pCommand->Arguments == pOtherCommand->Arguments;
+	}
+}
+
 void DialogueComponent::SetScript(DialogueScript script)
 {
 	// What is playing now points into the old script
 	m_Interrupted = {};
 	GoTo({});
 
+	CheckScript(script);
 	m_Script = std::move(script);
-	CheckScript();
+}
+
+void DialogueComponent::ReplaceScript(DialogueScript script)
+{
+	CheckScript(script);
+
+	// The next step comes after the one that is playing now, unless that is a line, because its text can be another one now
+	const size_t current{ std::max<size_t>(m_Next.Step, 1) - 1 };
+	Bookmark next{ FindAgain({ m_Next.pSection, current }, script) };
+	if (!m_pLine && m_Next.Step > 0 && next.pSection)
+		next.Step = std::min(next.Step + 1, next.pSection->size());
+	const Bookmark interrupted{ FindAgain(m_Interrupted, script) };
+
+	m_pLine = nullptr;
+	m_Choices.clear();
+	m_Next = next;
+	m_Interrupted = interrupted;
+	m_Script = std::move(script); // The sections themselves don't move, so the bookmarks stay right
+}
+
+DialogueComponent::Bookmark DialogueComponent::FindAgain(const Bookmark& bookmark, const DialogueScript& script) const
+{
+	if (!bookmark.pSection) return {};
+
+	const auto& sections{ m_Script.GetSections() };
+	const auto itSection{ std::ranges::find_if(sections, [&bookmark](const auto& pair) { return &pair.second == bookmark.pSection; }) };
+	const DialogueSection& section{ script.GetSection(itSection->first) };
+
+	// Something new before it can have moved it. If it was changed itself, it is still at the same place.
+	const auto getDistance = [&bookmark](size_t step) { return step > bookmark.Step ? step - bookmark.Step : bookmark.Step - step; };
+	size_t best{ section.size() };
+	for (size_t i{}; i < section.size(); ++i)
+	{
+		const bool isSame{ bookmark.Step < bookmark.pSection->size() && IsSameStep(section[i], (*bookmark.pSection)[bookmark.Step]) };
+		if (isSame && (best == section.size() || getDistance(i) < getDistance(best)))
+			best = i;
+	}
+	return { &section, best == section.size() ? std::min(bookmark.Step, best) : best };
 }
 
 void DialogueComponent::Start(const std::string& section)
@@ -125,9 +178,9 @@ void DialogueComponent::Record(const std::string& speaker, const std::string& te
 		m_History.pop_front();
 }
 
-void DialogueComponent::CheckScript() const
+void DialogueComponent::CheckScript(const DialogueScript& script) const
 {
-	for (const auto& section : m_Script.GetSections() | std::views::values)
+	for (const auto& section : script.GetSections() | std::views::values)
 	{
 		for (const DialogueStep& step : section)
 		{

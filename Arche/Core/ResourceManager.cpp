@@ -42,16 +42,27 @@ std::shared_ptr<Texture2D> ResourceManager::LoadTexture(const std::string& file)
 	{
 		return m_Textures[file];
 	}
-	
-	const auto fullPath = m_dataPath + file;
-	auto texture = IMG_LoadTexture(Renderer::GetInstance().GetSDLRenderer(), fullPath.c_str());
-	if (texture == nullptr)
-	{
-		throw std::runtime_error(std::string("Failed to load texture: ") + SDL_GetError());
-	}
-	m_Textures[file] = std::make_shared<Texture2D>(texture, file);
+
+	m_Textures[file] = std::make_shared<Texture2D>(ReadTexture(file), file);
 
 	return m_Textures[file];
+}
+
+void ResourceManager::Reload(const std::string& file)
+{
+	const auto it{ m_Textures.find(file) };
+	if (it != m_Textures.end())
+		it->second->Replace(ReadTexture(file));
+}
+
+SDL_Texture* ResourceManager::ReadTexture(const std::string& file) const
+{
+	const std::string fullPath{ m_dataPath + file };
+	SDL_Texture* pTexture{ IMG_LoadTexture(Renderer::GetInstance().GetSDLRenderer(), fullPath.c_str()) };
+	if (!pTexture)
+		throw std::runtime_error(std::string("Failed to load texture: ") + SDL_GetError());
+
+	return pTexture;
 }
 
 std::shared_ptr<Font> ResourceManager::LoadFont(const std::string& file, unsigned int size)

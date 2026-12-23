@@ -84,6 +84,9 @@ Listeners can add or remove listeners while they handle an event.
 
 **Resources are shared.** The resource manager keeps one copy of each texture and font. Components hold a `std::shared_ptr`, and at the end of each frame the manager lets go of everything that nobody else holds.
 
+## Changes while the game is running
+A `FileWatcher` says which files in the data folder were saved. It looks at their times a few times per second, which costs next to nothing and works everywhere. What to do with a change is up to the game. `ResourceManager::Reload` puts the new picture inside the `Texture2D` that everyone already shares, so nobody has to know about it. `DialogueComponent::ReplaceScript` looks up the current step in the new script, and goes on from there. Both leave everything as it was when there is a mistake in the file. The example does this in `LiveReloadComponent`.
+
 ## Drawing
 **SDL stays inside the engine.** A game only sees Arche's own types, such as `Color`, `Rect`, `Key` and `Button`, and it never includes an SDL header. SDL is only used in the source files that talk to the computer: the renderer, textures, fonts, input, sound and `Platform`. Moving to another version or library then changes those files, and not every game.
 
