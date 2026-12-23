@@ -64,6 +64,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="CameraTests.cpp" />
     <ClCompile Include="CoreTests.cpp" />
     <ClCompile Include="DialogueTests.cpp" />
     <ClCompile Include="EventTests.cpp" />

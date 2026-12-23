@@ -71,7 +71,7 @@ TEST("A tile map draws each tile from the picture")
 	CHECK(IsColor(GetPixel(6, 16), g_Green));
 
 	// Only a part of the map is on the screen now
-	scene.SetCameraPosition({ 10.f, 5.f });
+	scene.GetCamera().SetPosition({ 10.f, 5.f });
 	renderer.Clear();
 	scene.Render();
 	CHECK(IsColor(GetPixel(5, 0), g_Red));

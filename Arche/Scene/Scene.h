@@ -1,6 +1,7 @@
 #pragma once
 #include "Arche/Physics/CollisionGrid.h"
 #include "Arche/Rendering/Color.h"
+#include "Arche/Scene/Camera.h"
 #include "Arche/Scene/GameObject.h"
 
 namespace arche
@@ -28,9 +29,8 @@ namespace arche
 
 		void UpdateCleanup();
 
-		// The top left corner of what the screen shows
-		void SetCameraPosition(const glm::vec2& position) { m_CameraPosition = position; }
-		const glm::vec2& GetCameraPosition() const { return m_CameraPosition; }
+		Camera& GetCamera() { return m_Camera; }
+		const Camera& GetCamera() const { return m_Camera; }
 
 		// How light it is where no lamp shines. White is as light as everything was drawn, and then lamps make no difference.
 		void SetAmbientLight(const Color& color) { m_AmbientLight = color; }
@@ -65,7 +65,7 @@ namespace arche
 		CollisionGrid m_CollisionGrid{}; // Before the objects, because their colliders leave it when they are deleted
 		std::vector<std::unique_ptr<GameObject>> m_objects{};
 
-		glm::vec2 m_CameraPosition{};
+		Camera m_Camera{};
 		Color m_AmbientLight{ 255, 255, 255, 255 };
 
 		bool m_IsIterating{};

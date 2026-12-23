@@ -209,6 +209,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Scene\Camera.h" />
     <ClInclude Include="Effects\ParticleComponent.h" />
     <ClInclude Include="Rendering\TileMapComponent.h" />
     <ClInclude Include="Scene\SceneFile.h" />
@@ -271,6 +272,7 @@
     <ClInclude Include="Movement\GlideComponent.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Scene\Camera.cpp" />
     <ClCompile Include="Effects\ParticleComponent.cpp" />
     <ClCompile Include="Rendering\TileMapComponent.cpp" />
     <ClCompile Include="Scene\SceneFile.cpp" />

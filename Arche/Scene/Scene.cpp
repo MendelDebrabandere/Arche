@@ -115,6 +115,7 @@ void Scene::Update()
 	}
 	m_IsIterating = false;
 
+	m_Camera.Update();
 	ApplyPendingChanges();
 }
 
@@ -160,8 +161,15 @@ void Scene::Render() const
 			ApplyCamera(pObject);
 			pObject->Render();
 		};
+	auto& renderer{ Renderer::GetInstance() };
+	const Camera::View view{ m_Camera.GetView(renderer.GetResolution()) };
+	const bool isZoomed{ view.Zoom > 1.f };
+	if (isZoomed)
+		renderer.BeginView();
 	std::ranges::for_each(pSortedObjects, render);
 	RenderLighting(pSortedObjects);
+	if (isZoomed)
+		renderer.EndView(view.Center, view.Zoom);
 	std::ranges::for_each(pInterface, render);
 }
 
@@ -169,7 +177,7 @@ void Scene::RenderLighting(const std::vector<GameObject*>& pObjects) const
 {
 	if (m_AmbientLight == Color{ 255, 255, 255, 255 }) return;
 
-	const auto& renderer{ Renderer::GetInstance() };
+	auto& renderer{ Renderer::GetInstance() };
 	renderer.BeginLighting(m_AmbientLight);
 	for (const GameObject* pObject : pObjects)
 	{
@@ -182,7 +190,7 @@ void Scene::RenderLighting(const std::vector<GameObject*>& pObjects) const
 void Scene::ApplyCamera(const GameObject* pObject) const
 {
 	const float scrollFactor{ pObject->GetRenderLayer() == RenderLayer::Interface ? 0.f : pObject->GetScrollFactor() };
-	Renderer::GetInstance().SetCameraPosition(m_CameraPosition * scrollFactor);
+	Renderer::GetInstance().SetCameraPosition(m_Camera.GetPosition() * scrollFactor);
 }
 
 void Scene::UpdateCleanup()

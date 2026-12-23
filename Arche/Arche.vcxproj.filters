@@ -36,6 +36,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Scene\Camera.h">
+      <Filter>Scene</Filter>
+    </ClInclude>
     <ClInclude Include="Effects\ParticleComponent.h">
       <Filter>Effects</Filter>
     </ClInclude>
@@ -216,6 +219,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Scene\Camera.cpp">
+      <Filter>Scene</Filter>
+    </ClCompile>
     <ClCompile Include="Effects\ParticleComponent.cpp">
       <Filter>Effects</Filter>
     </ClCompile>

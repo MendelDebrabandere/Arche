@@ -14,10 +14,14 @@ namespace arche
 		// The camera never shows anything outside of the world
 		void SetWorldSize(const glm::vec2& size) { m_WorldSize = size; }
 
+		// How fast it catches up with its owner, such as 5. With 0 it is never behind, which is also how it starts out.
+		void SetSpeed(float speed) { m_Speed = speed; }
+
 		void Update() override;
 		void DescribeProperties(PropertyList& properties) override;
 
 	private:
 		glm::vec2 m_WorldSize{};
+		float m_Speed{};
 	};
 }

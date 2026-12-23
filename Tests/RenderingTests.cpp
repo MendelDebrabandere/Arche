@@ -71,7 +71,7 @@ TEST("The camera moves the world, but not the interface")
 	AddRect(scene, { 50.f, 0.f }, g_Red, RenderLayer::World);
 	AddRect(scene, { 50.f, 20.f }, g_Green, RenderLayer::Interface);
 	AddRect(scene, { 50.f, 40.f }, g_Blue, RenderLayer::Background)->SetScrollFactor(0.5f);
-	scene.SetCameraPosition({ 20.f, 0.f });
+	scene.GetCamera().SetPosition({ 20.f, 0.f });
 	scene.Render();
 
 	CHECK(IsColor(GetPixel(30, 5), g_Red) && IsColor(GetPixel(29, 5), g_Black));
@@ -261,10 +261,10 @@ TEST("Lamps only light what is around them, and never the interface")
 	CHECK(IsColor(GetPixel(125, 45), { 200, 200, 200, 255 }));
 
 	// It moves along with the camera and its parent, and goes out with it
-	scene.SetCameraPosition({ 20.f, 0.f });
+	scene.GetCamera().SetPosition({ 20.f, 0.f });
 	render();
 	CHECK(isNear(GetPixel(25, 45).r, 200) && isNear(GetPixel(85, 45).r, 80));
-	scene.SetCameraPosition({});
+	scene.GetCamera().SetPosition({});
 	pPost->GetTransform()->SetLocalPosition(100.f, 0.f);
 	render();
 	CHECK(isNear(GetPixel(105, 45).r, 200) && isNear(GetPixel(45, 45).r, 80));

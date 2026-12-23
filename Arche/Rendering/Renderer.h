@@ -32,6 +32,8 @@ namespace arche
 		glm::ivec2 m_resolution{};
 		glm::vec2 m_cameraPosition{};
 
+		SDL_Texture* m_view{}; // The world, before it is zoomed
+		bool m_isDrawingView{};
 		SDL_Texture* m_lightMap{};
 		SDL_Texture* m_lightTexture{}; // A round light that fades out towards its edge
 
@@ -66,6 +68,11 @@ namespace arche
 		void BeginLighting(const Color& ambient) const;
 		void EndLighting() const;
 
+		// What is drawn between these two becomes a picture first. Then it is shown this many times larger, with this
+		// position on it in the middle of the screen. Light can be a part of it.
+		void BeginView();
+		void EndView(const glm::vec2& center, float zoom);
+
 		// Only for the parts of the engine that create textures
 		SDL_Renderer* GetSDLRenderer() const { return m_renderer; }
 
@@ -77,6 +84,7 @@ namespace arche
 
 	private:
 		void CreateLightTextures();
+		SDL_Texture* CreateScreenTexture() const;
 		glm::ivec2 ToScreen(const glm::vec2& position) const;
 	};
 }

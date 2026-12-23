@@ -39,13 +39,23 @@ void arche::Renderer::Init(SDL_Window* window, const glm::ivec2& resolution)
 	SDL_RenderSetIntegerScale(m_renderer, SDL_TRUE);
 	SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
 
+	m_view = CreateScreenTexture();
 	CreateLightTextures();
+}
+
+// At the resolution of the game, so that everything has the same pixels
+SDL_Texture* arche::Renderer::CreateScreenTexture() const
+{
+	SDL_Texture* pTexture{ SDL_CreateTexture(m_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, m_resolution.x, m_resolution.y) };
+	if (!pTexture)
+		throw std::runtime_error(std::string("Failed to create a texture to draw on: ") + SDL_GetError());
+
+	return pTexture;
 }
 
 void arche::Renderer::CreateLightTextures()
 {
-	// At the resolution of the game, so that light has the same pixels as everything else
-	m_lightMap = SDL_CreateTexture(m_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, m_resolution.x, m_resolution.y);
+	m_lightMap = CreateScreenTexture();
 	SDL_SetTextureBlendMode(m_lightMap, SDL_BLENDMODE_MOD);
 
 	constexpr int size{ 128 };
@@ -61,8 +71,8 @@ void arche::Renderer::CreateLightTextures()
 	}
 
 	m_lightTexture = SDL_CreateTexture(m_renderer, SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STATIC, size, size);
-	if (!m_lightMap || !m_lightTexture)
-		throw std::runtime_error(std::string("Failed to create the textures for light: ") + SDL_GetError());
+	if (!m_lightTexture)
+		throw std::runtime_error(std::string("Failed to create the texture for light: ") + SDL_GetError());
 
 	SDL_UpdateTexture(m_lightTexture, nullptr, pixels.data(), size * static_cast<int>(sizeof(Color)));
 	SDL_SetTextureBlendMode(m_lightTexture, SDL_BLENDMODE_ADD);
@@ -84,6 +94,7 @@ void arche::Renderer::Destroy()
 {
 	if (m_renderer != nullptr)
 	{
+		SDL_DestroyTexture(m_view);
 		SDL_DestroyTexture(m_lightMap);
 		SDL_DestroyTexture(m_lightTexture);
 		SDL_DestroyRenderer(m_renderer);
@@ -158,9 +169,27 @@ void arche::Renderer::BeginLighting(const Color& ambient) const
 
 void arche::Renderer::EndLighting() const
 {
-	SDL_SetRenderTarget(m_renderer, nullptr);
+	SDL_SetRenderTarget(m_renderer, m_isDrawingView ? m_view : nullptr);
 	const SDL_Rect screen{ 0, 0, m_resolution.x, m_resolution.y };
 	SDL_RenderCopy(m_renderer, m_lightMap, nullptr, &screen);
+}
+
+void arche::Renderer::BeginView()
+{
+	m_isDrawingView = true;
+	SDL_SetRenderTarget(m_renderer, m_view);
+	Clear();
+}
+
+void arche::Renderer::EndView(const glm::vec2& center, float zoom)
+{
+	m_isDrawingView = false;
+	SDL_SetRenderTarget(m_renderer, nullptr);
+
+	const glm::vec2 size{ glm::vec2{ m_resolution } * zoom };
+	const glm::vec2 topLeft{ glm::vec2{ m_resolution } / 2.f - center * zoom };
+	const SDL_FRect target{ topLeft.x, topLeft.y, size.x, size.y };
+	SDL_RenderCopyF(m_renderer, m_view, nullptr, &target);
 }
 
 glm::ivec2 arche::Renderer::ToScreen(const glm::vec2& position) const

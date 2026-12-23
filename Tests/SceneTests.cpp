@@ -192,11 +192,11 @@ TEST("The camera follows its object and stays inside the world")
 	// The screen of the tests is 160 by 90
 	pObject->GetTransform()->SetLocalPosition(200.f, 45.f);
 	scene.Update();
-	CHECK(IsNear(scene.GetCameraPosition(), { 120.f, 0.f }));
+	CHECK(IsNear(scene.GetCamera().GetPosition(), { 120.f, 0.f }));
 
 	pObject->GetTransform()->SetLocalPosition(390.f, 80.f);
 	scene.Update();
-	CHECK(IsNear(scene.GetCameraPosition(), { 240.f, 0.f }));
+	CHECK(IsNear(scene.GetCamera().GetPosition(), { 240.f, 0.f }));
 }
 
 TEST("Only the active scene updates")

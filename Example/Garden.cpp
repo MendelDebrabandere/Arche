@@ -108,7 +108,9 @@ void Garden::AddPeople()
 {
 	m_pPlayer = AddWalker("robot.png", { 130.f, 156.f }, 4);
 	m_pPlayer->SetSpeed(1.3f);
-	m_pPlayer->GetOwner()->AddComponent<CameraComponent>()->SetWorldSize(g_WorldSize);
+	const auto pCamera{ m_pPlayer->GetOwner()->AddComponent<CameraComponent>() };
+	pCamera->SetWorldSize(g_WorldSize);
+	pCamera->SetSpeed(6.f);
 
 	m_pFern = AddWalker("fern.png", g_Spots.at("home"), 4);
 	m_pFern->Face(WalkDirection::Left);
@@ -201,6 +203,14 @@ void Garden::AddCommands()
 			const float end{ Time::GetInstance().GetTotal() + std::stof(arguments.at(0)) };
 			return [end] { return Time::GetInstance().GetTotal() >= end; };
 		});
+	// How close the camera gets to Fern, and in how many seconds
+	m_pDialogue->AddCommand("zoom", [this](const Arguments& arguments)
+		{
+			constexpr glm::vec2 toFace{ 0.f, -12.f };
+			const glm::vec2 focus{ m_pFern->GetOwner()->GetTransform()->GetWorldPosition() + toFace };
+			m_pScene->GetCamera().ZoomTo(std::stof(arguments.at(0)), focus, std::stof(arguments.at(1)));
+			return Condition{};
+		});
 	m_pDialogue->AddCommand("rain", [this](const Arguments&)
 		{
 			StartRain();
@@ -255,6 +265,7 @@ void Garden::Talk()
 void Garden::StartRain()
 {
 	m_pRain->Start({ 0.f, g_WalkArea.y, g_WorldSize.x, g_WalkArea.h }, 320);
+	m_pScene->GetCamera().Shake(2.5f, 1.f);
 	m_pClouds->FadeTo(0.2f, 1.5f);
 	m_pScene->Find("steam")->GetComponent<ParticleComponent>()->SetPlaying(true);
 

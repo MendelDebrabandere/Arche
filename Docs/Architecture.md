@@ -91,6 +91,10 @@ The game draws at its own resolution, such as 480 by 270. SDL shows that a whole
 
 Root objects are sorted by layer. In the `World` layer, whoever is lower on the screen is closer, and is drawn in front. The `Interface` layer ignores the camera. A scroll factor makes a layer of hills move slower than the ground in front of it.
 
+**The camera zooms with a picture of the world.** While it is zoomed in or shakes, the world is drawn into a texture first, and that texture is shown a bit larger. No object has to know about it, and there are never gaps between tiles. It can't zoom out, because the texture is only as large as the screen. Otherwise the world is drawn on the screen directly.
+
+When the camera follows someone smoothly, it is always a whole number of pixels behind. Otherwise the camera and whoever it follows would move to their next pixel at different moments, and that looks like shaking.
+
 **Light is a second picture.** When a scene has a dark ambient light, everything is drawn as usual first. Then a light map of the same size starts out in that dark color, and every `LightComponent` adds a soft round light to it. The world is multiplied by the light map, so it stays as it was drawn under a lamp and turns dark further away. The interface comes after that, so it is always readable.
 
 - **It needs no shaders**, only two ways of blending that SDL has on every computer, also without a graphics card. That is why the tests can check the light too. Shaders become worth it for light that falls on a surface from one side, or for shadows with soft edges.
