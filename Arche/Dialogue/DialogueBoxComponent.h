@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "Arche/Core/Rect.h"
+#include "Arche/Core/Tween.h"
 #include "Arche/Dialogue/DialogueScript.h"
 #include "Arche/Dialogue/DialogueSpeaker.h"
 #include "Arche/Rendering/Color.h"
@@ -39,6 +40,7 @@ namespace arche
 	 * Shows the DialogueComponent of the same object: text that types itself, portraits and choices.
 	 * A speaker without a name has no name plate, which suits a narrator.
 	 * The portraits stand behind the text box, and whoever is listening is darker and a little lower.
+	 * A portrait hops when its face changes, and the choices come in one by one.
 	 * Tags in the text can give words a color and make them move, see ParseStyledText.
 	 */
 	class DialogueBoxComponent final : public Component
@@ -86,6 +88,7 @@ namespace arche
 			int Expression{};
 			float Slide{};
 			float Focus{}; // 1 while speaking, 0 while listening
+			Tween Hop{}; // In pixels above its place
 		};
 
 		void ShowLine();
@@ -129,6 +132,9 @@ namespace arche
 		float m_WaitingTime{};
 		bool m_IsAutomatic{};
 		int m_SelectedChoice{};
+		bool m_WasChoosing{};
+		Tween m_ChoiceSlide{}; // From 1, outside of the screen, to 0
+		Tween m_SelectionSlide{}; // How far the selected choice sticks out
 
 		Slot m_LeftSlot{};
 		Slot m_RightSlot{};

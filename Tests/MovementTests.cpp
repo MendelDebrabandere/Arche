@@ -72,6 +72,17 @@ TEST("A glide that takes no time arrives right away")
 	CHECK(IsNear(GetPosition(pGlide), { 100.f, 40.f }));
 }
 
+TEST("Gliding can start and stop gently")
+{
+	Scene scene{ "test" };
+	const auto pGlide{ scene.CreateGameObject()->AddComponent<GlideComponent>() };
+	pGlide->GlideTo({ 100.f, 0.f }, 1.f, Ease::InOut);
+	Play(scene, 0.2f);
+	CHECK(GetPosition(pGlide).x < 15.f);
+	Play(scene, 1.f);
+	CHECK(IsNear(GetPosition(pGlide), { 100.f, 0.f }));
+}
+
 TEST("Someone who walks stays inside the bounds")
 {
 	Scene scene{ "test" };

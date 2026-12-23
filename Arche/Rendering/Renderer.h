@@ -18,6 +18,7 @@ namespace arche
 	{
 		Color Tint{ 255, 255, 255, 255 }; // Its alpha makes the texture see-through
 		float Scale{ 1.f };
+		float Width{ 1.f }; // Less than 1 is narrower, but still in the same place. This is how a card turns around.
 		bool IsFlipped{}; // Left and right change places
 		bool IsLight{}; // Adds its colors to what is already there, so black changes nothing
 	};
@@ -50,6 +51,7 @@ namespace arche
 
 		// Everything is drawn relative to this position
 		void SetCameraPosition(const glm::vec2& position) { m_cameraPosition = position; }
+		const glm::vec2& GetCameraPosition() const { return m_cameraPosition; }
 
 		// The part of the world that is on the screen now
 		FloatRect GetVisibleArea() const;

@@ -2,7 +2,9 @@
 
 #include <string>
 
+#include "Arche/Core/Timer.h"
 #include "Arche/Events/EventQueue.h"
+#include "Arche/Rendering/RenderOffset.h"
 #include "BatteryComponent.h"
 #include "Style.h"
 
@@ -18,8 +20,14 @@ BatteryCounterComponent::~BatteryCounterComponent()
 	EventQueue::GetInstance().RemoveListener(this);
 }
 
+void BatteryCounterComponent::Update()
+{
+	m_Hop.Update(Time::GetInstance().GetDelta());
+}
+
 void BatteryCounterComponent::Render() const
 {
+	const RenderOffset offset{ { 0.f, -m_Hop.Get() } };
 	const std::string text{ "Batteries " + std::to_string(m_Count) + '/' + std::to_string(BatteryComponent::Total) };
 	const auto pFont{ style::GetFont() };
 	RenderPanel({ 8, 8, pFont->GetWidth(text) + 16, 19 }, style::Box);
@@ -28,6 +36,8 @@ void BatteryCounterComponent::Render() const
 
 void BatteryCounterComponent::OnEvent(const Event& event)
 {
-	if (event.name == BatteryComponent::CollectedEvent)
-		++m_Count;
+	if (event.name != BatteryComponent::CollectedEvent) return;
+
+	++m_Count;
+	m_Hop.Start(0.f, 6.f, 0.3f, Ease::Hop);
 }

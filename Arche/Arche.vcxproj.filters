@@ -70,6 +70,9 @@
     <ClInclude Include="Core\Singleton.h">
       <Filter>Core</Filter>
     </ClInclude>
+    <ClInclude Include="Core\Tween.h">
+      <Filter>Core</Filter>
+    </ClInclude>
     <ClInclude Include="Core\Timer.h">
       <Filter>Core</Filter>
     </ClInclude>
@@ -152,6 +155,9 @@
       <Filter>Physics</Filter>
     </ClInclude>
     <ClInclude Include="Rendering\Color.h">
+      <Filter>Rendering</Filter>
+    </ClInclude>
+    <ClInclude Include="Rendering\RenderOffset.h">
       <Filter>Rendering</Filter>
     </ClInclude>
     <ClInclude Include="Rendering\Panel.h">
@@ -245,6 +251,9 @@
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Core\ServiceLocator.cpp">
+      <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Tween.cpp">
       <Filter>Core</Filter>
     </ClCompile>
     <ClCompile Include="Core\Timer.cpp">

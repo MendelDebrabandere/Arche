@@ -1,16 +1,20 @@
 #include "Arche/Movement/GlideComponent.h"
 
 #include <algorithm>
+#include <glm/common.hpp>
 
 #include "Arche/Core/Timer.h"
 #include "Arche/Scene/GameObject.h"
 
 using namespace arche;
 
-void GlideComponent::GlideTo(const glm::vec2& position, float seconds)
+void GlideComponent::GlideTo(const glm::vec2& position, float seconds, Ease ease)
 {
+	m_Start = m_pOwner->GetTransform()->GetWorldPosition();
 	m_Destination = position;
-	m_TimeLeft = seconds;
+	m_Time = 0.f;
+	m_Duration = seconds;
+	m_Ease = ease;
 
 	if (seconds <= 0.f)
 		m_pOwner->GetTransform()->SetWorldPosition(position);
@@ -18,10 +22,8 @@ void GlideComponent::GlideTo(const glm::vec2& position, float seconds)
 
 void GlideComponent::Update()
 {
-	if (m_TimeLeft <= 0.f) return;
+	if (m_Time >= m_Duration) return;
 
-	const auto pTransform{ m_pOwner->GetTransform() };
-	const float delta{ std::min(Time::GetInstance().GetDelta(), m_TimeLeft) };
-	pTransform->Translate((m_Destination - pTransform->GetWorldPosition()) * delta / m_TimeLeft);
-	m_TimeLeft -= delta;
+	m_Time = std::min(m_Time + Time::GetInstance().GetDelta(), m_Duration);
+	m_pOwner->GetTransform()->SetWorldPosition(glm::mix(m_Start, m_Destination, GetEased(m_Ease, m_Time / m_Duration)));
 }

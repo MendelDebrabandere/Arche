@@ -247,6 +247,7 @@
     <ClInclude Include="Text\TextComponent.h" />
     <ClInclude Include="Rendering\Texture2D.h" />
     <ClInclude Include="Rendering\TextureComponent.h" />
+    <ClInclude Include="Core\Tween.h" />
     <ClInclude Include="Core\Timer.h" />
     <ClInclude Include="Core\TaskThread.h" />
     <ClInclude Include="Scene\Transform.h" />
@@ -262,6 +263,7 @@
     <ClInclude Include="Movement\WalkComponent.h" />
     <ClInclude Include="Effects\FadeComponent.h" />
     <ClInclude Include="Rendering\Color.h" />
+    <ClInclude Include="Rendering\RenderOffset.h" />
     <ClInclude Include="Rendering\Panel.h" />
     <ClInclude Include="Dialogue\DialogueScript.h" />
     <ClInclude Include="Dialogue\DialogueSpeaker.h" />
@@ -298,6 +300,7 @@
     <ClCompile Include="Text\TextComponent.cpp" />
     <ClCompile Include="Rendering\Texture2D.cpp" />
     <ClCompile Include="Rendering\TextureComponent.cpp" />
+    <ClCompile Include="Core\Tween.cpp" />
     <ClCompile Include="Core\Timer.cpp" />
     <ClCompile Include="Core\TaskThread.cpp" />
     <ClCompile Include="Scene\Transform.cpp" />

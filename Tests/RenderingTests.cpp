@@ -9,8 +9,10 @@
 #include "Arche/Effects/LightComponent.h"
 #include "Arche/Physics/ColliderComponent.h"
 #include "Arche/Effects/ReflectionComponent.h"
+#include "Arche/Rendering/RenderOffset.h"
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Rendering/SpriteComponent.h"
+#include "Arche/Rendering/Texture2D.h"
 #include "Arche/Scene/Scene.h"
 #include "Arche/Text/BitmapFont.h"
 #include "Test.h"
@@ -78,6 +80,32 @@ TEST("The camera moves the world, but not the interface")
 	CHECK(IsColor(GetPixel(30, 5), g_Red) && IsColor(GetPixel(29, 5), g_Black));
 	CHECK(IsColor(GetPixel(50, 25), g_Green) && IsColor(GetPixel(49, 25), g_Black));
 	CHECK(IsColor(GetPixel(40, 45), g_Blue) && IsColor(GetPixel(39, 45), g_Black));
+}
+
+TEST("Everything that is drawn during an offset moves along")
+{
+	const auto& renderer{ Renderer::GetInstance() };
+	renderer.Clear();
+	{
+		const RenderOffset offset{ { 30.f, 20.f } };
+		renderer.RenderRect({ 0, 0, 10, 10 }, g_Red);
+	}
+	renderer.RenderRect({ 0, 0, 10, 10 }, g_Blue);
+	CHECK(GetPixel(35, 25) == g_Red);
+	CHECK(GetPixel(5, 5) == g_Blue);
+}
+
+TEST("A texture that is narrower stays in the same place")
+{
+	WriteImage("card.png", { 20, 10 }, [](int, int) { return g_Red; });
+	const auto pCard{ ResourceManager::GetInstance().LoadTexture("card.png") };
+	const auto& renderer{ Renderer::GetInstance() };
+	Renderer::GetInstance().SetBackgroundColor(g_Black);
+	renderer.Clear();
+	renderer.RenderTexture(*pCard, { 40.f, 20.f }, { .Width = 0.5f });
+	CHECK(GetPixel(42, 25) == g_Black);
+	CHECK(GetPixel(50, 25) == g_Red);
+	CHECK(GetPixel(57, 25) == g_Black);
 }
 
 TEST("A sprite plays its frames in order and starts again")

@@ -39,12 +39,6 @@ namespace
 		return { sheetSize.x / g_FaceColumns, sheetSize.y / static_cast<int>(portrait.Expressions.size()) };
 	}
 
-	// Moves fast at first and then slows down
-	float EaseOut(float progress)
-	{
-		return 1.f - std::pow(1.f - progress, 3.f);
-	}
-
 	// Moves a value between 0 and 1
 	void MoveTowards(float& value, bool isGoingUp, float speed)
 	{
@@ -107,7 +101,7 @@ namespace
 			constexpr float duration{ 0.3f };
 			constexpr float height{ 7.f };
 			const float progress{ std::min(age / duration, 1.f) };
-			return { 0.f, -std::round(height * 4.f * progress * (1.f - progress)) };
+			return { 0.f, -std::round(height * GetEased(Ease::Hop, progress)) };
 		}
 		default:
 			return {};
@@ -176,11 +170,18 @@ void DialogueBoxComponent::Update()
 	if (IsChoosing() && !m_Style.Chooser.empty())
 		ShowPortrait(m_pDialogue->GetSpeaker(m_Style.Chooser), {});
 
+	if (IsChoosing() && !m_WasChoosing)
+		m_ChoiceSlide.Start(1.f, 0.f, 0.25f);
+	m_WasChoosing = IsChoosing();
+	m_ChoiceSlide.Update(Time::GetInstance().GetDelta());
+	m_SelectionSlide.Update(Time::GetInstance().GetDelta());
+
 	MoveTowards(m_BoxSlide, m_pLine, g_SlideSpeed);
 	for (Slot* pSlot : { &m_LeftSlot, &m_RightSlot })
 	{
 		MoveTowards(pSlot->Slide, m_pLine && pSlot->pPortrait, g_SlideSpeed);
 		MoveTowards(pSlot->Focus, IsSpeaking(*pSlot) || IsChoosing(), g_FocusSpeed);
+		pSlot->Hop.Update(Time::GetInstance().GetDelta());
 		if (pSlot->Slide <= 0.f)
 			*pSlot = {};
 	}
@@ -272,7 +273,11 @@ void DialogueBoxComponent::ShowPortrait(const DialogueSpeaker& speaker, const st
 	const auto it{ std::ranges::find(pPortrait->Expressions, expression) };
 	if (it == pPortrait->Expressions.end())
 		throw std::runtime_error(speaker.Name + " has no expression called \"" + expression + "\"");
-	slot.Expression = static_cast<int>(it - pPortrait->Expressions.begin());
+
+	const int newExpression{ static_cast<int>(it - pPortrait->Expressions.begin()) };
+	if (slot.Expression != newExpression && slot.Slide > 0.f)
+		slot.Hop.Start(0.f, 4.f, 0.2f, Ease::Hop);
+	slot.Expression = newExpression;
 }
 
 void DialogueBoxComponent::Confirm()
@@ -309,6 +314,7 @@ void DialogueBoxComponent::SelectChoice(int choiceIndex, int direction)
 {
 	const auto pChoices{ m_pDialogue->GetChoices() };
 	const int choiceCount{ pChoices ? static_cast<int>(pChoices->size()) : 0 };
+	m_SelectionSlide.Start(0.f, 6.f, 0.15f, Ease::Pop);
 	for (int i{}; i < choiceCount; ++i)
 	{
 		m_SelectedChoice = (choiceIndex + i * direction + choiceCount) % choiceCount;
@@ -404,11 +410,11 @@ void DialogueBoxComponent::RenderPortrait(const Slot& slot) const
 	const glm::ivec2 size{ portrait.pBody ? glm::ivec2{ portrait.pBody->GetSize() } : GetFaceSize(portrait) };
 
 	const glm::ivec2& screen{ Renderer::GetInstance().GetResolution() };
-	const float hidden{ static_cast<float>(size.x) * (1.f - EaseOut(slot.Slide)) };
-	const float focus{ EaseOut(slot.Focus) };
+	const float hidden{ static_cast<float>(size.x) * (1.f - GetEased(Ease::Out, slot.Slide)) };
+	const float focus{ GetEased(Ease::Out, slot.Focus) };
 	constexpr float listeningDepth{ 5.f };
 	const glm::vec2 position{ portrait.IsOnLeft ? -hidden : static_cast<float>(screen.x - size.x) + hidden,
-							static_cast<float>(screen.y - size.y) + std::round(listeningDepth * (1.f - focus)) };
+							static_cast<float>(screen.y - size.y) + std::round(listeningDepth * (1.f - focus) - slot.Hop.Get()) };
 
 	// Dim whoever is listening
 	constexpr float listeningBrightness{ 140.f };
@@ -450,7 +456,7 @@ void DialogueBoxComponent::RenderBox() const
 	const auto& renderer{ Renderer::GetInstance() };
 	const glm::ivec2& screen{ renderer.GetResolution() };
 
-	const int visibleHeight{ static_cast<int>(static_cast<float>(g_BoxHeight + g_Margin) * EaseOut(m_BoxSlide)) };
+	const int visibleHeight{ static_cast<int>(static_cast<float>(g_BoxHeight + g_Margin) * GetEased(Ease::Out, m_BoxSlide)) };
 	const Rect box{ g_Margin, screen.y - visibleHeight, screen.x - g_Margin * 2, g_BoxHeight };
 
 	PanelStyle panel{ m_Style.Box };
@@ -565,7 +571,10 @@ void DialogueBoxComponent::RenderChoices() const
 		const bool isSelected{ i == m_SelectedChoice };
 		const PanelStyle& style{ choice.IsLocked() ? m_Style.LockedChoice : isSelected ? m_Style.SelectedChoice : m_Style.Choice };
 
-		const Rect panel{ left + (isSelected ? 6 : 0), bottom - (choiceCount - i) * rowHeight, width, panelHeight };
+		constexpr float delay{ 0.05f };
+		const float hidden{ m_ChoiceSlide.Get(delay * static_cast<float>(i)) * static_cast<float>(screen.x - left) };
+		const float selected{ isSelected ? m_SelectionSlide.Get() : 0.f };
+		const Rect panel{ left + static_cast<int>(std::round(hidden + selected)), bottom - (choiceCount - i) * rowHeight, width, panelHeight };
 		RenderPanel(panel, style);
 
 		const auto it{ std::ranges::find(m_Style.MarkNames, choice.Mark) };

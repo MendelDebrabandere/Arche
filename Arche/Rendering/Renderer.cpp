@@ -120,8 +120,10 @@ void arche::Renderer::RenderTexture(const Texture2D& texture, const glm::vec2& p
 {
 	const glm::ivec2 topLeft{ ToScreen(position) };
 	const SDL_Rect sourcePixels{ source.x, source.y, source.w, source.h };
-	const SDL_Rect target{ topLeft.x, topLeft.y,
-		static_cast<int>(static_cast<float>(source.w) * style.Scale), static_cast<int>(static_cast<float>(source.h) * style.Scale) };
+	const float fullWidth{ static_cast<float>(source.w) * style.Scale };
+	const float width{ fullWidth * style.Width };
+	const SDL_Rect target{ topLeft.x + static_cast<int>((fullWidth - width) / 2.f), topLeft.y,
+		static_cast<int>(width), static_cast<int>(static_cast<float>(source.h) * style.Scale) };
 
 	// Other objects can share this texture, so set these every time
 	SDL_SetTextureColorMod(texture.GetSDLTexture(), style.Tint.r, style.Tint.g, style.Tint.b);
