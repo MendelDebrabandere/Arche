@@ -26,6 +26,11 @@ namespace arche
 		void Render() const;
 		void UpdateCleanup();
 
+		// Can be called at any moment, also by the scene itself. It is deleted together with the destroyed objects,
+		// before the next picture is drawn. Input commands that use its objects have to be removed too.
+		void RemoveScene(Scene* pScene) { m_pScenesToRemove.push_back(pScene); }
+
+		// Right away, so not from inside a scene
 		void RemoveAllScenes();
 
 	private:
@@ -33,6 +38,7 @@ namespace arche
 		SceneManager();
 
 		std::vector<std::unique_ptr<Scene>> m_pScenes{};
+		std::vector<Scene*> m_pScenesToRemove{};
 		Scene* m_pActiveScene{};
 	};
 }

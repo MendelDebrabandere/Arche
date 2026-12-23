@@ -39,6 +39,7 @@ A component can create, destroy or move objects at any time, also while the scen
 | `CreateGameObject` | The object exists right away, and joins the scene after the current update |
 | `SetParent` | After the current update |
 | `Destroy` | The object stops updating and colliding right away, and is deleted at the end of the frame |
+| `RemoveScene` | The scene is deleted at the same moment as the destroyed objects |
 
 The scene tests check each of these, and the ASan configuration checks that no deleted memory is used.
 
@@ -95,7 +96,6 @@ A controller is simulated by SDL. The sound thread and the game loop itself have
 ## Limits, and ideas for later
 - **Collisions check every object against every other one.** That is fine for the size of the games so far. A grid would be the next step for hundreds of moving objects.
 - **Only root objects collide.** The colliders of children are ignored.
-- **Scenes are never removed one by one**, only all together when the game ends. Removing all scenes from inside an update isn't safe.
 - **A conversation can be interrupted once.** A second interruption replaces the first one instead of coming back to it.
 - **Reflections ignore the scale of a sprite.**
 - **The dialogue box has a fixed layout** that suits a width of about 480 pixels.

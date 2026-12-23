@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 
 #include "Arche/Scene/Scene.h"
 
@@ -47,10 +48,19 @@ void SceneManager::UpdateCleanup()
 {
 	if (m_pActiveScene)
 		m_pActiveScene->UpdateCleanup();
+
+	// The objects of a scene can remove another scene while they are deleted, which then waits for the next time
+	for (const Scene* pRemoved : std::exchange(m_pScenesToRemove, {}))
+	{
+		if (m_pActiveScene == pRemoved)
+			m_pActiveScene = nullptr;
+		std::erase_if(m_pScenes, [pRemoved](const auto& pScene) { return pScene.get() == pRemoved; });
+	}
 }
 
 void SceneManager::RemoveAllScenes()
 {
 	m_pActiveScene = nullptr;
+	m_pScenesToRemove.clear();
 	m_pScenes.clear();
 }

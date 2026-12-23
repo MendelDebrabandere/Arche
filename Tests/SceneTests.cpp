@@ -222,3 +222,45 @@ TEST("A handle knows when its object is gone")
 	// Nobody destroyed this one, but its scene is gone
 	CHECK(!fromScene.Get());
 }
+
+TEST("A scene can remove itself while it updates")
+{
+	auto& manager{ SceneManager::GetInstance() };
+	Scene* pOld{ manager.CreateScene("old") };
+	Scene* pNew{ manager.CreateScene("new") };
+	const GameObjectHandle oldObject{ pOld->CreateGameObject() };
+	const GameObjectHandle newObject{ pNew->CreateGameObject() };
+
+	bool hasFinished{};
+	oldObject.Get()->AddComponent<ScriptComponent>()->OnUpdate = [&]
+		{
+			manager.RemoveScene(pOld);
+			manager.RemoveScene(pOld);
+			manager.SetActiveScene(pNew);
+			hasFinished = oldObject.Get() != nullptr;
+		};
+	manager.SetActiveScene(pOld);
+	manager.Update();
+	CHECK(hasFinished);
+
+	manager.UpdateCleanup();
+	CHECK(!oldObject.Get());
+	CHECK(newObject.Get());
+	CHECK(manager.GetActiveScene() == pNew);
+	CHECK_THROWS(manager.SetActiveScene("old"), "old");
+}
+
+TEST("Without its active scene, the game goes on with nothing")
+{
+	auto& manager{ SceneManager::GetInstance() };
+	Scene* pScene{ manager.CreateScene("only") };
+	manager.SetActiveScene(pScene);
+	manager.RemoveScene(pScene);
+	manager.UpdateCleanup();
+	CHECK(!manager.GetActiveScene());
+
+	manager.FixedUpdate();
+	manager.Update();
+	manager.UpdateCleanup();
+	manager.Render();
+}
