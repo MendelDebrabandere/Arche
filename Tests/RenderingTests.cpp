@@ -401,6 +401,28 @@ TEST("The bright parts of a picture can stay bright in the dark")
 	CHECK(GetPixel(15, 5).r < 25);
 }
 
+TEST("Nobody is see-through in front of something bright")
+{
+	WriteImage("bright_wall.png", { 20, 20 }, [](int, int) { return Color{ 255, 255, 255, 255 }; });
+	WriteImage("person.png", { 20, 10 }, [](int x, int) { return x < 10 ? Color{ 200, 200, 200, 255 } : Color{}; });
+
+	Scene scene{ "test" };
+	scene.SetAmbientLight({ 102, 102, 102, 255 });
+	const auto addSprite = [&scene](const std::string& file)
+		{
+			const auto pSprite{ scene.CreateGameObject()->AddComponent<SpriteComponent>() };
+			pSprite->SetTexture(file);
+			return pSprite;
+		};
+	addSprite("bright_wall.png")->SetOwnLight(1.f);
+	addSprite("person.png");
+	scene.Render();
+
+	CHECK(std::abs(GetPixel(5, 5).r - 80) <= 2);
+	CHECK(GetPixel(15, 5).r == 255); // Next to the person
+	CHECK(GetPixel(5, 15).r == 255);
+}
+
 TEST("A lamp with shadows doesn't shine through a wall, and other lamps still light that part")
 {
 	Scene scene{ "test" };

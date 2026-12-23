@@ -128,13 +128,7 @@ void arche::Renderer::RenderTexture(const Texture2D& texture, const glm::vec2& p
 	// Other objects can share this texture, so set these every time
 	SDL_SetTextureColorMod(texture.GetSDLTexture(), style.Tint.r, style.Tint.g, style.Tint.b);
 	SDL_SetTextureAlphaMod(texture.GetSDLTexture(), style.Tint.a);
-	SDL_BlendMode blendMode{};
-	SDL_GetTextureBlendMode(texture.GetSDLTexture(), &blendMode);
-	if (style.IsLight)
-		SDL_SetTextureBlendMode(texture.GetSDLTexture(), SDL_BLENDMODE_ADD);
-
 	SDL_RenderCopyEx(m_renderer, texture.GetSDLTexture(), &sourcePixels, &target, 0, nullptr, style.IsFlipped ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
-	SDL_SetTextureBlendMode(texture.GetSDLTexture(), blendMode);
 }
 
 void arche::Renderer::RenderRect(const Rect& rect, const Color& color) const
@@ -196,15 +190,20 @@ void arche::Renderer::RenderLight(const glm::vec2& center, const glm::vec2& size
 	SDL_RenderCopy(m_renderer, m_shadowedLight, nullptr, &screen);
 }
 
-void arche::Renderer::BeginLighting(const Color& ambient) const
+void arche::Renderer::BeginLighting() const
 {
 	SDL_SetRenderTarget(m_renderer, m_lightMap);
-	SDL_SetRenderDrawColor(m_renderer, ambient.r, ambient.g, ambient.b, 255);
+	SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
 	SDL_RenderClear(m_renderer);
 }
 
-void arche::Renderer::EndLighting() const
+void arche::Renderer::EndLighting(const Color& ambient) const
 {
+	SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_ADD);
+	SDL_SetRenderDrawColor(m_renderer, ambient.r, ambient.g, ambient.b, 255);
+	SDL_RenderFillRect(m_renderer, nullptr);
+	SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
+
 	SDL_SetRenderTarget(m_renderer, m_isDrawingView ? m_view : nullptr);
 	const SDL_Rect screen{ 0, 0, m_resolution.x, m_resolution.y };
 	SDL_RenderCopy(m_renderer, m_lightMap, nullptr, &screen);

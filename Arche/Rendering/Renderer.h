@@ -20,7 +20,6 @@ namespace arche
 		float Scale{ 1.f };
 		float Width{ 1.f }; // Less than 1 is narrower, but still in the same place. This is how a card turns around.
 		bool IsFlipped{}; // Left and right change places
-		bool IsLight{}; // Adds its colors to what is already there, so black changes nothing
 	};
 
 	/**
@@ -69,10 +68,10 @@ namespace arche
 		// The same with parts where this light doesn't come, or only a little. The light of others still does.
 		void RenderLight(const glm::vec2& center, const glm::vec2& size, const Color& color, const std::vector<Quad>& shadows, float shadowStrength) const;
 
-		// What is drawn between these two only decides how light everything before it is.
-		// It starts out as the ambient light everywhere, and white is as light as it was drawn.
-		void BeginLighting(const Color& ambient) const;
-		void EndLighting() const;
+		// What is drawn between these two only decides how light everything before it is. It starts out black, the ambient light
+		// is added everywhere at the end, and white is as light as it was drawn.
+		void BeginLighting() const;
+		void EndLighting(const Color& ambient) const;
 
 		// What is drawn between these two becomes a picture first. Then it is shown this many times larger, with this
 		// position on it in the middle of the screen. Light can be a part of it.

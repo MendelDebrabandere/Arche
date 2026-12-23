@@ -24,6 +24,16 @@ void TileMapComponent::FixedUpdate()
 
 void TileMapComponent::Render() const
 {
+	Render({ 255, 255, 255, 255 });
+}
+
+void TileMapComponent::RenderOwnLight() const
+{
+	Render({ 0, 0, 0, 255 });
+}
+
+void TileMapComponent::Render(const Color& tint) const
+{
 	if (!m_pTexture) return;
 
 	const auto& renderer{ Renderer::GetInstance() };
@@ -42,7 +52,7 @@ void TileMapComponent::Render() const
 			if (tile == Empty) continue;
 
 			const Rect source{ tile % columns * m_TileSize.x, tile / columns * m_TileSize.y, m_TileSize.x, m_TileSize.y };
-			renderer.RenderTexture(*m_pTexture, position + glm::vec2{ glm::ivec2{ x, y } * m_TileSize }, source);
+			renderer.RenderTexture(*m_pTexture, position + glm::vec2{ glm::ivec2{ x, y } * m_TileSize }, source, { .Tint = tint });
 		}
 	}
 }

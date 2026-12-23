@@ -5,6 +5,7 @@
 #include <glm/vec2.hpp>
 
 #include "Arche/Core/Rect.h"
+#include "Arche/Rendering/Color.h"
 #include "Arche/Rendering/SpriteAnimation.h"
 #include "Arche/Rendering/Texture2D.h"
 #include "Arche/Scene/Component.h"
@@ -16,7 +17,7 @@ namespace arche
 	public:
 		void Update() override;
 		void Render() const override;
-		void RenderLight() const override;
+		void RenderOwnLight() const override;
 		void DescribeProperties(PropertyList& properties) override;
 
 		// Shows the whole picture, until it plays an animation
@@ -51,7 +52,7 @@ namespace arche
 		const Rect& GetFrame() const { return m_Frame; }
 
 	private:
-		void Render(float strength, bool isLight) const;
+		void Render(const Color& tint) const;
 		void Restart();
 		void ShowFrame(int index);
 

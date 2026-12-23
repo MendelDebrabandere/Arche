@@ -45,7 +45,7 @@ void ParticleComponent::Render() const
 	Render(false);
 }
 
-void ParticleComponent::RenderLight() const
+void ParticleComponent::RenderOwnLight() const
 {
 	if (m_Style.IsGlowing)
 		Render(true);

@@ -63,6 +63,16 @@ void GameObject::Render() const
 	}
 }
 
+void GameObject::RenderOwnLight() const
+{
+	if (!m_IsVisible) return;
+
+	for (const auto& pComponent : m_Components)
+		pComponent->RenderOwnLight();
+	for (const auto& pChild : m_pChildren)
+		pChild->RenderOwnLight();
+}
+
 void GameObject::RenderLight() const
 {
 	if (!m_IsVisible) return;

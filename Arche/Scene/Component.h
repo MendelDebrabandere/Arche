@@ -19,7 +19,9 @@ namespace arche
 
 		virtual void Initialize() {}
 		virtual void Render() const {}
-		// Draws how much light this gives, when its scene is dark
+		// These two are only for a dark scene. The first draws how bright this itself stays, in the same order as Render, so
+		// black covers the light of what is behind it. The second adds the light that it gives to everything around it.
+		virtual void RenderOwnLight() const {}
 		virtual void RenderLight() const {}
 		virtual void FixedUpdate() {}
 		virtual void Update() {}

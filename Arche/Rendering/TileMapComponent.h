@@ -4,6 +4,7 @@
 #include <vector>
 #include <glm/vec2.hpp>
 
+#include "Arche/Rendering/Color.h"
 #include "Arche/Scene/Component.h"
 
 namespace arche
@@ -24,6 +25,7 @@ namespace arche
 
 		void FixedUpdate() override;
 		void Render() const override;
+		void RenderOwnLight() const override;
 		void DescribeProperties(PropertyList& properties) override;
 
 		void SetTexture(const std::string& file);
@@ -43,6 +45,7 @@ namespace arche
 		glm::ivec2 GetCell(const glm::vec2& position) const;
 
 	private:
+		void Render(const Color& tint) const;
 		void CreateColliders();
 		void AddCollider(const glm::ivec2& cell, const glm::ivec2& size, bool isPlatform);
 

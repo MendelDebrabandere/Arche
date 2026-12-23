@@ -23,6 +23,12 @@ void TextureComponent::Render() const
 	Renderer::GetInstance().RenderTexture(*m_pTexture, m_pOwner->GetTransform()->GetWorldPosition());
 }
 
+void TextureComponent::RenderOwnLight() const
+{
+	if (m_pTexture)
+		Renderer::GetInstance().RenderTexture(*m_pTexture, m_pOwner->GetTransform()->GetWorldPosition(), { .Tint = { 0, 0, 0, 255 } });
+}
+
 glm::vec2 TextureComponent::GetTextureSize() const
 {
 	return m_pTexture->GetSize();

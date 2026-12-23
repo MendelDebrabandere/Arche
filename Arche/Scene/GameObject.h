@@ -29,6 +29,7 @@ namespace arche
 		void FixedUpdate();
 		void Update();
 		void Render() const;
+		void RenderOwnLight() const;
 		void RenderLight() const;
 
 		// To find it in its scene. Names don't have to be unique.

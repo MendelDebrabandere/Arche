@@ -36,7 +36,7 @@ namespace arche
 	public:
 		void Update() override;
 		void Render() const override;
-		void RenderLight() const override;
+		void RenderOwnLight() const override;
 		void DescribeProperties(PropertyList& properties) override;
 
 		void SetStyle(const ParticleStyle& style) { m_Style = style; }

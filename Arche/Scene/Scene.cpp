@@ -204,13 +204,18 @@ void Scene::RenderLighting(const std::vector<GameObject*>& pObjects) const
 	if (m_AmbientLight == Color{ 255, 255, 255, 255 }) return;
 
 	auto& renderer{ Renderer::GetInstance() };
-	renderer.BeginLighting(m_AmbientLight);
+	renderer.BeginLighting();
+	for (const GameObject* pObject : pObjects)
+	{
+		ApplyCamera(pObject);
+		pObject->RenderOwnLight();
+	}
 	for (const GameObject* pObject : pObjects)
 	{
 		ApplyCamera(pObject);
 		pObject->RenderLight();
 	}
-	renderer.EndLighting();
+	renderer.EndLighting(m_AmbientLight);
 }
 
 void Scene::ApplyCamera(const GameObject* pObject) const

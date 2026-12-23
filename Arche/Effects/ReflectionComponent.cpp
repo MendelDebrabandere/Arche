@@ -14,17 +14,16 @@ using namespace arche;
 
 void ReflectionComponent::Render() const
 {
-	Render(m_Strength, false);
+	Render(1.f);
 }
 
-void ReflectionComponent::RenderLight() const
+void ReflectionComponent::RenderOwnLight() const
 {
-	const auto pSprite{ m_pOwner->GetComponent<SpriteComponent>() };
-	if (pSprite && pSprite->GetOwnLight() > 0.f)
-		Render(m_Strength * pSprite->GetOwnLight(), true);
+	if (const auto pSprite{ m_pOwner->GetComponent<SpriteComponent>() })
+		Render(pSprite->GetOwnLight());
 }
 
-void ReflectionComponent::Render(float strength, bool isLight) const
+void ReflectionComponent::Render(float brightness) const
 {
 	const auto pSprite{ m_pOwner->GetComponent<SpriteComponent>() };
 	if (!pSprite || !pSprite->IsVisible()) return;
@@ -38,6 +37,7 @@ void ReflectionComponent::Render(float strength, bool isLight) const
 	const Rect& frame{ pSprite->GetFrame() };
 
 	// Draw the sprite row by row, from the feet to the head
+	const auto grey{ static_cast<std::uint8_t>(255.f * brightness) };
 	const int height{ static_cast<int>(-pSprite->GetRenderOffset().y) };
 	for (int row{}; row < height; ++row)
 	{
@@ -57,9 +57,9 @@ void ReflectionComponent::Render(float strength, bool isLight) const
 		const int hiddenInFrame{ pSprite->IsFlipped() ? hiddenRight : hiddenLeft };
 		const Rect source{ frame.x + hiddenInFrame, frame.y + height - 1 - row, frame.w - hiddenLeft - hiddenRight, 1 };
 
-		const std::uint8_t alpha{ static_cast<std::uint8_t>(255.f * strength * fade) };
+		const std::uint8_t alpha{ static_cast<std::uint8_t>(255.f * m_Strength * fade) };
 		Renderer::GetInstance().RenderTexture(pSprite->GetTexture(), { x + hiddenLeft, y }, source,
-			{ .Tint = { 255, 255, 255, alpha }, .IsFlipped = pSprite->IsFlipped(), .IsLight = isLight });
+			{ .Tint = { grey, grey, grey, alpha }, .IsFlipped = pSprite->IsFlipped() });
 	}
 }
 
