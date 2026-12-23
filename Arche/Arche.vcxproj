@@ -210,6 +210,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="Physics\ColliderComponent.h" />
+    <ClInclude Include="Physics\CollisionGrid.h" />
     <ClInclude Include="Input\Command.h" />
     <ClInclude Include="Events\Event.h" />
     <ClInclude Include="Events\EventListener.h" />
@@ -261,6 +262,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Physics\ColliderComponent.cpp" />
+    <ClCompile Include="Physics\CollisionGrid.cpp" />
     <ClCompile Include="Events\EventQueue.cpp" />
     <ClCompile Include="Text\Font.cpp" />
     <ClCompile Include="Scene\GameObject.cpp" />

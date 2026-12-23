@@ -4,7 +4,7 @@
 
 #include "Arche/Core/Timer.h"
 #include "Arche/Physics/ColliderComponent.h"
-#include "Arche/Scene/Scene.h"
+#include "Arche/Scene/GameObject.h"
 
 using namespace arche;
 
@@ -34,79 +34,59 @@ void PhysicsComponent::SetGrounded(bool val)
 	m_CollisionState.BottomCollision = val;
 }
 
-//Collision is going to happen if one of the objects has m_Collision to true,
-//They will only overlap if both have m_Collision to false
+// Something is solid when it or one of its parents has physics with collision
+const PhysicsComponent* PhysicsComponent::FindSolid(const GameObject* pObject)
+{
+	for (; pObject; pObject = pObject->GetParent())
+	{
+		if (const auto pPhysics{ pObject->GetComponent<PhysicsComponent>() })
+			return pPhysics->m_Collision ? pPhysics : nullptr;
+	}
+	return nullptr;
+}
+
 void PhysicsComponent::DoCollisionLogic()
 {
-	// dont do calculations if it is static or collision is off
-	if (m_Static == true)
-		return;
+	if (m_Static) return;
 
-	//only continue of you have a collider
-	auto myCollider = m_pOwner->GetComponent<ColliderComponent>();
-	if (myCollider == nullptr)
-		return;
+	const auto pCollider{ m_pOwner->GetComponent<ColliderComponent>() };
+	if (!pCollider) return;
 
-	//For all objects
-	for (auto& object : m_pOwner->GetScene()->GetAllObjects())
+	using Side = ColliderComponent::Side;
+	const auto pTransform{ m_pOwner->GetTransform() };
+	for (const ColliderComponent* pOther : pCollider->FindNearby())
 	{
-		if (object.get() == m_pOwner || object->IsMarkedAsDead())
-			continue;
+		if (!pCollider->CanTouch(pOther)) continue;
 
-		//if they have physics and colliders
-		auto otherPhysicsComp = object->GetComponent<PhysicsComponent>();
-		auto otherColliderComp = object->GetComponent<ColliderComponent>();
-		if (otherPhysicsComp && otherColliderComp)
+		const PhysicsComponent* pSolid{ FindSolid(pOther->GetOwner()) };
+		const auto overlap{ pCollider->GetOverlap(pOther) };
+		if (!pSolid || !overlap) continue;
+
+		// Platforms only collide from the top
+		if (pSolid->m_Platform && overlap->WayOut != Side::Bottom) continue;
+
+		switch (overlap->WayOut)
 		{
-			//only go on if the other has collision on
-			if (otherPhysicsComp->m_Collision == false)
-				continue;
-
-			//if you are overlapping
-			const auto overlapData = myCollider->IsOverlappingWithDirectional(otherColliderComp);
-
-			//Platforms only collide from top
-			if (otherPhysicsComp->m_Platform && overlapData.first != ColliderComponent::OverlapData::Bottom)
-				continue;
-
-			switch (overlapData.first)
-			{
-			case ColliderComponent::OverlapData::Top:
-			{
-				m_pOwner->GetTransform()->Translate(0, overlapData.second);
-				myCollider->UpdatePos();
-				m_CollisionState.TopCollision = true;
-				m_VerticalSpeed = 0.f;
-				break;
-			}
-			case ColliderComponent::OverlapData::Bottom:
-			{
-				if (m_VerticalSpeed > -1.f)
-				{
-					m_pOwner->GetTransform()->Translate(0, -overlapData.second);
-					myCollider->UpdatePos();
-					m_CollisionState.BottomCollision = true;
-					m_VerticalSpeed = 0.f;
-				}
-				break;
-			}
-			case ColliderComponent::OverlapData::Left:
-			{
-				m_pOwner->GetTransform()->Translate(overlapData.second, 0);
-				myCollider->UpdatePos();
-				m_CollisionState.LeftCollision = true;
-				break;
-			}
-			case ColliderComponent::OverlapData::Right:
-			{
-				m_pOwner->GetTransform()->Translate(-overlapData.second, 0);
-				myCollider->UpdatePos();
-				m_CollisionState.RightCollision = true;
-				break;
-			}
-			case ColliderComponent::OverlapData::Not:
-				break;
-			}
+		case Side::Left:
+			pTransform->Translate(overlap->Depth, 0.f);
+			m_CollisionState.LeftCollision = true;
+			break;
+		case Side::Right:
+			pTransform->Translate(-overlap->Depth, 0.f);
+			m_CollisionState.RightCollision = true;
+			break;
+		case Side::Top:
+			pTransform->Translate(0.f, overlap->Depth);
+			m_CollisionState.TopCollision = true;
+			m_VerticalSpeed = 0.f;
+			break;
+		case Side::Bottom:
+			// Whoever is still going up doesn't land
+			if (m_VerticalSpeed <= -1.f) break;
+			pTransform->Translate(0.f, -overlap->Depth);
+			m_CollisionState.BottomCollision = true;
+			m_VerticalSpeed = 0.f;
+			break;
 		}
 	}
 }

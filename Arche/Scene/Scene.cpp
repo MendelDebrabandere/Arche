@@ -64,6 +64,8 @@ GameObject* Scene::CreateGameObject()
 
 void Scene::FixedUpdate()
 {
+	m_CollisionGrid.RefreshAll();
+
 	m_IsIterating = true;
 	for (auto& object : m_objects)
 	{

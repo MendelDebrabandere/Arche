@@ -1,137 +1,114 @@
 #include "Arche/Physics/ColliderComponent.h"
 
+#include <algorithm>
+#include <stdexcept>
+#include <utility>
+
+#include "Arche/Physics/CollisionGrid.h"
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Scene/GameObject.h"
 #include "Arche/Scene/Scene.h"
 
-
 using namespace arche;
+
+namespace
+{
+	const GameObject* GetRoot(const GameObject* pObject)
+	{
+		while (pObject->GetParent())
+			pObject = pObject->GetParent();
+		return pObject;
+	}
+}
+
+ColliderComponent::~ColliderComponent()
+{
+	if (m_pGrid)
+		m_pGrid->Remove(this);
+}
+
+void ColliderComponent::Initialize()
+{
+	Scene* pScene{ m_pOwner->GetScene() };
+	if (!pScene)
+		throw std::logic_error("Add an object to a scene before giving it a ColliderComponent");
+
+	m_pGrid = &pScene->GetCollisionGrid();
+	m_pGrid->Add(this);
+}
 
 void ColliderComponent::FixedUpdate()
 {
-    UpdatePos();
-    CheckForOverlaps();
+	if (!m_OverlapFunction) return;
+
+	for (const ColliderComponent* pOther : FindNearby())
+	{
+		// The function can destroy this object or the others, and then they don't count anymore
+		if (m_pOwner->IsMarkedAsDead()) return;
+
+		if (CanTouch(pOther) && GetOverlap(pOther))
+			m_OverlapFunction(pOther->GetOwner());
+	}
 }
 
 void ColliderComponent::Render() const
 {
-	if (m_DrawDebug == false)
-		return;
+	if (!m_IsRendering) return;
 
 	constexpr SDL_Color color{ 255, 0, 0, 90 };
-	const glm::ivec2 position{ m_Pos };
+	const glm::ivec2 position{ GetPosition() };
 	const glm::ivec2 size{ m_Size };
 	Renderer::GetInstance().RenderRect({ position.x, position.y, size.x, size.y }, color);
 }
 
-bool ColliderComponent::IsOverlappingWith(const ColliderComponent* other)
+void ColliderComponent::SetSize(const glm::vec2& size)
 {
-    //make sure m_Pos is up to date
-    UpdatePos();
-
-    const auto otherSize = other->GetSize();
-    const auto otherPos = other->GetOwner()->GetTransform()->GetWorldPosition();
-
-    // Check if not overlapping
-    if (m_Pos.x > otherPos.x + otherSize.x ||
-        m_Pos.x + m_Size.x < otherPos.x ||
-        m_Pos.y > otherPos.y + otherSize.y ||
-        m_Pos.y + m_Size.y < otherPos.y)
-    {
-        return false;
-    }
-    return true;
+	m_Size = size;
+	m_pGrid->Refresh(this);
 }
 
-std::pair<ColliderComponent::OverlapData, float> ColliderComponent::IsOverlappingWithDirectional(const ColliderComponent* other)
+const glm::vec2& ColliderComponent::GetPosition() const
 {
-    //make sure m_Pos is up to date
-    UpdatePos();
-
-    const auto otherSize = other->GetSize();
-    const auto otherPos = other->GetOwner()->GetTransform()->GetWorldPosition();
-
-    // Check if not overlapping
-    if (m_Pos.x > otherPos.x + otherSize.x ||
-        m_Pos.x + m_Size.x < otherPos.x ||
-        m_Pos.y > otherPos.y + otherSize.y ||
-        m_Pos.y + m_Size.y < otherPos.y)
-    {
-        return std::make_pair(OverlapData::Not, 0.f);
-    }
-
-    std::vector<std::pair<OverlapData, float>> overlappingSides{};
-
-    // Calculate overlap on each side
-    overlappingSides.emplace_back(OverlapData::Left, -1 * (m_Pos.x - otherPos.x - otherSize.x));
-    overlappingSides.emplace_back(OverlapData::Right, m_Pos.x + m_Size.x - otherPos.x);
-    overlappingSides.emplace_back(OverlapData::Top, -1 * (m_Pos.y - otherPos.y - otherSize.y));
-    overlappingSides.emplace_back(OverlapData::Bottom, m_Pos.y + m_Size.y - otherPos.y);
-
-    for (auto& pair : overlappingSides)
-    {
-        if (pair.second < 0.f)
-        {
-            pair.second = FLT_MAX;
-        }
-    }
-
-
-    std::pair smallestOverlap{ OverlapData::Not, FLT_MAX };
-
-
-    for (auto& pair : overlappingSides)
-    {
-        if (pair.second < smallestOverlap.second)
-        {
-            smallestOverlap = pair;
-        }
-    }
-
-    return smallestOverlap;
-
+	return m_pOwner->GetTransform()->GetWorldPosition();
 }
 
-void ColliderComponent::SetSize(const glm::vec2& val)
+void ColliderComponent::SetLayers(std::uint32_t layers, std::uint32_t collidesWith)
 {
-     m_Size = val;
-}
-
-void ColliderComponent::UpdatePos()
-{
-    m_Pos = m_pOwner->GetTransform()->GetWorldPosition();
+	m_Layers = layers;
+	m_CollidesWith = collidesWith;
 }
 
 void ColliderComponent::SetOverlapFunction(std::function<void(GameObject*)> overlapFunction)
 {
-    m_OverlapFunction = std::move(overlapFunction);
+	m_OverlapFunction = std::move(overlapFunction);
 }
 
-void ColliderComponent::CheckForOverlaps()
+std::optional<ColliderComponent::Overlap> ColliderComponent::GetOverlap(const ColliderComponent* pOther) const
 {
-    // if it has an overlap function
-    if (m_OverlapFunction)
-    {
-        // for all objects in the scene
-        for (auto& object : m_pOwner->GetScene()->GetAllObjects())
-        {
-            // the overlap function can destroy this object or the others, and then they don't count anymore
-            if (m_pOwner->IsMarkedAsDead())
-                return;
-            if (object.get() == m_pOwner || object->IsMarkedAsDead())
-                continue;
+	const glm::vec2& position{ GetPosition() };
+	const glm::vec2& otherPosition{ pOther->GetPosition() };
 
-            //if they have a collider
-            ColliderComponent* otherCollComp = object->GetComponent<ColliderComponent>();
-            if (otherCollComp)
-            {
-	            //if they overlap
-                if (IsOverlappingWith(otherCollComp))
-                {
-	                //Call the overlapfunction
-                    m_OverlapFunction(otherCollComp->GetOwner());
-                }
-            }
-        }
-    }
+	const Overlap sides[]{
+		{ Side::Left, otherPosition.x + pOther->m_Size.x - position.x },
+		{ Side::Right, position.x + m_Size.x - otherPosition.x },
+		{ Side::Top, otherPosition.y + pOther->m_Size.y - position.y },
+		{ Side::Bottom, position.y + m_Size.y - otherPosition.y } };
+
+	const Overlap& smallest{ *std::ranges::min_element(sides, {}, &Overlap::Depth) };
+	if (smallest.Depth < 0.f) return {};
+	return smallest;
+}
+
+std::vector<ColliderComponent*> ColliderComponent::FindNearby()
+{
+	m_pGrid->Refresh(this);
+	return m_pGrid->FindNearby(this);
+}
+
+bool ColliderComponent::CanTouch(const ColliderComponent* pOther) const
+{
+	return m_pGrid->Contains(pOther)
+		&& (m_CollidesWith & pOther->m_Layers) && (pOther->m_CollidesWith & m_Layers)
+		&& !pOther->m_pOwner->IsMarkedAsDead()
+		&& GetRoot(m_pOwner) != GetRoot(pOther->m_pOwner);
 }

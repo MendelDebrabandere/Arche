@@ -24,6 +24,7 @@ namespace arche
 		void SetGrounded(bool val); // lets an object jump while it is not standing on a floor
 
 	private:
+		static const PhysicsComponent* FindSolid(const GameObject* pObject);
 
 		void DoCollisionLogic();
 		void DoGravityLogic();

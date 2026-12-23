@@ -112,6 +112,9 @@
     <ClInclude Include="Movement\WalkComponent.h">
       <Filter>Movement</Filter>
     </ClInclude>
+    <ClInclude Include="Physics\CollisionGrid.h">
+      <Filter>Physics</Filter>
+    </ClInclude>
     <ClInclude Include="Physics\ColliderComponent.h">
       <Filter>Physics</Filter>
     </ClInclude>
@@ -237,6 +240,9 @@
     </ClCompile>
     <ClCompile Include="Movement\WalkComponent.cpp">
       <Filter>Movement</Filter>
+    </ClCompile>
+    <ClCompile Include="Physics\CollisionGrid.cpp">
+      <Filter>Physics</Filter>
     </ClCompile>
     <ClCompile Include="Physics\ColliderComponent.cpp">
       <Filter>Physics</Filter>

@@ -1,4 +1,5 @@
 #pragma once
+#include "Arche/Physics/CollisionGrid.h"
 #include "Arche/Scene/GameObject.h"
 
 namespace arche
@@ -34,6 +35,7 @@ namespace arche
 		void SetName(const std::string& name);
 
 		std::vector<std::unique_ptr<GameObject>>& GetAllObjects() { return m_objects; }
+		CollisionGrid& GetCollisionGrid() { return m_CollisionGrid; }
 
 		~Scene();
 		Scene(const Scene& other) = delete;
@@ -46,6 +48,7 @@ namespace arche
 		void ApplyPendingChanges();
 
 		std::string m_name;
+		CollisionGrid m_CollisionGrid{}; // Before the objects, because their colliders leave it when they are deleted
 		std::vector<std::unique_ptr<GameObject>> m_objects{};
 
 		glm::vec2 m_CameraPosition{};

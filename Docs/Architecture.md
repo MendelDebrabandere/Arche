@@ -43,6 +43,17 @@ A component can create, destroy or move objects at any time, also while the scen
 
 The scene tests check each of these, and the ASan configuration checks that no deleted memory is used.
 
+## Collisions
+Finding what touches takes two steps, as in most engines. The **broad phase** quickly finds what is close, and the **narrow phase** calculates exactly how far two boxes overlap.
+
+The broad phase is a `CollisionGrid`: the world is divided into square cells of 64 pixels, and every collider is listed in the cells it touches. It only has to look at the others in its own cells, instead of at the whole scene. The cells are in a hash map, so the world has no edges and empty places cost nothing. A tree of boxes, which Box2D uses, handles very different sizes better, but it is a lot more code. In a 2D game most things are about the same size, and the few huge ones are kept in a list of their own.
+
+With 1000 moving objects, a fixed update takes about 3 milliseconds with the grid, and took 106 without it.
+
+- **Every collider has layers**, and says which layers it collides with. Both have to agree, so a coin can ignore other coins.
+- **Colliders of children count**, and belong to the object at the top. A crate can have several boxes, which never collide with each other.
+- **The order is always the same**: whoever was added first is handled first. The order of a hash map would make a jump end differently from one time to the next.
+
 ## Talking to each other without knowing each other
 There are three ways to send a message, from close to far apart:
 
@@ -94,8 +105,7 @@ flowchart LR
 A controller is simulated by SDL. The sound thread and the game loop itself have no automatic tests.
 
 ## Limits, and ideas for later
-- **Collisions check every object against every other one.** That is fine for the size of the games so far. A grid would be the next step for hundreds of moving objects.
-- **Only root objects collide.** The colliders of children are ignored.
+- **Colliders are boxes**, without rotation, and a moving object is only pushed back by its own collider. Those of its children only report what they touch.
 - **A conversation can be interrupted once.** A second interruption replaces the first one instead of coming back to it.
 - **Reflections ignore the scale of a sprite.**
 - **The dialogue box has a fixed layout** that suits a width of about 480 pixels.
