@@ -13,6 +13,7 @@ namespace arche
 {
 	class BitmapFont;
 	class DialogueComponent;
+	struct TextureStyle;
 
 	struct DialogueStyle
 	{
@@ -106,6 +107,7 @@ namespace arche
 		bool IsSpeaking(const Slot& slot) const;
 
 		void RenderPortrait(const Slot& slot) const;
+		void RenderFace(const Slot& slot, const glm::vec2& position, const TextureStyle& style) const;
 		void RenderBox() const;
 		void RenderEdge(const SDL_Rect& box, const DialogueSpeaker& speaker) const;
 		void RenderNamePlate(const SDL_Rect& box, const DialogueSpeaker& speaker) const;

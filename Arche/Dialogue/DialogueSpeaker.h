@@ -12,7 +12,7 @@ namespace arche
 	struct DialoguePortrait
 	{
 		std::shared_ptr<Texture2D> pBody{}; // Optional, for when the faces only cover part of the portrait
-		std::shared_ptr<Texture2D> pFaces{}; // A row for each expression, with the columns rest, talk and blink
+		std::shared_ptr<Texture2D> pFaces{}; // Optional, a row for each expression, with the columns rest, talk and blink
 		std::shared_ptr<Texture2D> pHalfOpenFaces{}; // Optional, the same rows with the mouth half open, for smoother talking
 		glm::ivec2 FacePosition{}; // Where the face goes on the body
 		std::vector<std::string> Expressions{};

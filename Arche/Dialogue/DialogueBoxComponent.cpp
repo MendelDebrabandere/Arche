@@ -31,6 +31,14 @@ namespace
 	constexpr float g_SentencePause{ 10.f };
 	constexpr float g_LongPause{ 28.f };
 
+	constexpr int g_FaceColumns{ 3 };
+
+	glm::ivec2 GetFaceSize(const DialoguePortrait& portrait)
+	{
+		const glm::ivec2 sheetSize{ portrait.pFaces->GetSize() };
+		return { sheetSize.x / g_FaceColumns, sheetSize.y / static_cast<int>(portrait.Expressions.size()) };
+	}
+
 	// Moves fast at first and then slows down
 	float EaseOut(float progress)
 	{
@@ -393,10 +401,7 @@ void DialogueBoxComponent::RenderPortrait(const Slot& slot) const
 	if (!slot.pPortrait) return;
 	const DialoguePortrait& portrait{ *slot.pPortrait };
 
-	constexpr int columnCount{ 3 };
-	const glm::ivec2 sheetSize{ portrait.pFaces->GetSize() };
-	const glm::ivec2 faceSize{ sheetSize.x / columnCount, sheetSize.y / static_cast<int>(portrait.Expressions.size()) };
-	const glm::ivec2 size{ portrait.pBody ? glm::ivec2{ portrait.pBody->GetSize() } : faceSize };
+	const glm::ivec2 size{ portrait.pBody ? glm::ivec2{ portrait.pBody->GetSize() } : GetFaceSize(portrait) };
 
 	const glm::ivec2& screen{ Renderer::GetInstance().GetResolution() };
 	const float hidden{ static_cast<float>(size.x) * (1.f - EaseOut(slot.Slide)) };
@@ -405,6 +410,19 @@ void DialogueBoxComponent::RenderPortrait(const Slot& slot) const
 	const glm::vec2 position{ portrait.IsOnLeft ? -hidden : static_cast<float>(screen.x - size.x) + hidden,
 							static_cast<float>(screen.y - size.y) + std::round(listeningDepth * (1.f - focus)) };
 
+	// Dim whoever is listening
+	constexpr float listeningBrightness{ 140.f };
+	const Uint8 brightness{ static_cast<Uint8>(std::lerp(listeningBrightness, 255.f, focus)) };
+	const TextureStyle style{ .Tint = { brightness, brightness, brightness, 255 } };
+	if (portrait.pBody)
+		Renderer::GetInstance().RenderTexture(*portrait.pBody, position, style);
+	if (portrait.pFaces)
+		RenderFace(slot, position + glm::vec2{ portrait.FacePosition }, style);
+}
+
+void DialogueBoxComponent::RenderFace(const Slot& slot, const glm::vec2& position, const TextureStyle& style) const
+{
+	const DialoguePortrait& portrait{ *slot.pPortrait };
 	const Texture2D* pFaces{ portrait.pFaces.get() };
 	int column{};
 	constexpr float blinkInterval{ 3.5f };
@@ -422,16 +440,9 @@ void DialogueBoxComponent::RenderPortrait(const Slot& slot) const
 			column = step / 2;
 	}
 
-	// Dim whoever is listening
-	constexpr float listeningBrightness{ 140.f };
-	const Uint8 brightness{ static_cast<Uint8>(std::lerp(listeningBrightness, 255.f, focus)) };
-	const TextureStyle style{ .Tint = { brightness, brightness, brightness, 255 } };
-	const auto& renderer{ Renderer::GetInstance() };
-	if (portrait.pBody)
-		renderer.RenderTexture(*portrait.pBody, position, style);
-
-	const SDL_Rect face{ column * faceSize.x, slot.Expression * faceSize.y, faceSize.x, faceSize.y };
-	renderer.RenderTexture(*pFaces, position + glm::vec2{ portrait.FacePosition }, face, style);
+	const glm::ivec2 size{ GetFaceSize(portrait) };
+	const SDL_Rect face{ column * size.x, slot.Expression * size.y, size.x, size.y };
+	Renderer::GetInstance().RenderTexture(*pFaces, position, face, style);
 }
 
 void DialogueBoxComponent::RenderBox() const
