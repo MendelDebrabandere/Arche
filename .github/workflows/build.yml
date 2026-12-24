@@ -1,0 +1,35 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025-vs2026
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - preset: x64-debug
+          architecture: x64
+        - preset: x64-release
+          architecture: x64
+        - preset: x64-asan
+          architecture: x64
+        - preset: x86-debug
+          architecture: x86
+        - preset: x86-release
+          architecture: x86
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Build and test
+      shell: cmd
+      run: |
+        for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvarsall.bat" ${{ matrix.architecture }}
+        cmake --workflow --preset ${{ matrix.preset }}

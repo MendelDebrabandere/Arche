@@ -31,30 +31,41 @@ Arche is my own 2D game engine in C++20. It is small, clean, and built around th
 It uses SDL2 for the window, rendering, fonts and sound, plus glm. All of them are included in `3rdParty`, so there is nothing else to install.
 
 ## Building
-You need Windows and Visual Studio 2026 with the "Desktop development with C++" workload. Rider works too, as long as those build tools are installed.
+You need Windows, and Visual Studio 2026 with the "Desktop development with C++" workload for its compiler.
 
-Open `Arche.sln`, pick a configuration and build. The solution has three projects:
+In CLion:
 
-| Project | What it is |
-| --- | --- |
-| `Arche` | The engine, a static library |
-| `Example` | A small game that shows what the engine can do. Set it as the startup project and run it. |
-| `Tests` | Automatic tests for the engine. They run without a window, and end with an error when something is broken. |
+1. Open the folder.
+2. In Settings | Build, Execution, Deployment | CMake, turn on "Enable profile" for the preset `x64-debug`, and turn it off for the profile "Debug" that CLion makes by itself. You only do this once.
+3. Pick `x64-debug` and `Example` at the top, and hit Run.
 
-| Configuration | Use it for |
-| --- | --- |
-| Debug | Everyday work. No optimizations, with all debug checks on. |
-| ASan (x64) | Finding invalid memory use, such as reading an object after it is deleted. Needs the "C++ AddressSanitizer" component in Visual Studio. |
-| Release | Playing and sharing. |
-
-To run the tests, build the solution and start `Tests.exe`. Add some text to only run the tests with that text in their name:
+Visual Studio can open the same folder. From a command line, use the "x64 Native Tools Command Prompt" of Visual Studio:
 
 ```
-x64\Debug\Tests\Tests.exe
+cmake --workflow --preset x64-release
+```
+
+The project has three parts, each with its own `CMakeLists.txt`:
+
+| Target | What it is |
+| --- | --- |
+| `Arche` | The engine, a static library |
+| `Example` | A small game that shows what the engine can do |
+| `Tests` | Automatic tests for the engine. They run without a window, and end with an error when something is broken. |
+
+| Preset | Use it for |
+| --- | --- |
+| `x64-debug`, `x86-debug` | Everyday work. No optimizations, with all debug checks on. |
+| `x64-asan` | Finding invalid memory use, such as reading an object after it is deleted. Needs the "C++ AddressSanitizer" component in Visual Studio. |
+| `x64-release`, `x86-release` | Playing and sharing. |
+
+A workflow, such as the command above, also runs the tests. Start `Tests.exe` with some text to only run the tests with that text in their name:
+
+```
 x64\Debug\Tests\Tests.exe dialogue
 ```
 
-GitHub builds every configuration and runs the tests in each of them on every push. The ASan configuration runs them with AddressSanitizer.
+GitHub builds every preset and runs the tests in each of them on every push.
 
 ## The example
 Fern's garden is dry, and the rain machine has no batteries. The example is a few minutes long and has two places:
@@ -66,8 +77,14 @@ Walk with the arrow keys or WASD, jump with up or space, and use things with E. 
 
 ## Using it in a game
 1. Add this repository to your game's repository as a submodule named `Arche`.
-2. Add `Arche/Arche/Arche.vcxproj` to your solution, and make your game project depend on it.
-3. In your game project, import `Arche/sdl.props`, add the `Arche` folder to the include directories, and link `Arche.lib`. For an ASan configuration, import `Arche/asan.props` too.
+2. In your `CMakeLists.txt`, add the engine and make your program with it. That sets the include folders, the warnings and the libraries, and puts the DLLs next to the program:
+
+   ```cmake
+   add_subdirectory(Arche)
+   arche_add_program(MyGame Main.cpp)
+   ```
+
+3. Copy [`CMakePresets.json`](CMakePresets.json) from this repository, without the test steps.
 4. Create the engine and run it:
 
 ```cpp
