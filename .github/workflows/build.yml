@@ -26,7 +26,7 @@ jobs:
         - preset: x86-release
           architecture: x86
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Build and test
       shell: cmd
