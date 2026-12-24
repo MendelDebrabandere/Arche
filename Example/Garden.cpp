@@ -160,8 +160,8 @@ void Garden::AddDialogue()
 	pPortrait->Expressions = { "happy", "worried" };
 	m_pDialogue->AddSpeaker("FERN", { .Name = "Fern", .TextColor = style::Box.Text, .Accent = { 60, 127, 88, 255 }, .pPortrait = pPortrait });
 	m_pDialogue->AddSpeaker("NARRATOR", { .TextColor = style::Box.Text, .Accent = style::Box.Border });
-	m_pDialogue->AddTextStyle("happy", { .Motion = TextMotion::Wave });
 
+	AddTextStyles();
 	AddCommands();
 	m_pDialogue->SetScript(DialogueScript{ { ResourceManager::GetInstance().GetFullPath("garden.txt") } });
 	m_pDialogue->Start("start");
@@ -177,6 +177,19 @@ void Garden::AddDialogue()
 	look.Chooser = "FERN";
 	m_pBox = pObject->AddComponent<DialogueBoxComponent>();
 	m_pBox->SetStyle(look);
+}
+
+void Garden::AddTextStyles()
+{
+	m_pDialogue->AddTextStyle("broken", { .Color = Color{ 200, 50, 50, 255 }, .Motion = TextMotion::Flicker, .Speed = 0.4f });
+	m_pDialogue->AddTextStyle("thanks", { .Color = Color{ 40, 140, 80, 255 }, .Motion = TextMotion::Bounce, .Speed = 0.6f });
+	m_pDialogue->AddTextStyle("rumble", { .Color = Color{ 198, 91, 60, 255 }, .Motion = TextMotion::Shake, .Speed = 0.6f });
+	m_pDialogue->AddTextStyle("rain", { .Color = Color{ 40, 110, 200, 255 }, .Motion = TextMotion::Wave });
+
+	// The colors of the flowers
+	m_pDialogue->AddTextStyle("red", { .Color = Color{ 215, 60, 100, 255 }, .Motion = TextMotion::Wave });
+	m_pDialogue->AddTextStyle("yellow", { .Color = Color{ 205, 140, 0, 255 }, .Motion = TextMotion::Wave });
+	m_pDialogue->AddTextStyle("purple", { .Color = Color{ 135, 75, 200, 255 }, .Motion = TextMotion::Wave });
 }
 
 // A command returns when the dialogue can go on, or nothing when it doesn't have to wait

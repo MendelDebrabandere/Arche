@@ -40,6 +40,7 @@ private:
 	void AddHatch(const std::function<void()>& onLeave);
 	void AddWeather();
 	void AddDialogue();
+	void AddTextStyles();
 	void AddCommands();
 
 	arche::WalkComponent* AddWalker(const std::string& file, const glm::vec2& position, int frameCount);

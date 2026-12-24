@@ -1,5 +1,5 @@
 // What everyone says in the garden. The format is explained in Arche/Dialogue/DialogueScript.h,
-// and the commands (the lines with @) are in Garden.cpp.
+// and the commands (the lines with @) and text styles (such as {rain this}) are in Garden.cpp.
 
 # start
 NARRATOR: The garden is dry, and someone near the big machine looks worried. Walk with the [arrow keys], and press [E] to talk.
@@ -12,7 +12,7 @@ FERN (worried): Oh, a visitor! I wish I could show you some flowers, but it hasn
 -> question
 
 # question
-FERN (worried): My rain machine stopped, right when the garden needs it the most.
+FERN (worried): My rain machine went {broken bzzzt}, {pause} right when the garden needs it the most.
 ? Can I help? -> promise
 ? What is a rain machine? -> machine
 ? Good luck with that. -> goodbye
@@ -25,7 +25,7 @@ FERN (happy): You pour a cloud in at the top, and rain comes out. I don't know h
 FERN (worried): Thank you. I think.
 
 # promise
-FERN (happy): You would do that? It needs [three batteries]. There are some down in the cellar, through the hatch at the other side of the pool.
+FERN (happy): You would do that? {thanks Thank you!} It needs [three batteries]. There are some down in the cellar, through the hatch at the other side of the pool.
 FERN: You can jump with the [up arrow], in case you wondered.
 @remember promised
 
@@ -38,7 +38,7 @@ FERN (happy): You found some already! The machine needs three, so there must be 
 
 # repair
 @zoom 1.3 0.8
-FERN (happy): Three batteries! Stand back, I have been waiting for this.
+FERN (happy): {thanks Three batteries!} Stand back, {pause} this is going to {rumble rumble}!
 @walk machine
 @wait 0.6
 @zoom 1 0.5
@@ -46,7 +46,7 @@ FERN (happy): Three batteries! Stand back, I have been waiting for this.
 @remember raining
 @wait 1.6
 @walk home
-FERN: {happy Listen to that!} And look at the flowers!
+FERN: {rain Listen to that!} {pause} And look at the {red fl}{yellow ow}{purple ers}!
 
 # after
 FERN (happy): I could stand in this rain all day. Good thing that I'm waterproof.
