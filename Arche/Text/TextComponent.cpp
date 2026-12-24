@@ -1,6 +1,6 @@
 #include "Arche/Text/TextComponent.h"
 #include <stdexcept>
-#include <SDL_ttf.h>
+#include <SDL3_ttf/SDL_ttf.h>
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Rendering/Texture2D.h"
 #include "Arche/Rendering/TextureComponent.h"
@@ -52,7 +52,7 @@ void arche::TextComponent::ReloadTexture()
 	}
 
 	// Create a texture using the current font, text and color
-	const auto surf = TTF_RenderText_Blended(m_pFont->GetFont(), m_Text.c_str(), { m_Color.r, m_Color.g, m_Color.b, m_Color.a });
+	const auto surf = TTF_RenderText_Blended(m_pFont->GetFont(), m_Text.c_str(), m_Text.size(), { m_Color.r, m_Color.g, m_Color.b, m_Color.a });
 	if (surf == nullptr)
 	{
 		throw std::runtime_error(std::string("Render text failed: ") + SDL_GetError());
@@ -62,7 +62,7 @@ void arche::TextComponent::ReloadTexture()
 	{
 		throw std::runtime_error(std::string("Create text texture from surface failed: ") + SDL_GetError());
 	}
-	SDL_FreeSurface(surf);
+	SDL_DestroySurface(surf);
 
 	// Set the new texture to the texture renderer
 	m_pTextureRenderer->SetTexture(std::make_shared<Texture2D>(texture));

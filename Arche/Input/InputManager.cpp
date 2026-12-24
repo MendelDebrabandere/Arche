@@ -1,13 +1,13 @@
 #include "Arche/Input/InputManager.h"
 
-#include <SDL.h>
+#include <SDL3/SDL.h>
 
 using namespace arche;
 
-static_assert(static_cast<int>(Key::Enter) == SDLK_RETURN && static_cast<int>(Key::Z) == SDLK_z && static_cast<int>(Key::Number9) == SDLK_9);
+static_assert(static_cast<int>(Key::Enter) == SDLK_RETURN && static_cast<int>(Key::Z) == SDLK_Z && static_cast<int>(Key::Number9) == SDLK_9);
 static_assert(static_cast<int>(Key::F1) == SDLK_F1 && static_cast<int>(Key::F12) == SDLK_F12);
 static_assert(static_cast<int>(Key::Right) == SDLK_RIGHT && static_cast<int>(Key::Up) == SDLK_UP && static_cast<int>(Key::LeftAlt) == SDLK_LALT);
-static_assert(static_cast<int>(Button::Start) == SDL_CONTROLLER_BUTTON_START && static_cast<int>(Button::Right) == SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
+static_assert(static_cast<int>(Button::Start) == SDL_GAMEPAD_BUTTON_START && static_cast<int>(Button::Right) == SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
 
 bool InputManager::ProcessInput()
 {
@@ -18,20 +18,20 @@ bool InputManager::ProcessInput()
 	{
 		switch (e.type)
 		{
-		case SDL_QUIT:
+		case SDL_EVENT_QUIT:
 			return false;
-		case SDL_KEYDOWN:
-		case SDL_KEYUP:
+		case SDL_EVENT_KEY_DOWN:
+		case SDL_EVENT_KEY_UP:
 			// Repeats of a held down key don't count
-			if (e.key.repeat == 0)
-				HandleKey(static_cast<Key>(e.key.keysym.sym), e.type == SDL_KEYDOWN ? InputType::OnDown : InputType::OnRelease);
+			if (!e.key.repeat)
+				HandleKey(static_cast<Key>(e.key.key), e.type == SDL_EVENT_KEY_DOWN ? InputType::OnDown : InputType::OnRelease);
 			break;
 		//Also happens at the start for the controllers that are already there
-		case SDL_CONTROLLERDEVICEADDED:
-			m_ControllerPtrs.push_back(std::make_unique<GameController>(e.cdevice.which));
+		case SDL_EVENT_GAMEPAD_ADDED:
+			m_ControllerPtrs.push_back(std::make_unique<GameController>(e.gdevice.which));
 			break;
-		case SDL_CONTROLLERDEVICEREMOVED:
-			std::erase_if(m_ControllerPtrs, [&e](const auto& pController) { return pController->GetId() == e.cdevice.which; });
+		case SDL_EVENT_GAMEPAD_REMOVED:
+			std::erase_if(m_ControllerPtrs, [&e](const auto& pController) { return pController->GetId() == e.gdevice.which; });
 			break;
 		default:
 			break;
@@ -108,7 +108,7 @@ void InputManager::AddKeyboardCommand(Key key, InputType type, std::unique_ptr<C
 
 bool InputManager::IsKeyboardKeyDown(Key key) const
 {
-	return SDL_GetKeyboardState(nullptr)[SDL_GetScancodeFromKey(static_cast<SDL_Keycode>(key))] != 0;
+	return SDL_GetKeyboardState(nullptr)[SDL_GetScancodeFromKey(static_cast<SDL_Keycode>(key), nullptr)];
 }
 
 void InputManager::StartRumble(const Rumble& rumble)

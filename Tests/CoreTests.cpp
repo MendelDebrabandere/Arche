@@ -1,5 +1,5 @@
 #include <memory>
-#include <SDL.h>
+#include <SDL3/SDL.h>
 
 #include "Arche/Core/FileWatcher.h"
 #include "Arche/Core/ResourceManager.h"

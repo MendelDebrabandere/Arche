@@ -5,7 +5,8 @@
 #include <stdexcept>
 #include <thread>
 #define SDL_MAIN_HANDLED // The game has a normal main function
-#include <SDL.h>
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
 
 #include "Arche/Core/ResourceManager.h"
 #include "Arche/Core/ServiceLocator.h"
@@ -26,7 +27,7 @@ namespace
 		constexpr int titleBarHeight{ 40 };
 
 		SDL_Rect screen{};
-		if (SDL_GetDisplayUsableBounds(0, &screen) != 0)
+		if (!SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &screen))
 			return 1;
 
 		return std::max(1, std::min(screen.w / resolution.x, (screen.h - titleBarHeight) / resolution.y));
@@ -35,24 +36,14 @@ namespace
 
 Arche::Arche(const std::string& dataPath, const std::string& windowTitle, const glm::ivec2& resolution)
 {
-	// Without this, Windows stretches the window on screens with display scaling and blurs the pixels
-	SDL_SetHint(SDL_HINT_WINDOWS_DPI_AWARENESS, "permonitorv2");
-
 	SDL_SetMainReady();
-	if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) 
+	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
 	{
 		throw std::runtime_error(std::string("SDL_Init Error: ") + SDL_GetError());
 	}
 
 	const int windowScale{ GetWindowScale(resolution) };
-	m_pWindow = SDL_CreateWindow(
-		windowTitle.c_str(),
-		SDL_WINDOWPOS_CENTERED,
-		SDL_WINDOWPOS_CENTERED,
-		resolution.x * windowScale,
-		resolution.y * windowScale,
-		SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE
-	);
+	m_pWindow = SDL_CreateWindow(windowTitle.c_str(), resolution.x * windowScale, resolution.y * windowScale, SDL_WINDOW_RESIZABLE);
 	if (m_pWindow == nullptr) 
 	{
 		throw std::runtime_error(std::string("SDL_CreateWindow Error: ") + SDL_GetError());

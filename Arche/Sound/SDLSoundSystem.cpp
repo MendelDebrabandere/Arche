@@ -1,16 +1,16 @@
 #include "Arche/Sound/SDLSoundSystem.h"
 
 #include <algorithm>
+#include <array>
 #include <atomic>
-#include <cstdint>
 #include <cstdio>
 #include <unordered_map>
 #include <vector>
-#include <SDL.h>
-#include <SDL_mixer.h>
+#include <SDL3/SDL.h>
+#include <SDL3_mixer/SDL_mixer.h>
 
 #include "Arche/Core/ResourceManager.h"
-#include "Arche/Sound/SoundFilters.h"
+#include "Arche/Sound/MuffleFilter.h"
 
 using namespace arche;
 
@@ -18,36 +18,17 @@ namespace
 {
 	void PrintError(const std::string& what)
 	{
-		printf("%s: %s\n", what.c_str(), Mix_GetError());
+		printf("%s: %s\n", what.c_str(), SDL_GetError());
 	}
 
 	int GetMilliseconds(float seconds) { return static_cast<int>(seconds * 1000.f); }
 
-	using SoundPointer = std::shared_ptr<Mix_Chunk>;
-
-	SoundPointer Load(const std::string& fullPath)
+	struct SoundDestroyer
 	{
-		const SoundPointer pSound{ Mix_LoadWAV(fullPath.c_str()), [](Mix_Chunk* pChunk) { Mix_FreeChunk(pChunk); } };
-		if (!pSound)
-			PrintError("Failed to load the sound " + fullPath);
-		return pSound;
-	}
-
-	SoundPointer CreateWithPitch(const Mix_Chunk& sound, float pitch)
-	{
-		// SDL doesn't own these samples, so they stay together with the sound
-		struct Copy
-		{
-			std::vector<std::int16_t> Samples{};
-			Mix_Chunk Sound{};
-		};
-		const auto pCopy{ std::make_shared<Copy>() };
-		pCopy->Samples = ChangePitch({ reinterpret_cast<const std::int16_t*>(sound.abuf), sound.alen / sizeof(std::int16_t) }, pitch);
-		pCopy->Sound.abuf = reinterpret_cast<Uint8*>(pCopy->Samples.data());
-		pCopy->Sound.alen = static_cast<Uint32>(pCopy->Samples.size() * sizeof(std::int16_t));
-		pCopy->Sound.volume = MIX_MAX_VOLUME;
-		return { pCopy, &pCopy->Sound };
-	}
+		void operator()(MIX_Audio* pSound) const { MIX_DestroyAudio(pSound); }
+		void operator()(MIX_AudioDecoder* pDecoder) const { MIX_DestroyAudioDecoder(pDecoder); }
+	};
+	using SoundPointer = std::unique_ptr<MIX_Audio, SoundDestroyer>;
 }
 
 class SDLSoundSystem::Mixer final
@@ -55,24 +36,24 @@ class SDLSoundSystem::Mixer final
 public:
 	Mixer()
 	{
-		SDL_Init(SDL_INIT_AUDIO);
-		if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 1024) < 0)
+		if (MIX_Init())
+			m_pMixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
+		if (!m_pMixer)
+		{
 			PrintError("Failed to open the sound device");
+			return;
+		}
 
-		constexpr int maxSoundsAtOnce{ 32 };
-		Mix_AllocateChannels(maxSoundsAtOnce);
+		for (Voice& voice : m_Voices)
+			voice.pTrack = MIX_CreateTrack(m_pMixer);
 	}
 
 	~Mixer()
 	{
-		// Nothing can play a file that is gone
-		Mix_HaltChannel(-1);
-		m_Loops.clear();
-		m_EndingLoops.clear();
-		m_pChangedSounds.clear();
+		// The tracks go together with the mixer
+		MIX_DestroyMixer(m_pMixer);
 		m_pSounds.clear();
-		Mix_CloseAudio();
-		Mix_Quit();
+		MIX_Quit();
 	}
 
 	Mixer(const Mixer&) = delete;
@@ -82,73 +63,73 @@ public:
 
 	void PlaySound(SoundGroup group, const std::string& fullPath, int volume, const SoundDetails& details)
 	{
-		auto& pSound{ m_pSounds[fullPath] };
+		// With this many sounds at once, nobody misses another one
+		Voice* pVoice{ FindFreeVoice() };
+		if (!pVoice) return;
+
+		// A sound with its own pitch only exists for this one time
+		SoundPointer pChanged{};
+		auto& pSound{ details.Pitch == 1.f ? m_pSounds[fullPath] : pChanged };
 		if (!pSound)
-			pSound = Load(fullPath);
+			pSound = Decode(fullPath, details.Pitch);
 		if (!pSound) return;
 
-		// With this many sounds at once, nobody misses another one
-		const int channel{ Mix_GroupAvailable(-1) };
-		if (channel == -1) return;
-
-		// The volume belongs to the channel, so it doesn't change the same sound on another one
-		Mix_Volume(channel, GetMixerVolume(group, volume));
-		Pan(channel, details.Pan);
-
-		// A sound with its own pitch only exists while it plays
-		auto& pChanged{ m_pChangedSounds[channel] };
-		pChanged = details.Pitch == 1.f ? nullptr : CreateWithPitch(*pSound, details.Pitch);
-		Mix_PlayChannel(channel, pChanged ? pChanged.get() : pSound.get(), 0);
+		// The track keeps the sound for as long as it needs it
+		Prepare(*pVoice, pSound.get(), details.Pan);
+		MIX_SetTrackGain(pVoice->pTrack, GetGain(group, volume));
+		MIX_PlayTrack(pVoice->pTrack, 0);
 	}
 
-	// Returns true when this loop is already playing. If not, the old one goes on until the new one is loaded.
-	bool RequestLoop(SoundGroup group, const std::string& fullPath, int volume)
+	void PlayLoop(SoundGroup group, const std::string& fullPath, int volume, int fadeTime)
 	{
-		m_RequestedLoops[group] = fullPath;
-
 		const auto it{ m_Loops.find(group) };
-		if (it == m_Loops.end() || it->second.FullPath != fullPath) return false;
+		if (it != m_Loops.end() && it->second.FullPath == fullPath)
+		{
+			it->second.Volume = volume;
+			UpdateVolume(group);
+			return;
+		}
 
-		it->second.Volume = volume;
-		UpdateVolume(group);
-		return true;
-	}
-
-	void StartLoop(SoundGroup group, const std::string& fullPath, const SoundPointer& pSound, int volume, int fadeTime)
-	{
-		// The game can have changed its mind while this one was loading
-		if (m_RequestedLoops[group] != fullPath || RequestLoop(group, fullPath, volume)) return;
+		// Loops are long, so they stay compressed and are read while they play
+		const SoundPointer pSound{ MIX_LoadAudio(m_pMixer, fullPath.c_str(), false) };
+		if (!pSound)
+			PrintError("Failed to load the loop " + fullPath);
 		StopLoop(group, fadeTime);
-		m_RequestedLoops[group] = fullPath;
+		Voice* pVoice{ FindFreeVoice() };
+		if (!pSound || !pVoice) return;
 
-		Loop loop{ .FullPath = fullPath, .pSound = pSound, .pMuffle = std::make_unique<Muffle>(), .Volume = volume };
-		loop.Channel = Mix_GroupAvailable(-1);
-		if (!loop.pSound || loop.Channel == -1) return;
-
-		// The fade uses the volume of the channel, so the volume of a loop belongs to its sound
-		Mix_Volume(loop.Channel, MIX_MAX_VOLUME);
-		constexpr int forever{ -1 };
-		const Loop& newLoop{ m_Loops[group] = std::move(loop) };
+		Prepare(*pVoice, pSound.get(), 0.f);
+		m_Loops[group] = { .FullPath = fullPath, .pVoice = pVoice, .Volume = volume, .FadeTime = fadeTime };
 		UpdateVolume(group);
-		newLoop.pMuffle->Amount = m_Muffles[group];
-		Mix_RegisterEffect(newLoop.Channel, ApplyMuffle, nullptr, newLoop.pMuffle.get());
-		Mix_FadeInChannel(newLoop.Channel, newLoop.pSound.get(), forever, fadeTime);
+		pVoice->Muffle = m_Muffles[group];
+		MIX_SetTrackCookedCallback(pVoice->pTrack, ApplyMuffle, pVoice);
+
+		constexpr int forever{ -1 };
+		const SDL_PropertiesID options{ SDL_CreateProperties() };
+		SDL_SetNumberProperty(options, MIX_PROP_PLAY_LOOPS_NUMBER, forever);
+		SDL_SetNumberProperty(options, MIX_PROP_PLAY_FADE_IN_MILLISECONDS_NUMBER, fadeTime);
+		MIX_PlayTrack(pVoice->pTrack, options);
+		SDL_DestroyProperties(options);
 	}
 
 	void StopLoop(SoundGroup group, int fadeTime)
 	{
-		// Loops are long, so they don't stay in memory once they have faded out
-		std::erase_if(m_EndingLoops, [](const Loop& loop) { return !IsPlaying(loop); });
-		m_RequestedLoops.erase(group);
-
 		const auto it{ m_Loops.find(group) };
 		if (it == m_Loops.end()) return;
 
-		// A loop that was only just going to fade in is still silent, and can't fade out
-		const bool isFading{ Mix_FadeOutChannel(it->second.Channel, fadeTime) > 0 };
-		if (!isFading)
-			Mix_HaltChannel(it->second.Channel);
-		m_EndingLoops.push_back(std::move(it->second));
+		MIX_Track* pTrack{ it->second.pVoice->pTrack };
+		MIX_LockMixer(m_pMixer);
+
+		// Fading out starts at the full volume, so a loop that was still fading in has to become that quiet first
+		const Sint64 fadeInLeft{ MIX_GetTrackFadeFrames(pTrack) };
+		if (fadeInLeft > 0)
+		{
+			const auto fadeInLength{ static_cast<float>(MIX_TrackMSToFrames(pTrack, it->second.FadeTime)) };
+			MIX_SetTrackGain(pTrack, MIX_GetTrackGain(pTrack) * (1.f - static_cast<float>(fadeInLeft) / fadeInLength));
+		}
+		MIX_StopTrack(pTrack, MIX_TrackMSToFrames(pTrack, fadeTime));
+
+		MIX_UnlockMixer(m_pMixer);
 		m_Loops.erase(it);
 	}
 
@@ -158,7 +139,7 @@ public:
 
 		const auto it{ m_Loops.find(group) };
 		if (it != m_Loops.end())
-			it->second.pMuffle->Amount = amount;
+			it->second.pVoice->Muffle = amount;
 	}
 
 	void SetVolume(SoundGroup group, int volume)
@@ -168,59 +149,91 @@ public:
 	}
 
 private:
-	// SDL uses it on yet another thread
-	struct Muffle
+	// Plays one sound at a time
+	struct Voice
 	{
+		MIX_Track* pTrack{};
 		MuffleFilter Filter{};
-		std::atomic<float> Amount{};
+		std::atomic<float> Muffle{}; // SDL uses it on yet another thread
 	};
 
 	struct Loop
 	{
 		std::string FullPath{};
-		SoundPointer pSound{};
-		std::unique_ptr<Muffle> pMuffle{};
-		int Channel{};
+		Voice* pVoice{};
 		int Volume{};
+		int FadeTime{};
 	};
 
-	// Another sound can be using the channel already
-	static bool IsPlaying(const Loop& loop)
+	// The result has the format of the mixer. A track can change the pitch or the format too, but as of SDL_mixer 3.2.6
+	// that leaves a gap of a few samples close to the start, which sounds like a click.
+	SoundPointer Decode(const std::string& fullPath, float pitch) const
 	{
-		return Mix_Playing(loop.Channel) && Mix_GetChunk(loop.Channel) == loop.pSound.get();
+		const std::unique_ptr<MIX_AudioDecoder, SoundDestroyer> pDecoder{ MIX_CreateAudioDecoder(fullPath.c_str(), 0) };
+		if (!pDecoder)
+		{
+			PrintError("Failed to load the sound " + fullPath);
+			return nullptr;
+		}
+
+		SDL_AudioSpec format{};
+		MIX_GetMixerFormat(m_pMixer, &format);
+		format.channels = 2;
+
+		// With fewer samples for each second, it is over sooner and sounds higher
+		SDL_AudioSpec stretchedFormat{ format };
+		stretchedFormat.freq = static_cast<int>(static_cast<float>(format.freq) / pitch);
+
+		std::vector<float> samples{};
+		std::array<float, 4096> part{};
+		int byteCount{};
+		while ((byteCount = MIX_DecodeAudio(pDecoder.get(), part.data(), static_cast<int>(sizeof(part)), &stretchedFormat)) > 0)
+			samples.insert(samples.end(), part.begin(), part.begin() + byteCount / static_cast<int>(sizeof(float)));
+
+		return SoundPointer{ MIX_LoadRawAudio(m_pMixer, samples.data(), samples.size() * sizeof(float), &format) };
 	}
 
-	static void SDLCALL ApplyMuffle(int, void* pSamples, int byteCount, void* pMuffle)
+	Voice* FindFreeVoice()
 	{
-		auto& muffle{ *static_cast<Muffle*>(pMuffle) };
-		muffle.Filter.Apply({ static_cast<std::int16_t*>(pSamples), byteCount / sizeof(std::int16_t) }, muffle.Amount);
+		const auto it{ std::ranges::find_if(m_Voices, [](const Voice& voice) { return voice.pTrack && !MIX_TrackPlaying(voice.pTrack); }) };
+		return it == m_Voices.end() ? nullptr : &*it;
 	}
 
-	static void Pan(int channel, float pan)
+	// Nothing of what it played before is left after this
+	static void Prepare(Voice& voice, MIX_Audio* pSound, float pan)
 	{
-		constexpr float full{ 255.f };
-		Mix_SetPanning(channel, static_cast<Uint8>(full * std::min(1.f - pan, 1.f)), static_cast<Uint8>(full * std::min(1.f + pan, 1.f)));
+		MIX_SetTrackCookedCallback(voice.pTrack, nullptr, nullptr);
+		voice.Filter = {};
+
+		const MIX_StereoGains gains{ std::min(1.f - pan, 1.f), std::min(1.f + pan, 1.f) };
+		MIX_SetTrackStereo(voice.pTrack, &gains);
+		MIX_SetTrackAudio(voice.pTrack, pSound);
 	}
 
-	int GetMixerVolume(SoundGroup group, int volume) const
+	static void SDLCALL ApplyMuffle(void* pData, MIX_Track*, const SDL_AudioSpec* pFormat, float* pSamples, int count)
+	{
+		Voice& voice{ *static_cast<Voice*>(pData) };
+		voice.Filter.Apply({ pSamples, static_cast<size_t>(count) }, static_cast<float>(pFormat->freq), voice.Muffle);
+	}
+
+	float GetGain(SoundGroup group, int volume) const
 	{
 		const auto it{ m_GroupVolumes.find(group) };
 		const int groupVolume{ it == m_GroupVolumes.end() ? 100 : it->second };
-		return MIX_MAX_VOLUME * volume * groupVolume / (100 * 100);
+		return static_cast<float>(volume * groupVolume) / (100.f * 100.f);
 	}
 
 	void UpdateVolume(SoundGroup group)
 	{
 		const auto it{ m_Loops.find(group) };
 		if (it != m_Loops.end())
-			Mix_VolumeChunk(it->second.pSound.get(), GetMixerVolume(group, it->second.Volume));
+			MIX_SetTrackGain(it->second.pVoice->pTrack, GetGain(group, it->second.Volume));
 	}
 
+	MIX_Mixer* m_pMixer{};
+	std::array<Voice, 32> m_Voices{};
 	std::unordered_map<std::string, SoundPointer> m_pSounds{};
-	std::unordered_map<int, SoundPointer> m_pChangedSounds{}; // For each channel
-	std::unordered_map<SoundGroup, std::string> m_RequestedLoops{};
 	std::unordered_map<SoundGroup, Loop> m_Loops{};
-	std::vector<Loop> m_EndingLoops{};
 	std::unordered_map<SoundGroup, int> m_GroupVolumes{};
 	std::unordered_map<SoundGroup, float> m_Muffles{};
 };
@@ -230,47 +243,32 @@ SDLSoundSystem::SDLSoundSystem()
 {
 }
 
-SDLSoundSystem::~SDLSoundSystem()
-{
-	// They give each other tasks, so both have to stop before one of them is gone
-	m_LoadingThread.Stop();
-	m_PlayingThread.Stop();
-}
+SDLSoundSystem::~SDLSoundSystem() = default;
 
 void SDLSoundSystem::PlaySound(SoundGroup group, const std::string& fileName, int volume, const SoundDetails& details)
 {
-	m_PlayingThread.Add([this, group, fullPath = ResourceManager::GetInstance().GetFullPath(fileName), volume, details] { m_pMixer->PlaySound(group, fullPath, volume, details); });
+	m_Thread.Add([this, group, fullPath = ResourceManager::GetInstance().GetFullPath(fileName), volume, details] { m_pMixer->PlaySound(group, fullPath, volume, details); });
 }
 
 void SDLSoundSystem::PlayLoop(SoundGroup group, const std::string& fileName, int volume, float fadeTime)
 {
-	const std::string fullPath{ ResourceManager::GetInstance().GetFullPath(fileName) };
-	m_PlayingThread.Add([this, group, fullPath, volume, fadeTime]
+	m_Thread.Add([this, group, fullPath = ResourceManager::GetInstance().GetFullPath(fileName), volume, fadeTime]
 		{
-			if (m_pMixer->RequestLoop(group, fullPath, volume)) return;
-
-			m_LoadingThread.Add([this, group, fullPath, volume, fadeTime]
-				{
-					const SoundPointer pSound{ Load(fullPath) };
-					m_PlayingThread.Add([this, group, fullPath, pSound, volume, fadeTime]
-						{
-							m_pMixer->StartLoop(group, fullPath, pSound, volume, GetMilliseconds(fadeTime));
-						});
-				});
+			m_pMixer->PlayLoop(group, fullPath, volume, GetMilliseconds(fadeTime));
 		});
 }
 
 void SDLSoundSystem::StopLoop(SoundGroup group, float fadeTime)
 {
-	m_PlayingThread.Add([this, group, fadeTime] { m_pMixer->StopLoop(group, GetMilliseconds(fadeTime)); });
+	m_Thread.Add([this, group, fadeTime] { m_pMixer->StopLoop(group, GetMilliseconds(fadeTime)); });
 }
 
 void SDLSoundSystem::SetMuffle(SoundGroup group, float amount)
 {
-	m_PlayingThread.Add([this, group, amount] { m_pMixer->SetMuffle(group, amount); });
+	m_Thread.Add([this, group, amount] { m_pMixer->SetMuffle(group, amount); });
 }
 
 void SDLSoundSystem::SetVolume(SoundGroup group, int volume)
 {
-	m_PlayingThread.Add([this, group, volume] { m_pMixer->SetVolume(group, volume); });
+	m_Thread.Add([this, group, volume] { m_pMixer->SetVolume(group, volume); });
 }

@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <sstream>
 #include <stdexcept>
-#include <SDL_image.h>
+#include <SDL3_image/SDL_image.h>
 
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Rendering/Texture2D.h"
@@ -20,9 +20,8 @@ namespace
 	{
 		for (int y{ top }; y < top + height; ++y)
 		{
-			const auto pRow{ static_cast<const std::uint8_t*>(pSurface->pixels) + y * pSurface->pitch };
-			const Uint32 pixel{ reinterpret_cast<const Uint32*>(pRow)[x] };
-			if ((pixel & pSurface->format->Amask) != 0)
+			const auto pRow{ reinterpret_cast<const Color*>(static_cast<const std::uint8_t*>(pSurface->pixels) + y * pSurface->pitch) };
+			if (pRow[x].a != 0)
 				return false;
 		}
 		return true;
@@ -35,8 +34,8 @@ BitmapFont::BitmapFont(const std::string& fullPath)
 	if (pImage == nullptr)
 		throw std::runtime_error(std::string("Failed to load bitmap font: ") + SDL_GetError());
 
-	SDL_Surface* pSurface{ SDL_ConvertSurfaceFormat(pImage, SDL_PIXELFORMAT_RGBA32, 0) };
-	SDL_FreeSurface(pImage);
+	SDL_Surface* pSurface{ SDL_ConvertSurface(pImage, SDL_PIXELFORMAT_RGBA32) };
+	SDL_DestroySurface(pImage);
 
 	const int cellWidth{ pSurface->w / g_Columns };
 	const int cellHeight{ pSurface->h / g_Rows };
@@ -52,7 +51,7 @@ BitmapFont::BitmapFont(const std::string& fullPath)
 	m_Glyphs[0].w = cellWidth / 2; // A space has no pixels to measure
 
 	m_pTexture = std::make_unique<Texture2D>(SDL_CreateTextureFromSurface(Renderer::GetInstance().GetSDLRenderer(), pSurface));
-	SDL_FreeSurface(pSurface);
+	SDL_DestroySurface(pSurface);
 }
 
 void BitmapFont::Render(const std::string& text, const glm::vec2& position, const Color& color, int scale) const

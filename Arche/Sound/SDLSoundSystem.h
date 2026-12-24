@@ -6,8 +6,7 @@
 
 namespace arche
 {
-	// Plays everything on its own thread, so that the game never waits for a file.
-	// Music and ambience are long, so another thread loads them. All the other sounds go on in the meantime.
+	// Does everything on its own thread, so that the game never waits for a file
 	class SDLSoundSystem final : public SoundSystem
 	{
 	public:
@@ -27,8 +26,7 @@ namespace arche
 	private:
 		class Mixer;
 
-		std::unique_ptr<Mixer> m_pMixer; // Only the playing thread uses it
-		TaskThread m_PlayingThread{};
-		TaskThread m_LoadingThread{};
+		std::unique_ptr<Mixer> m_pMixer; // Only the thread uses it
+		TaskThread m_Thread{}; // The last one, so that it stops before the mixer is gone
 	};
 }

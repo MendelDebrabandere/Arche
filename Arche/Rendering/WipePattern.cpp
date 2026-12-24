@@ -1,7 +1,7 @@
 #include "Arche/Rendering/WipePattern.h"
 
 #include <stdexcept>
-#include <SDL_image.h>
+#include <SDL3_image/SDL_image.h>
 
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Rendering/Texture2D.h"
@@ -14,20 +14,20 @@ WipePattern::WipePattern(const std::string& fullPath)
 	if (!pImage)
 		throw std::runtime_error(std::string("Failed to load the wipe: ") + SDL_GetError());
 
-	SDL_Surface* pSurface{ SDL_ConvertSurfaceFormat(pImage, SDL_PIXELFORMAT_RGBA32, 0) };
-	SDL_FreeSurface(pImage);
+	SDL_Surface* pSurface{ SDL_ConvertSurface(pImage, SDL_PIXELFORMAT_RGBA32) };
+	SDL_DestroySurface(pImage);
 
 	// It is grey, so the red is just as bright as the rest
 	m_Width = pSurface->w;
 	for (int y{}; y < pSurface->h; ++y)
 	{
-		const auto pRow{ static_cast<const std::uint8_t*>(pSurface->pixels) + y * pSurface->pitch };
+		const auto pRow{ reinterpret_cast<const Color*>(static_cast<const std::uint8_t*>(pSurface->pixels) + y * pSurface->pitch) };
 		for (int x{}; x < m_Width; ++x)
-			m_Brightness.push_back(pRow[x * pSurface->format->BytesPerPixel]);
+			m_Brightness.push_back(pRow[x].r);
 	}
 
 	SDL_Texture* pCover{ SDL_CreateTexture(Renderer::GetInstance().GetSDLRenderer(), SDL_PIXELFORMAT_RGBA32, SDL_TEXTUREACCESS_STREAMING, m_Width, pSurface->h) };
-	SDL_FreeSurface(pSurface);
+	SDL_DestroySurface(pSurface);
 	SDL_SetTextureBlendMode(pCover, SDL_BLENDMODE_BLEND);
 	m_pCover = std::make_unique<Texture2D>(pCover);
 }

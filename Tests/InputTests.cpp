@@ -1,7 +1,7 @@
 #include <functional>
 #include <memory>
 #include <utility>
-#include <SDL.h>
+#include <SDL3/SDL.h>
 
 #include "Arche/Core/Platform.h"
 #include "Arche/Input/InputManager.h"
@@ -23,14 +23,54 @@ namespace
 		std::function<void()> m_Function{};
 	};
 
-	void PushKey(Uint32 type, SDL_Keycode key, Uint8 repeat = 0)
+	void PushKey(SDL_EventType type, SDL_Keycode key, bool isRepeat = false)
 	{
 		SDL_Event event{};
 		event.type = type;
-		event.key.keysym.sym = key;
-		event.key.repeat = repeat;
+		event.key.key = key;
+		event.key.repeat = isRepeat;
 		SDL_PushEvent(&event);
 	}
+
+	SDL_VirtualJoystickDesc DescribeController()
+	{
+		SDL_VirtualJoystickDesc description{};
+		SDL_INIT_INTERFACE(&description);
+		description.type = SDL_JOYSTICK_TYPE_GAMEPAD;
+		description.naxes = SDL_GAMEPAD_AXIS_COUNT;
+		description.nbuttons = SDL_GAMEPAD_BUTTON_COUNT;
+		return description;
+	}
+
+	// Connected for as long as it exists
+	class VirtualController final
+	{
+	public:
+		explicit VirtualController(const SDL_VirtualJoystickDesc& description = DescribeController())
+			: m_Id{ SDL_AttachVirtualJoystick(&description) }
+			, m_pJoystick{ SDL_OpenJoystick(m_Id) }
+		{
+			CHECK(m_pJoystick);
+		}
+
+		~VirtualController()
+		{
+			SDL_CloseJoystick(m_pJoystick);
+			SDL_DetachVirtualJoystick(m_Id);
+			InputManager::GetInstance().ProcessInput();
+		}
+
+		VirtualController(const VirtualController&) = delete;
+		VirtualController(VirtualController&&) = delete;
+		VirtualController& operator=(const VirtualController&) = delete;
+		VirtualController& operator=(VirtualController&&) = delete;
+
+		void SetButton(SDL_GamepadButton button, bool isDown) const { SDL_SetJoystickVirtualButton(m_pJoystick, button, isDown); }
+
+	private:
+		SDL_JoystickID m_Id{};
+		SDL_Joystick* m_pJoystick{};
+	};
 }
 
 TEST("A key runs its command once when it goes down, and once when it comes up")
@@ -41,13 +81,13 @@ TEST("A key runs its command once when it goes down, and once when it comes up")
 	input.AddKeyboardCommand(Key::A, InputManager::InputType::OnDown, std::make_unique<ScriptCommand>([&] { ++downCount; }));
 	input.AddKeyboardCommand(Key::A, InputManager::InputType::OnRelease, std::make_unique<ScriptCommand>([&] { ++upCount; }));
 
-	PushKey(SDL_KEYDOWN, SDLK_a);
-	PushKey(SDL_KEYDOWN, SDLK_a, 1);
-	PushKey(SDL_KEYDOWN, SDLK_b);
+	PushKey(SDL_EVENT_KEY_DOWN, SDLK_A);
+	PushKey(SDL_EVENT_KEY_DOWN, SDLK_A, true);
+	PushKey(SDL_EVENT_KEY_DOWN, SDLK_B);
 	CHECK(input.ProcessInput());
 	CHECK(downCount == 1 && upCount == 0);
 
-	PushKey(SDL_KEYUP, SDLK_a);
+	PushKey(SDL_EVENT_KEY_UP, SDLK_A);
 	CHECK(input.ProcessInput());
 	CHECK(downCount == 1 && upCount == 1);
 }
@@ -63,8 +103,8 @@ TEST("A command can remove all inputs, and then still finish")
 			count += *pAlive;
 		}));
 
-	PushKey(SDL_KEYDOWN, SDLK_a);
-	PushKey(SDL_KEYDOWN, SDLK_a);
+	PushKey(SDL_EVENT_KEY_DOWN, SDLK_A);
+	PushKey(SDL_EVENT_KEY_DOWN, SDLK_A);
 	input.ProcessInput();
 	CHECK(count == 7);
 }
@@ -85,24 +125,39 @@ TEST("A controller that is connected later runs its commands")
 	input.AddControllerCommand(Button::A, InputManager::InputType::Pressed, std::make_unique<ScriptCommand>([&] { ++holdCount; }));
 	input.AddControllerCommand(Button::A, InputManager::InputType::OnRelease, std::make_unique<ScriptCommand>([&] { ++upCount; }));
 
-	const int index{ SDL_JoystickAttachVirtual(SDL_JOYSTICK_TYPE_GAMECONTROLLER, SDL_CONTROLLER_AXIS_MAX, SDL_CONTROLLER_BUTTON_MAX, 0) };
-	CHECK(index >= 0);
-	SDL_Joystick* pJoystick{ SDL_JoystickOpen(index) };
+	const VirtualController controller{};
 	input.ProcessInput();
 
-	SDL_JoystickSetVirtualButton(pJoystick, SDL_CONTROLLER_BUTTON_A, SDL_PRESSED);
+	controller.SetButton(SDL_GAMEPAD_BUTTON_SOUTH, true);
 	input.ProcessInput();
 	input.ProcessInput();
 	CHECK(downCount == 1 && holdCount == 2 && upCount == 0);
 	CHECK(input.GetLastDevice() == InputDevice::Controller);
 
-	SDL_JoystickSetVirtualButton(pJoystick, SDL_CONTROLLER_BUTTON_A, SDL_RELEASED);
+	controller.SetButton(SDL_GAMEPAD_BUTTON_SOUTH, false);
 	input.ProcessInput();
 	CHECK(downCount == 1 && upCount == 1);
+}
 
-	SDL_JoystickClose(pJoystick);
-	SDL_JoystickDetachVirtual(index);
+TEST("A button is the one with that name on it, also when it is in another place")
+{
+	auto& input{ InputManager::GetInstance() };
+	int count{};
+	input.AddControllerCommand(Button::A, InputManager::InputType::OnDown, std::make_unique<ScriptCommand>([&] { ++count; }));
+
+	SDL_VirtualJoystickDesc description{ DescribeController() };
+	description.vendor_id = 0x057e; // Nintendo
+	description.product_id = 0x2009; // The Pro Controller of the Switch
+	const VirtualController controller{ description };
 	input.ProcessInput();
+
+	controller.SetButton(SDL_GAMEPAD_BUTTON_SOUTH, true);
+	input.ProcessInput();
+	CHECK(count == 0);
+
+	controller.SetButton(SDL_GAMEPAD_BUTTON_EAST, true);
+	input.ProcessInput();
+	CHECK(count == 1);
 }
 
 TEST("A controller rumbles, but only while the player uses it")
@@ -111,28 +166,22 @@ TEST("A controller rumbles, but only while the player uses it")
 	static Uint16 heavy{};
 	rumbleCount = 0;
 
-	SDL_VirtualJoystickDesc description{};
-	description.version = SDL_VIRTUAL_JOYSTICK_DESC_VERSION;
-	description.type = SDL_JOYSTICK_TYPE_GAMECONTROLLER;
-	description.naxes = SDL_CONTROLLER_AXIS_MAX;
-	description.nbuttons = SDL_CONTROLLER_BUTTON_MAX;
+	SDL_VirtualJoystickDesc description{ DescribeController() };
 	description.Rumble = [](void*, Uint16 newHeavy, Uint16)
 		{
 			heavy = newHeavy;
 			++rumbleCount;
-			return 0;
+			return true;
 		};
-	const int index{ SDL_JoystickAttachVirtualEx(&description) };
-	CHECK(index >= 0);
-	SDL_Joystick* pJoystick{ SDL_JoystickOpen(index) };
+	const VirtualController controller{ description };
 
 	auto& input{ InputManager::GetInstance() };
-	PushKey(SDL_KEYDOWN, SDLK_a);
+	PushKey(SDL_EVENT_KEY_DOWN, SDLK_A);
 	input.ProcessInput();
 	input.StartRumble({ .Heavy = 1.f });
 	CHECK(rumbleCount == 0);
 
-	SDL_JoystickSetVirtualButton(pJoystick, SDL_CONTROLLER_BUTTON_A, SDL_PRESSED);
+	controller.SetButton(SDL_GAMEPAD_BUTTON_SOUTH, true);
 	input.ProcessInput();
 	input.StartRumble({ .Heavy = 1.f });
 	CHECK(rumbleCount == 1 && heavy == 65535);
@@ -141,8 +190,4 @@ TEST("A controller rumbles, but only while the player uses it")
 	input.StartRumble({ .Heavy = 0.5f });
 	CHECK(rumbleCount == 1);
 	input.SetCanRumble(true);
-
-	SDL_JoystickClose(pJoystick);
-	SDL_JoystickDetachVirtual(index);
-	input.ProcessInput();
 }

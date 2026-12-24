@@ -8,8 +8,9 @@
 #include <iostream>
 #include <stdexcept>
 #include <vector>
-#include <SDL.h>
-#include <SDL_image.h>
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
+#include <SDL3_image/SDL_image.h>
 
 #include "Arche/Core/ResourceManager.h"
 #include "Arche/Core/ServiceLocator.h"
@@ -55,14 +56,14 @@ namespace
 		Engine()
 		{
 			SDL_SetMainReady();
-			SDL_SetHint(SDL_HINT_VIDEODRIVER, "dummy");
-			SDL_SetHint(SDL_HINT_AUDIODRIVER, "dummy");
+			SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+			SDL_SetHint(SDL_HINT_AUDIO_DRIVER, "dummy");
 			SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1"); // The window never has the focus
-			if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0)
+			if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
 				throw std::runtime_error(SDL_GetError());
 
 			constexpr glm::ivec2 resolution{ 160, 90 };
-			m_pWindow = SDL_CreateWindow("Tests", 0, 0, resolution.x, resolution.y, SDL_WINDOW_HIDDEN);
+			m_pWindow = SDL_CreateWindow("Tests", resolution.x, resolution.y, SDL_WINDOW_HIDDEN);
 			arche::Renderer::GetInstance().Init(m_pWindow, resolution);
 
 			std::filesystem::create_directories(GetDataFolder());
@@ -92,7 +93,7 @@ namespace
 			arche::SceneManager::GetInstance().RemoveAllScenes();
 			arche::InputManager::GetInstance().RemoveAllInputs();
 			arche::ServiceLocator::RegisterSoundSystem(nullptr);
-			SDL_FlushEvents(SDL_FIRSTEVENT, SDL_LASTEVENT);
+			SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
 
 			arche::Renderer::GetInstance().SetCameraPosition({});
 			arche::Renderer::GetInstance().Clear();
@@ -166,25 +167,26 @@ void test::WriteText(const std::string& file, const std::string& text)
 
 void test::WriteImage(const std::string& file, const glm::ivec2& size, const std::function<arche::Color(int x, int y)>& getColor)
 {
-	SDL_Surface* pSurface{ SDL_CreateRGBSurfaceWithFormat(0, size.x, size.y, 32, SDL_PIXELFORMAT_RGBA32) };
+	SDL_Surface* pSurface{ SDL_CreateSurface(size.x, size.y, SDL_PIXELFORMAT_RGBA32) };
 	for (int y{}; y < size.y; ++y)
 	{
 		for (int x{}; x < size.x; ++x)
 		{
 			const arche::Color color{ getColor(x, y) };
-			const SDL_Rect pixel{ x, y, 1, 1 };
-			SDL_FillRect(pSurface, &pixel, SDL_MapRGBA(pSurface->format, color.r, color.g, color.b, color.a));
+			SDL_WriteSurfacePixel(pSurface, x, y, color.r, color.g, color.b, color.a);
 		}
 	}
 	IMG_SavePNG(pSurface, (GetDataFolder() / file).string().c_str());
-	SDL_FreeSurface(pSurface);
+	SDL_DestroySurface(pSurface);
 }
 
 arche::Color test::GetPixel(int x, int y)
 {
 	arche::Color color{};
 	const SDL_Rect pixel{ x, y, 1, 1 };
-	SDL_RenderReadPixels(arche::Renderer::GetInstance().GetSDLRenderer(), &pixel, SDL_PIXELFORMAT_RGBA32, &color, sizeof(color));
+	SDL_Surface* pSurface{ SDL_RenderReadPixels(arche::Renderer::GetInstance().GetSDLRenderer(), &pixel) };
+	SDL_ReadSurfacePixel(pSurface, 0, 0, &color.r, &color.g, &color.b, &color.a);
+	SDL_DestroySurface(pSurface);
 	return color;
 }
 

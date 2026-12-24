@@ -1,6 +1,6 @@
 #include <stdexcept>
-#include <SDL_image.h>
-#include <SDL_ttf.h>
+#include <SDL3_image/SDL_image.h>
+#include <SDL3_ttf/SDL_ttf.h>
 #include "Arche/Core/ResourceManager.h"
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Rendering/Texture2D.h"
@@ -13,7 +13,7 @@ void ResourceManager::Init(const std::string& dataPath)
 {
 	m_dataPath = dataPath;
 
-	if (TTF_Init() != 0)
+	if (!TTF_Init())
 	{
 		throw std::runtime_error(std::string("Failed to load support for fonts: ") + SDL_GetError());
 	}

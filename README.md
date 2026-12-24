@@ -28,7 +28,7 @@ Arche is my own 2D game engine in C++20. It is small, clean, and built around th
 
 [How it works](Docs/Architecture.md) explains the main patterns and why they are there, and what the engine doesn't do.
 
-It uses SDL2 for the window, rendering, fonts and sound, plus glm. All of them are included in `3rdParty`, so there is nothing else to install.
+It uses SDL3 for the window, rendering, fonts and sound, plus glm. All of them are included in `3rdParty`, so there is nothing else to install.
 
 ## Building
 You need Windows, and Visual Studio 2026 with the "Desktop development with C++" workload for its compiler.

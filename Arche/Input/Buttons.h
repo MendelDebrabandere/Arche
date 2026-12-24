@@ -19,6 +19,7 @@ namespace arche
 	};
 
 	// The buttons of a controller, with the names of an Xbox controller. On a PlayStation controller, A is the cross.
+	// On a Nintendo controller they are the buttons with the same letters, which are in other places.
 	enum class Button
 	{
 		A, B, X, Y,

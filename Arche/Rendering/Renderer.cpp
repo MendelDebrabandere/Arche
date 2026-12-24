@@ -1,64 +1,58 @@
-#include <cstring>
+#include <cmath>
 #include <stdexcept>
 #include <string>
 #include <vector>
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Rendering/Texture2D.h"
 
-int GetOpenGLDriverIndex()
+namespace
 {
-	auto openglIndex = -1;
-	const auto driverCount = SDL_GetNumRenderDrivers();
-	for (auto i = 0; i < driverCount; i++)
+	SDL_FRect ToSDL(const arche::Rect& rect)
 	{
-		SDL_RendererInfo info;
-		if (!SDL_GetRenderDriverInfo(i, &info))
-			if (!strcmp(info.name, "opengl"))
-				openglIndex = i;
+		SDL_FRect result{};
+		const SDL_Rect pixels{ rect.x, rect.y, rect.w, rect.h };
+		SDL_RectToFRect(&pixels, &result);
+		return result;
 	}
-	return openglIndex;
 }
 
 void arche::Renderer::Init(SDL_Window* window, const glm::ivec2& resolution)
 {
 	m_window = window;
 	m_resolution = resolution;
-	m_renderer = SDL_CreateRenderer(window, GetOpenGLDriverIndex(), SDL_RENDERER_ACCELERATED);
-	if (m_renderer == nullptr) // Not every computer has OpenGL, so let SDL choose something else
-		m_renderer = SDL_CreateRenderer(window, -1, 0);
+	m_renderer = SDL_CreateRenderer(window, nullptr); // SDL knows what works best on this computer
 	if (m_renderer == nullptr)
 	{
 		throw std::runtime_error(std::string("SDL_CreateRenderer Error: ") + SDL_GetError());
 	}
 
 	// Only scale by whole numbers, so that every pixel of the game stays equally large
-	SDL_RenderSetLogicalSize(m_renderer, resolution.x, resolution.y);
-	SDL_RenderSetIntegerScale(m_renderer, SDL_TRUE);
+	SDL_SetRenderLogicalPresentation(m_renderer, resolution.x, resolution.y, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
+	SDL_SetDefaultTextureScaleMode(m_renderer, SDL_SCALEMODE_NEAREST);
 	SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
 
-	m_view = CreateScreenTexture();
+	m_view = CreateScreenTexture(SDL_BLENDMODE_NONE);
 	CreateLightTextures();
 }
 
 // At the resolution of the game, so that everything has the same pixels
-SDL_Texture* arche::Renderer::CreateScreenTexture() const
+SDL_Texture* arche::Renderer::CreateScreenTexture(std::uint32_t blendMode) const
 {
 	SDL_Texture* pTexture{ SDL_CreateTexture(m_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, m_resolution.x, m_resolution.y) };
 	if (!pTexture)
 		throw std::runtime_error(std::string("Failed to create a texture to draw on: ") + SDL_GetError());
 
+	SDL_SetTextureBlendMode(pTexture, blendMode);
 	return pTexture;
 }
 
 void arche::Renderer::CreateLightTextures()
 {
-	m_lightMap = CreateScreenTexture();
-	SDL_SetTextureBlendMode(m_lightMap, SDL_BLENDMODE_MOD);
-	m_shadowedLight = CreateScreenTexture();
-	SDL_SetTextureBlendMode(m_shadowedLight, SDL_BLENDMODE_ADD);
+	m_lightMap = CreateScreenTexture(SDL_BLENDMODE_MOD);
+	m_shadowedLight = CreateScreenTexture(SDL_BLENDMODE_ADD);
 
 	constexpr int size{ 128 };
 	std::vector<Color> pixels{};
@@ -78,7 +72,7 @@ void arche::Renderer::CreateLightTextures()
 
 	SDL_UpdateTexture(m_lightTexture, nullptr, pixels.data(), size * static_cast<int>(sizeof(Color)));
 	SDL_SetTextureBlendMode(m_lightTexture, SDL_BLENDMODE_ADD);
-	SDL_SetTextureScaleMode(m_lightTexture, SDL_ScaleModeLinear);
+	SDL_SetTextureScaleMode(m_lightTexture, SDL_SCALEMODE_LINEAR);
 }
 
 void arche::Renderer::Clear() const
@@ -118,23 +112,22 @@ void arche::Renderer::RenderTexture(const Texture2D& texture, const glm::vec2& p
 
 void arche::Renderer::RenderTexture(const Texture2D& texture, const glm::vec2& position, const Rect& source, const TextureStyle& style) const
 {
-	const glm::ivec2 topLeft{ ToScreen(position) };
-	const SDL_Rect sourcePixels{ source.x, source.y, source.w, source.h };
-	const float fullWidth{ static_cast<float>(source.w) * style.Scale };
+	const glm::vec2 topLeft{ ToScreen(position) };
+	const SDL_FRect sourcePixels{ ToSDL(source) };
+	const float fullWidth{ sourcePixels.w * style.Scale };
 	const float width{ fullWidth * style.Width };
-	const SDL_Rect target{ topLeft.x + static_cast<int>((fullWidth - width) / 2.f), topLeft.y,
-		static_cast<int>(width), static_cast<int>(static_cast<float>(source.h) * style.Scale) };
+	const SDL_FRect target{ topLeft.x + std::trunc((fullWidth - width) / 2.f), topLeft.y, std::trunc(width), std::trunc(sourcePixels.h * style.Scale) };
 
 	// Other objects can share this texture, so set these every time
 	SDL_SetTextureColorMod(texture.GetSDLTexture(), style.Tint.r, style.Tint.g, style.Tint.b);
 	SDL_SetTextureAlphaMod(texture.GetSDLTexture(), style.Tint.a);
-	SDL_RenderCopyEx(m_renderer, texture.GetSDLTexture(), &sourcePixels, &target, 0, nullptr, style.IsFlipped ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
+	SDL_RenderTextureRotated(m_renderer, texture.GetSDLTexture(), &sourcePixels, &target, 0, nullptr, style.IsFlipped ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
 }
 
 void arche::Renderer::RenderRect(const Rect& rect, const Color& color) const
 {
 	const glm::ivec2 topLeft{ ToScreen({ rect.x, rect.y }) };
-	const SDL_Rect target{ topLeft.x, topLeft.y, rect.w, rect.h };
+	const SDL_FRect target{ ToSDL({ topLeft.x, topLeft.y, rect.w, rect.h }) };
 
 	SDL_SetRenderDrawColor(m_renderer, color.r, color.g, color.b, color.a);
 	SDL_RenderFillRect(m_renderer, &target);
@@ -142,21 +135,21 @@ void arche::Renderer::RenderRect(const Rect& rect, const Color& color) const
 
 void arche::Renderer::RenderLine(const glm::ivec2& start, const glm::ivec2& end, const Color& color) const
 {
-	const glm::ivec2 from{ ToScreen(start) };
-	const glm::ivec2 to{ ToScreen(end) };
+	const glm::vec2 from{ ToScreen(start) };
+	const glm::vec2 to{ ToScreen(end) };
 
 	SDL_SetRenderDrawColor(m_renderer, color.r, color.g, color.b, color.a);
-	SDL_RenderDrawLine(m_renderer, from.x, from.y, to.x, to.y);
+	SDL_RenderLine(m_renderer, from.x, from.y, to.x, to.y);
 }
 
 void arche::Renderer::RenderLight(const glm::vec2& center, const glm::vec2& size, const Color& color) const
 {
-	const glm::ivec2 topLeft{ ToScreen(center - size / 2.f) };
-	const SDL_Rect target{ topLeft.x, topLeft.y, static_cast<int>(size.x), static_cast<int>(size.y) };
+	const glm::vec2 topLeft{ ToScreen(center - size / 2.f) };
+	const SDL_FRect target{ topLeft.x, topLeft.y, std::trunc(size.x), std::trunc(size.y) };
 
 	SDL_SetTextureColorMod(m_lightTexture, color.r, color.g, color.b);
 	SDL_SetTextureAlphaMod(m_lightTexture, color.a);
-	SDL_RenderCopy(m_renderer, m_lightTexture, nullptr, &target);
+	SDL_RenderTexture(m_renderer, m_lightTexture, nullptr, &target);
 }
 
 void arche::Renderer::RenderLight(const glm::vec2& center, const glm::vec2& size, const Color& color, const std::vector<Quad>& shadows, float shadowStrength) const
@@ -173,7 +166,7 @@ void arche::Renderer::RenderLight(const glm::vec2& center, const glm::vec2& size
 	SDL_RenderClear(m_renderer);
 	RenderLight(center, size, color);
 
-	const SDL_Color shadowColor{ 0, 0, 0, static_cast<std::uint8_t>(shadowStrength * 255.f) };
+	const SDL_FColor shadowColor{ 0.f, 0.f, 0.f, shadowStrength };
 	std::vector<SDL_Vertex> vertices{};
 	for (const Quad& quad : shadows)
 	{
@@ -186,8 +179,7 @@ void arche::Renderer::RenderLight(const glm::vec2& center, const glm::vec2& size
 	SDL_RenderGeometry(m_renderer, nullptr, vertices.data(), static_cast<int>(vertices.size()), nullptr, 0);
 
 	SDL_SetRenderTarget(m_renderer, pTarget);
-	const SDL_Rect screen{ 0, 0, m_resolution.x, m_resolution.y };
-	SDL_RenderCopy(m_renderer, m_shadowedLight, nullptr, &screen);
+	RenderScreenTexture(m_shadowedLight);
 }
 
 void arche::Renderer::BeginLighting() const
@@ -205,8 +197,13 @@ void arche::Renderer::EndLighting(const Color& ambient) const
 	SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
 
 	SDL_SetRenderTarget(m_renderer, m_isDrawingView ? m_view : nullptr);
-	const SDL_Rect screen{ 0, 0, m_resolution.x, m_resolution.y };
-	SDL_RenderCopy(m_renderer, m_lightMap, nullptr, &screen);
+	RenderScreenTexture(m_lightMap);
+}
+
+void arche::Renderer::RenderScreenTexture(SDL_Texture* pTexture) const
+{
+	const SDL_FRect screen{ ToSDL({ 0, 0, m_resolution.x, m_resolution.y }) };
+	SDL_RenderTexture(m_renderer, pTexture, nullptr, &screen);
 }
 
 void arche::Renderer::BeginView()
@@ -224,7 +221,7 @@ void arche::Renderer::EndView(const glm::vec2& center, float zoom)
 	const glm::vec2 size{ glm::vec2{ m_resolution } * zoom };
 	const glm::vec2 topLeft{ glm::vec2{ m_resolution } / 2.f - center * zoom };
 	const SDL_FRect target{ topLeft.x, topLeft.y, size.x, size.y };
-	SDL_RenderCopyF(m_renderer, m_view, nullptr, &target);
+	SDL_RenderTexture(m_renderer, m_view, nullptr, &target);
 }
 
 glm::ivec2 arche::Renderer::ToScreen(const glm::vec2& position) const
@@ -235,5 +232,5 @@ glm::ivec2 arche::Renderer::ToScreen(const glm::vec2& position) const
 
 void arche::Renderer::SetFullscreen(bool isFullscreen) const
 {
-	SDL_SetWindowFullscreen(m_window, isFullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+	SDL_SetWindowFullscreen(m_window, isFullscreen);
 }

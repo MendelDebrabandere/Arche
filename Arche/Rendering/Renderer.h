@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include <vector>
 #include <glm/vec2.hpp>
 
@@ -89,7 +90,8 @@ namespace arche
 
 	private:
 		void CreateLightTextures();
-		SDL_Texture* CreateScreenTexture() const;
+		SDL_Texture* CreateScreenTexture(std::uint32_t blendMode) const;
+		void RenderScreenTexture(SDL_Texture* pTexture) const;
 		glm::ivec2 ToScreen(const glm::vec2& position) const;
 	};
 }

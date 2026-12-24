@@ -1,4 +1,4 @@
-#include <SDL.h>
+#include <SDL3/SDL.h>
 #include "Arche/Rendering/Texture2D.h"
 
 arche::Texture2D::~Texture2D()
@@ -14,9 +14,9 @@ void arche::Texture2D::Replace(SDL_Texture* texture)
 
 glm::vec2 arche::Texture2D::GetSize() const
 {
-	SDL_Rect dst{};
-	SDL_QueryTexture(GetSDLTexture(), nullptr, nullptr, &dst.w, &dst.h);
-	return { dst.w,dst.h };
+	glm::vec2 size{};
+	SDL_GetTextureSize(m_texture, &size.x, &size.y);
+	return size;
 }
 
 SDL_Texture* arche::Texture2D::GetSDLTexture() const

@@ -1,9 +1,10 @@
 #pragma once
 #include <bitset>
+#include <cstdint>
 
 #include "Arche/Input/Buttons.h"
 
-struct _SDL_GameController;
+struct SDL_Gamepad;
 
 namespace arche
 {
@@ -20,8 +21,8 @@ namespace arche
 	class GameController final
 	{
 	public:
-		// The index is the one SDL gives to a device that was just connected
-		explicit GameController(int deviceIndex);
+		// SDL gives every device that is connected another id
+		explicit GameController(std::uint32_t id);
 		~GameController();
 		GameController(const GameController& other) = delete;
 		GameController(GameController&& other) = delete;
@@ -42,14 +43,15 @@ namespace arche
 
 		// Its buttons have shapes instead of letters
 		bool IsPlayStation() const;
-		int GetId() const;
+		std::uint32_t GetId() const;
 
 	private:
 		static constexpr size_t m_ButtonCount{ static_cast<size_t>(Button::Right) + 1 };
 
+		bool IsButtonPushed(Button button) const;
 		bool IsStickPushed(Button direction) const;
 
-		_SDL_GameController* m_pController{};
+		SDL_Gamepad* m_pController{};
 		std::bitset<m_ButtonCount> m_Buttons{};
 		std::bitset<m_ButtonCount> m_PreviousButtons{};
 	};
