@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "Arche/Core/Timer.h"
 #include "Arche/Effects/ParticleComponent.h"
 #include "Arche/Rendering/Renderer.h"
@@ -86,4 +88,45 @@ TEST("Glowing particles stay bright in the dark")
 	style.IsGlowing = true;
 	pParticles->SetStyle(style);
 	CHECK(IsColor(RenderPixel(scene, 20, 20), g_Red));
+}
+
+TEST("Confetti has all of its colors")
+{
+	Scene scene{ "test" };
+	constexpr Color blue{ 0, 0, 255, 255 };
+	const auto pParticles{ AddParticles(scene, { .Rate = 0.f, .Life = 3.f, .Area = { 20.f, 0.f }, .StartSize = 2.f, .EndSize = 2.f,
+		.EndColor = { 255, 255, 255, 255 }, .Colors = { g_Red, blue } }) };
+	pParticles->Burst(200);
+
+	int redCount{};
+	int blueCount{};
+	for (int x{ 10 }; x < 30; ++x)
+	{
+		redCount += IsColor(RenderPixel(scene, x, 20), g_Red) ? 1 : 0;
+		blueCount += IsColor(RenderPixel(scene, x, 20), blue) ? 1 : 0;
+	}
+	CHECK(redCount > 0);
+	CHECK(blueCount > 0);
+}
+
+TEST("A leaf floats from side to side")
+{
+	Scene scene{ "test" };
+	const auto pParticles{ AddParticles(scene, { .Rate = 0.f, .Life = 6.f, .Velocity = {}, .StartColor = g_Red, .EndColor = g_Red, .Sway = 5.f }) };
+	pParticles->Burst(1);
+
+	int furthestLeft{ 20 };
+	int furthestRight{ 20 };
+	for (int i{}; i < 25; ++i)
+	{
+		Play(scene, 0.1f);
+		for (int x{ 10 }; x < 30; ++x)
+		{
+			if (!IsColor(RenderPixel(scene, x, 19), g_Red)) continue;
+			furthestLeft = std::min(furthestLeft, x);
+			furthestRight = std::max(furthestRight, x);
+		}
+	}
+	CHECK(furthestLeft >= 14 && furthestLeft <= 16);
+	CHECK(furthestRight >= 23 && furthestRight <= 25);
 }

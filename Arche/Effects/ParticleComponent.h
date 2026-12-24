@@ -23,6 +23,9 @@ namespace arche
 		float EndSize{ 1.f };
 		Color StartColor{ 255, 255, 255, 255 };
 		Color EndColor{ 255, 255, 255, 0 };
+		std::vector<Color> Colors{}; // Optional, such as for confetti. Each one gets one of these, and only changes its alpha.
+
+		float Sway{}; // How many pixels they float from side to side, such as a leaf
 
 		bool IsGlowing{}; // Stays bright in the dark, such as a spark
 	};
@@ -56,10 +59,12 @@ namespace arche
 			glm::vec2 Velocity{};
 			float Age{};
 			float Life{};
+			int Look{}; // A random number, for its color and where its sway begins
 		};
 
 		void AddParticle();
 		void Render(bool isLight) const;
+		Color GetColor(const Particle& particle) const;
 		float GetRandom(float furthest);
 
 		ParticleStyle m_Style{};

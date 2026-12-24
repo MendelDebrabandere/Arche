@@ -1,5 +1,6 @@
 #include "Arche/Effects/ParticleComponent.h"
 
+#include <cmath>
 #include <glm/common.hpp>
 
 #include "Arche/Core/Timer.h"
@@ -59,14 +60,27 @@ void ParticleComponent::Render(bool isLight) const
 		const float progress{ particle.Age / particle.Life };
 		const float size{ glm::mix(m_Style.StartSize, m_Style.EndSize, progress) };
 		const int pixels{ glm::max(1, static_cast<int>(size + 0.5f)) };
-		const glm::ivec2 topLeft{ glm::floor(particle.Position - size / 2.f) };
+		constexpr float swaySpeed{ 3.f };
+		const float sway{ m_Style.Sway * std::sin(particle.Age * swaySpeed + static_cast<float>(particle.Look)) };
+		const glm::ivec2 topLeft{ glm::floor(particle.Position - size / 2.f + glm::vec2{ sway, 0.f }) };
 
 		// On the picture with the light, white means as bright as it was drawn
-		Color color{ Mix(m_Style.StartColor, m_Style.EndColor, progress) };
+		Color color{ GetColor(particle) };
 		if (isLight)
 			color = { 255, 255, 255, color.a };
 		renderer.RenderRect({ topLeft.x, topLeft.y, pixels, pixels }, color);
 	}
+}
+
+Color ParticleComponent::GetColor(const Particle& particle) const
+{
+	Color color{ Mix(m_Style.StartColor, m_Style.EndColor, particle.Age / particle.Life) };
+	if (!m_Style.Colors.empty())
+	{
+		const Color& own{ m_Style.Colors[particle.Look % m_Style.Colors.size()] };
+		color = { own.r, own.g, own.b, color.a };
+	}
+	return color;
 }
 
 void ParticleComponent::Burst(int count)
@@ -80,7 +94,7 @@ void ParticleComponent::AddParticle()
 	const glm::vec2 offset{ GetRandom(m_Style.Area.x / 2.f), GetRandom(m_Style.Area.y / 2.f) };
 	const glm::vec2 extraVelocity{ GetRandom(m_Style.Spread.x), GetRandom(m_Style.Spread.y) };
 	m_Particles.push_back({ m_pOwner->GetTransform()->GetWorldPosition() + offset, m_Style.Velocity + extraVelocity, 0.f,
-		m_Style.Life * (1.f + GetRandom(1.f / 3.f)) });
+		m_Style.Life * (1.f + GetRandom(1.f / 3.f)), std::uniform_int_distribution{ 0, 999 }(m_Random) });
 }
 
 // To both sides of 0
@@ -102,5 +116,6 @@ void ParticleComponent::DescribeProperties(PropertyList& properties)
 	properties.Add("end_size", m_Style.EndSize);
 	properties.Add("start_color", m_Style.StartColor);
 	properties.Add("end_color", m_Style.EndColor);
+	properties.Add("sway", m_Style.Sway);
 	properties.Add("glowing", m_Style.IsGlowing);
 }

@@ -16,7 +16,7 @@ Arche is my own 2D game engine in C++20. It is small, clean, and built around th
 - **Lighting**: an ambient light that can slowly change, with lamps of any color that can glow, flicker and cast shadows, and pictures with bright parts that stay bright in the dark
 - **Smooth animation**: any number can slide, pop, bounce or hop to another one, for menus, cards and whole pages. Characters can jump, and show an emote in a bubble that pops up. The choices in a conversation do this too, and its portraits breathe, hop, shake and make way for each other.
 - **Live reload**: save a picture or a conversation while the game is running, and it shows the new version right away, without losing your place
-- **Particles** for steam, sparks or dust, which can glow in the dark
+- **Particles** for steam, sparks, confetti or falling leaves, which can glow in the dark
 - **Effects**: rippling reflections in water and wet ground, shadows, rain, and screen fades that can close in any shape
 - **Movement seen from above**: walking in four directions by input or to a position, sliding along obstacles, crowds that walk around whoever stands in their way, and a signal for every footstep
 - **Physics seen from the side**: gravity, collisions with layers and a grid that only checks what is nearby, one-way platforms and overlap events, at a fixed time step
