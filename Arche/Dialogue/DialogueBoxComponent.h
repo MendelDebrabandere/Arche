@@ -40,7 +40,7 @@ namespace arche
 	 * Shows the DialogueComponent of the same object: text that types itself, portraits and choices.
 	 * A speaker without a name has no name plate, which suits a narrator.
 	 * The portraits stand behind the text box, and whoever is listening is darker and a little lower.
-	 * A portrait hops when its face changes, and the choices come in one by one.
+	 * They breathe, move along with every new face, and one makes way for the next on the same side. The choices come in one by one.
 	 * Tags in the text can give words a color and make them move, see ParseStyledText.
 	 */
 	class DialogueBoxComponent final : public Component
@@ -85,15 +85,19 @@ namespace arche
 		struct Slot
 		{
 			std::shared_ptr<DialoguePortrait> pPortrait{};
+			std::shared_ptr<DialoguePortrait> pNext{}; // Comes in once the first one has made way
 			int Expression{};
+			int NextExpression{};
 			float Slide{};
 			float Focus{}; // 1 while speaking, 0 while listening
-			Tween Hop{}; // In pixels above its place
+			PortraitMotion Motion{};
+			Tween MotionStrength{}; // From 0 to 1
 		};
 
 		void ShowLine();
 		void LayOutText();
 		void ShowPortrait(const DialogueSpeaker& speaker, const std::string& expression);
+		void UpdateSlot(Slot& slot) const;
 		// This choice, or the first one after it in this direction that isn't locked
 		void SelectChoice(int choiceIndex, int direction);
 
@@ -111,6 +115,8 @@ namespace arche
 		const DialogueSpeaker& GetSpeaker() const;
 		bool IsSpeaking(const Slot& slot) const;
 
+		// How far a portrait is away from its place
+		glm::vec2 GetPortraitOffset(const Slot& slot) const;
 		void RenderPortrait(const Slot& slot) const;
 		void RenderFace(const Slot& slot, const glm::vec2& position, const TextureStyle& style) const;
 		void RenderBox() const;
@@ -135,6 +141,9 @@ namespace arche
 		bool m_WasChoosing{};
 		Tween m_ChoiceSlide{}; // From 1, outside of the screen, to 0
 		Tween m_SelectionSlide{}; // How far the selected choice sticks out
+
+		std::string m_ShownName{};
+		Tween m_PlateSlide{}; // How far the name is below its place
 
 		Slot m_LeftSlot{};
 		Slot m_RightSlot{};

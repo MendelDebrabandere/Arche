@@ -4,6 +4,7 @@
 #include <cctype>
 #include <cmath>
 #include <stdexcept>
+#include <glm/common.hpp>
 
 #include "Arche/Core/ServiceLocator.h"
 #include "Arche/Core/Timer.h"
@@ -167,14 +168,26 @@ void DialogueBoxComponent::Update()
 	m_SelectionSlide.Update(Time::GetInstance().GetDelta());
 
 	MoveTowards(m_BoxSlide, m_pLine, g_SlideSpeed);
-	for (Slot* pSlot : { &m_LeftSlot, &m_RightSlot })
-	{
-		MoveTowards(pSlot->Slide, m_pLine && pSlot->pPortrait, g_SlideSpeed);
-		MoveTowards(pSlot->Focus, IsSpeaking(*pSlot) || IsChoosing(), g_FocusSpeed);
-		pSlot->Hop.Update(Time::GetInstance().GetDelta());
-		if (pSlot->Slide <= 0.f)
-			*pSlot = {};
-	}
+	m_PlateSlide.Update(Time::GetInstance().GetDelta());
+	UpdateSlot(m_LeftSlot);
+	UpdateSlot(m_RightSlot);
+}
+
+void DialogueBoxComponent::UpdateSlot(Slot& slot) const
+{
+	constexpr float makeWaySpeed{ 7.f };
+	const bool isMakingWay{ slot.pNext != nullptr };
+	MoveTowards(slot.Slide, m_pLine && slot.pPortrait && !isMakingWay, isMakingWay ? makeWaySpeed : g_SlideSpeed);
+	MoveTowards(slot.Focus, IsSpeaking(slot) || IsChoosing(), g_FocusSpeed);
+	slot.MotionStrength.Update(Time::GetInstance().GetDelta());
+	if (slot.Slide > 0.f) return;
+
+	// Nobody is there now, or the next one comes in
+	const auto pNext{ m_pLine ? slot.pNext : nullptr };
+	const int expression{ slot.NextExpression };
+	slot = {};
+	slot.pPortrait = pNext;
+	slot.Expression = expression;
 }
 
 void DialogueBoxComponent::ShowLine()
@@ -183,6 +196,11 @@ void DialogueBoxComponent::ShowLine()
 	ShowPage(0);
 	SelectChoice(0, 1);
 	m_Accent = GetSpeaker().Accent;
+
+	const std::string& name{ m_pDialogue->GetName(m_pLine->Speaker) };
+	if (name != m_ShownName)
+		m_PlateSlide.Start(9.f, 0.f, 0.25f, Ease::Pop);
+	m_ShownName = name;
 
 	ShowPortrait(GetSpeaker(), m_pLine->Expression);
 }
@@ -252,10 +270,20 @@ void DialogueBoxComponent::ShowPortrait(const DialogueSpeaker& speaker, const st
 	if (!pPortrait) return;
 
 	Slot& slot{ pPortrait->IsOnLeft ? m_LeftSlot : m_RightSlot };
-	if (slot.pPortrait != pPortrait)
+	if (slot.pPortrait == pPortrait)
+	{
+		slot.pNext = nullptr;
+	}
+	else if (!slot.pPortrait || !Tween::HasMotion())
 	{
 		slot.pPortrait = pPortrait;
+		slot.pNext = nullptr;
 		slot.Expression = 0;
+	}
+	else if (slot.pNext != pPortrait)
+	{
+		slot.pNext = pPortrait;
+		slot.NextExpression = 0;
 	}
 
 	if (expression.empty()) return;
@@ -265,8 +293,19 @@ void DialogueBoxComponent::ShowPortrait(const DialogueSpeaker& speaker, const st
 		throw std::runtime_error(speaker.Name + " has no expression called \"" + expression + "\"");
 
 	const int newExpression{ static_cast<int>(it - pPortrait->Expressions.begin()) };
+	if (slot.pNext)
+	{
+		slot.NextExpression = newExpression;
+		return;
+	}
+
 	if (slot.Expression != newExpression && slot.Slide > 0.f)
-		slot.Hop.Start(0.f, 4.f, 0.2f, Ease::Hop);
+	{
+		const auto itMotion{ pPortrait->Motions.find(expression) };
+		slot.Motion = itMotion == pPortrait->Motions.end() ? PortraitMotion::Hop : itMotion->second;
+		const float seconds{ slot.Motion == PortraitMotion::Sink ? 0.9f : slot.Motion == PortraitMotion::Shake ? 0.4f : 0.25f };
+		slot.MotionStrength.Start(0.f, 1.f, seconds, Ease::Hop);
+	}
 	slot.Expression = newExpression;
 }
 
@@ -397,6 +436,33 @@ void DialogueBoxComponent::Render() const
 		RenderChoices();
 }
 
+glm::vec2 DialogueBoxComponent::GetPortraitOffset(const Slot& slot) const
+{
+	const float time{ Time::GetInstance().GetTotal() };
+	constexpr float listeningDepth{ 5.f };
+	glm::vec2 offset{ 0.f, listeningDepth * (1.f - GetEased(Ease::Out, slot.Focus)) };
+
+	// Breathes, and never at the same time as the one on the other side
+	constexpr float breathSpeed{ 2.2f };
+	if (Tween::HasMotion() && std::sin(time * breathSpeed + (slot.pPortrait->IsOnLeft ? 0.f : 2.f)) > 0.f)
+		offset.y += 1.f;
+
+	const float strength{ slot.MotionStrength.Get() };
+	switch (slot.Motion)
+	{
+	case PortraitMotion::Shake:
+		offset.x += 3.f * strength * std::sin(time * 55.f);
+		break;
+	case PortraitMotion::Sink:
+		offset.y += 6.f * strength;
+		break;
+	default:
+		offset.y -= 6.f * strength;
+		break;
+	}
+	return glm::round(offset);
+}
+
 void DialogueBoxComponent::RenderPortrait(const Slot& slot) const
 {
 	if (!slot.pPortrait) return;
@@ -407,9 +473,8 @@ void DialogueBoxComponent::RenderPortrait(const Slot& slot) const
 	const glm::ivec2& screen{ Renderer::GetInstance().GetResolution() };
 	const float hidden{ static_cast<float>(size.x) * (1.f - GetEased(Ease::Out, slot.Slide)) };
 	const float focus{ GetEased(Ease::Out, slot.Focus) };
-	constexpr float listeningDepth{ 5.f };
-	const glm::vec2 position{ portrait.IsOnLeft ? -hidden : static_cast<float>(screen.x - size.x) + hidden,
-							static_cast<float>(screen.y - size.y) + std::round(listeningDepth * (1.f - focus) - slot.Hop.Get()) };
+	const glm::vec2 position{ glm::vec2{ portrait.IsOnLeft ? -hidden : static_cast<float>(screen.x - size.x) + hidden, screen.y - size.y }
+							+ GetPortraitOffset(slot) };
 
 	// Dim whoever is listening
 	constexpr float listeningBrightness{ 140.f };
@@ -520,7 +585,7 @@ void DialogueBoxComponent::RenderNamePlate(const Rect& box, const DialogueSpeake
 	const bool isOnRight{ speaker.pPortrait && !speaker.pPortrait->IsOnLeft };
 	const int x{ isOnRight ? box.x + box.w - g_Margin - width - height / 3 : box.x + g_Margin };
 
-	const Rect plate{ x, box.y - 9, width, height };
+	const Rect plate{ x, box.y - 9 + static_cast<int>(std::round(m_PlateSlide.Get())), width, height };
 	RenderSlantedRect({ plate.x - 1, plate.y - 1, plate.w + 2, plate.h + 2 }, m_Style.Box.Outline);
 	RenderSlantedRect(plate, speaker.Accent);
 	font.Render(name, { plate.x + 10, plate.y + 4 }, m_Style.Name);

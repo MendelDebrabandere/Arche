@@ -38,6 +38,7 @@ namespace arche
 
 		// For players who don't want things to move. Then every tween is at its end right away.
 		static void SetHasMotion(bool hasMotion) { s_HasMotion = hasMotion; }
+		static bool HasMotion() { return s_HasMotion; }
 
 	private:
 		inline static bool s_HasMotion{ true };

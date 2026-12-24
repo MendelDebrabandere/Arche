@@ -6,6 +6,7 @@
 #include "Arche/Core/Timer.h"
 #include "Arche/Dialogue/DialogueBoxComponent.h"
 #include "Arche/Dialogue/DialogueComponent.h"
+#include "Arche/Rendering/Renderer.h"
 #include "Arche/Scene/Scene.h"
 #include "Test.h"
 
@@ -463,4 +464,61 @@ TEST("An automatic dialogue box goes on by itself")
 	CHECK(talk.Listen() == "Two");
 	ListenFor(talk, 2.f);
 	CHECK(talk.Listen().empty());
+}
+
+TEST("A portrait makes way for the next one on the same side, and shakes for a shock")
+{
+	constexpr Color red{ 255, 0, 0, 255 };
+	constexpr Color blue{ 0, 0, 255, 255 };
+	const auto createPortrait = [](const std::string& file, const Color& color)
+		{
+			WriteImage(file, { 90, 60 }, [&color](int, int) { return color; });
+			const auto pPortrait{ std::make_shared<DialoguePortrait>() };
+			pPortrait->pFaces = ResourceManager::GetInstance().LoadTexture(file);
+			pPortrait->Expressions = { "calm", "shocked" };
+			pPortrait->Motions = { { "shocked", PortraitMotion::Shake } };
+			pPortrait->IsOnLeft = true;
+			return pPortrait;
+		};
+
+	Conversation talk{ "# a\nA: Hello\nB: Hi\nB (shocked): Oh!" };
+	talk.pDialogue->AddSpeaker("A", { .pPortrait = createPortrait("red.png", red) });
+	talk.pDialogue->AddSpeaker("B", { .pPortrait = createPortrait("blue.png", blue) });
+	const auto pBox{ AddBox(talk) };
+	const int y{ Renderer::GetInstance().GetResolution().y - 4 };
+	const auto renderPixel = [&talk, y](int x)
+		{
+			Renderer::GetInstance().Clear();
+			talk.TestScene.Render();
+			return GetPixel(x, y);
+		};
+	const auto goOn = [&talk, pBox]
+		{
+			pBox->Confirm();
+			pBox->Confirm();
+			talk.Listen();
+		};
+
+	talk.pDialogue->Start("a");
+	ListenFor(talk, 1.f);
+	CHECK(IsColor(renderPixel(4), red));
+
+	// Red goes first, and then blue comes in
+	goOn();
+	ListenFor(talk, 0.05f);
+	const Color leaving{ renderPixel(4) }; // A bit darker, because it isn't speaking
+	CHECK(leaving.r > 100 && leaving.b == 0);
+	ListenFor(talk, 1.f);
+	CHECK(IsColor(renderPixel(4), blue));
+
+	goOn();
+	int moved{};
+	for (int i{}; i < 40; ++i)
+	{
+		ListenFor(talk, 0.01f);
+		moved += IsColor(renderPixel(0), blue) ? 0 : 1;
+	}
+	CHECK(moved > 0);
+	ListenFor(talk, 0.5f);
+	CHECK(IsColor(renderPixel(0), blue));
 }
