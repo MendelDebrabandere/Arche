@@ -3,6 +3,7 @@
 #include "Arche/Core/Timer.h"
 #include "Arche/Movement/CrowdWalkerComponent.h"
 #include "Arche/Movement/GlideComponent.h"
+#include "Arche/Movement/HopComponent.h"
 #include "Arche/Movement/SwingComponent.h"
 #include "Arche/Movement/WalkComponent.h"
 #include "Arche/Rendering/SpriteComponent.h"
@@ -97,6 +98,25 @@ TEST("Something that swings goes there and comes back")
 	CHECK(IsNear(GetPosition(pSwing), { 110.f, 0.f }, 0.2f));
 	Play(scene, 1.f);
 	CHECK(IsNear(GetPosition(pSwing), { 10.f, 0.f }, 0.2f));
+}
+
+TEST("Someone who jumps comes back to the ground")
+{
+	Scene scene{ "test" };
+	GameObject* pJumper{ AddWalker(scene, { 20.f, 20.f })->GetOwner() };
+	const auto pSprite{ pJumper->GetComponent<SpriteComponent>() };
+	pSprite->SetRenderOffset({ -4.f, -8.f });
+	const auto pHop{ pJumper->AddComponent<HopComponent>() };
+
+	pHop->Hop(6.f, 0.2f);
+	Play(scene, 0.095f);
+	CHECK(IsNear(pSprite->GetRenderOffset(), { -4.f, -14.f }));
+	CHECK(IsNear(GetPosition(pHop), { 20.f, 20.f }));
+
+	// Another jump in the air doesn't change where the ground is
+	pHop->Hop(6.f, 0.2f);
+	Play(scene, 0.3f);
+	CHECK(IsNear(pSprite->GetRenderOffset(), { -4.f, -8.f }));
 }
 
 TEST("Someone who walks stays inside the bounds")
