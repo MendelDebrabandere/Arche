@@ -42,6 +42,9 @@
     <ClInclude Include="Effects\ParticleComponent.h">
       <Filter>Effects</Filter>
     </ClInclude>
+    <ClInclude Include="Effects\EmoteComponent.h">
+      <Filter>Effects</Filter>
+    </ClInclude>
     <ClInclude Include="Rendering\TileMapComponent.h">
       <Filter>Rendering</Filter>
     </ClInclude>
@@ -247,6 +250,9 @@
       <Filter>Scene</Filter>
     </ClCompile>
     <ClCompile Include="Effects\ParticleComponent.cpp">
+      <Filter>Effects</Filter>
+    </ClCompile>
+    <ClCompile Include="Effects\EmoteComponent.cpp">
       <Filter>Effects</Filter>
     </ClCompile>
     <ClCompile Include="Rendering\TileMapComponent.cpp">

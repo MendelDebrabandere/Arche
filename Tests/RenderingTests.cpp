@@ -5,6 +5,7 @@
 
 #include "Arche/Core/ResourceManager.h"
 #include "Arche/Core/Timer.h"
+#include "Arche/Effects/EmoteComponent.h"
 #include "Arche/Effects/FadeComponent.h"
 #include "Arche/Effects/LightComponent.h"
 #include "Arche/Physics/ColliderComponent.h"
@@ -482,4 +483,40 @@ TEST("A lamp with shadows doesn't shine through a wall, and other lamps still li
 	// Someone who carries the lamp isn't in the way of it
 	pLight->GetOwner()->GetTransform()->SetLocalPosition(52.f, 45.f);
 	CHECK(render(40, 45) > 100);
+}
+
+TEST("An emote pops up above someone, and goes away again")
+{
+	Scene scene{ "test" };
+	// The first one is red, and the second one is blue
+	WriteImage("emotes.png", { 16, 8 }, [](int x, int) { return x < 8 ? Color{ 255, 0, 0, 255 } : Color{ 0, 0, 255, 255 }; });
+	GameObject* pObject{ scene.CreateGameObject() };
+	pObject->GetTransform()->SetLocalPosition(20.f, 30.f);
+	const auto pEmote{ pObject->AddComponent<EmoteComponent>() };
+	pEmote->SetHeight(10.f);
+	pEmote->SetTexture("emotes.png", 2);
+
+	const auto renderPixel = [&scene]
+		{
+			Renderer::GetInstance().SetBackgroundColor({ 0, 0, 0, 255 });
+			Renderer::GetInstance().Clear();
+			scene.Render();
+			return GetPixel(20, 16);
+		};
+	const auto play = [&scene](float seconds)
+		{
+			for (float time{}; time < seconds; time += 0.01f)
+			{
+				Time::GetInstance().Advance(0.01f);
+				scene.Update();
+			}
+		};
+
+	CHECK(IsColor(renderPixel(), { 0, 0, 0, 255 }));
+	pEmote->Show(1, 1.f);
+	play(0.5f);
+	CHECK(IsColor(renderPixel(), { 0, 0, 255, 255 }));
+	play(0.6f);
+	CHECK(!pEmote->IsShown());
+	CHECK(IsColor(renderPixel(), { 0, 0, 0, 255 }));
 }

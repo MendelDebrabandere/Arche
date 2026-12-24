@@ -211,6 +211,7 @@
   <ItemGroup>
     <ClInclude Include="Scene\Camera.h" />
     <ClInclude Include="Effects\ParticleComponent.h" />
+    <ClInclude Include="Effects\EmoteComponent.h" />
     <ClInclude Include="Rendering\TileMapComponent.h" />
     <ClInclude Include="Scene\SceneFile.h" />
     <ClInclude Include="Scene\ComponentRegistry.h" />
@@ -282,6 +283,7 @@
   <ItemGroup>
     <ClCompile Include="Scene\Camera.cpp" />
     <ClCompile Include="Effects\ParticleComponent.cpp" />
+    <ClCompile Include="Effects\EmoteComponent.cpp" />
     <ClCompile Include="Rendering\TileMapComponent.cpp" />
     <ClCompile Include="Scene\SceneFile.cpp" />
     <ClCompile Include="Scene\ComponentRegistry.cpp" />
