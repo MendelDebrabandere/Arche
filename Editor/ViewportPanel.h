@@ -8,6 +8,7 @@
 namespace tyche
 {
 	class GameObject;
+	class Scene;
 	class SceneEditor;
 
 	/**
@@ -57,6 +58,8 @@ namespace tyche
 		void MoveCamera(const glm::vec2& corner);
 		void HandleMouse(SceneEditor& editor, const glm::vec2& corner);
 		void HandleKeys(const SceneEditor& editor);
+		void ShowMarkers(const glm::vec2& corner) const;
+		GameObject* FindObject(const Scene& scene, const glm::vec2& mouse) const;
 		void DragObject(SceneEditor& editor, const glm::vec2& mouse) const;
 		void ShowSelection(const SceneEditor& editor, const glm::vec2& corner) const;
 		void FocusOn(const GameObject& object);

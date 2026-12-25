@@ -3,7 +3,10 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <ranges>
+#include <string>
 #include <glm/common.hpp>
+#include <glm/geometric.hpp>
 #include <imgui.h>
 
 #include "Tyche/Rendering/Renderer.h"
@@ -11,6 +14,7 @@
 #include "Tyche/Scene/Scene.h"
 #include "Tyche/Scene/SceneManager.h"
 #include "Editor/ImGuiLayer.h"
+#include "Editor/Labels.h"
 #include "Editor/Picking.h"
 #include "Editor/SceneEditor.h"
 
@@ -22,11 +26,14 @@ namespace
 	constexpr std::array g_Zooms{ 0.25f, 0.5f, 0.75f, 1.f, 1.5f, 2.f, 3.f, 4.f, 6.f, 8.f };
 
 	constexpr ImU32 g_SelectionColor{ IM_COL32(255, 170, 30, 255) };
+	constexpr ImU32 g_MarkerColor{ IM_COL32(255, 255, 255, 255) };
+	constexpr ImU32 g_OutlineColor{ IM_COL32(20, 20, 20, 255) };
 	constexpr ImU32 g_XColor{ IM_COL32(230, 60, 50, 255) };
 	constexpr ImU32 g_YColor{ IM_COL32(120, 200, 40, 255) };
 
 	// In the size of the text, so that it fits every screen
 	float GetArrowLength() { return ImGui::GetFontSize() * 4.f; }
+	float GetMarkerSize() { return ImGui::GetFontSize() * 0.5f; }
 
 	ImVec2 ToImGui(const glm::vec2& value) { return { value.x, value.y }; }
 	glm::vec2 FromImGui(const ImVec2& value) { return { value.x, value.y }; }
@@ -67,6 +74,7 @@ void ViewportPanel::Show(SceneEditor& editor)
 			MoveCamera(corner);
 			HandleMouse(editor, corner);
 			HandleKeys(editor);
+			ShowMarkers(corner);
 			ShowSelection(editor, corner);
 		}
 	}
@@ -177,13 +185,13 @@ void ViewportPanel::HandleMouse(SceneEditor& editor, const glm::vec2& corner)
 				axes = { 1.f, 0.f };
 			else if (IsOnArrow(mouse * m_Scale, start, { 0.f, 1.f }))
 				axes = { 0.f, 1.f };
-			else if (FindObjectAt(*pScene, mouse) == pSelected)
+			else if (FindObject(*pScene, mouse) == pSelected)
 				axes = { 1.f, 1.f };
 		}
 
 		// The first click only selects. Otherwise the ground would move whenever someone clicks next to a flower.
 		if (axes == glm::vec2{})
-			editor.Select(FindObjectAt(*pScene, mouse));
+			editor.Select(FindObject(*pScene, mouse));
 		else
 			m_Drag = { axes, mouse, pSelected->GetTransform()->GetLocalPosition() };
 	}
@@ -192,6 +200,43 @@ void ViewportPanel::HandleMouse(SceneEditor& editor, const glm::vec2& corner)
 		m_Drag.reset();
 	if (m_Drag && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
 		DragObject(editor, mouse);
+}
+
+// Something that can't be seen in the game still needs a spot to click on
+void ViewportPanel::ShowMarkers(const glm::vec2& corner) const
+{
+	const Scene* pScene{ SceneManager::GetInstance().GetActiveScene() };
+	if (!pScene) return;
+
+	const float size{ GetMarkerSize() };
+	const glm::vec2 end{ corner + glm::vec2{ m_Resolution } * m_Scale };
+	ImDrawList* pDrawList{ ImGui::GetWindowDrawList() };
+	pDrawList->PushClipRect(ToImGui(corner), ToImGui(end), true);
+	for (const GameObject* pMarker : GetMarkers(*pScene))
+	{
+		const glm::vec2 position{ corner + WorldToScreen(*pMarker, pMarker->GetTransform()->GetWorldPosition()) * m_Scale };
+		pDrawList->AddNgonFilled(ToImGui(position), size, g_OutlineColor, 4);
+		pDrawList->AddNgonFilled(ToImGui(position), size * 0.6f, g_MarkerColor, 4);
+
+		const std::string label{ GetLabel(*pMarker) };
+		const glm::vec2 textSize{ FromImGui(ImGui::CalcTextSize(label.c_str())) };
+		const glm::vec2 text{ glm::round(position - glm::vec2{ textSize.x / 2.f, size + textSize.y }) };
+		pDrawList->AddText(ToImGui(text + 1.f), g_OutlineColor, label.c_str());
+		pDrawList->AddText(ToImGui(text), g_MarkerColor, label.c_str());
+	}
+	pDrawList->PopClipRect();
+}
+
+// The markers are drawn on top of everything, so they come first
+GameObject* ViewportPanel::FindObject(const Scene& scene, const glm::vec2& mouse) const
+{
+	for (GameObject* pMarker : GetMarkers(scene) | std::views::reverse)
+	{
+		const glm::vec2 position{ WorldToScreen(*pMarker, pMarker->GetTransform()->GetWorldPosition()) };
+		if (glm::distance(position, mouse) * m_Scale <= GetMarkerSize())
+			return pMarker;
+	}
+	return FindObjectAt(scene, mouse);
 }
 
 void ViewportPanel::DragObject(SceneEditor& editor, const glm::vec2& mouse) const

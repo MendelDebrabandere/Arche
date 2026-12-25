@@ -151,7 +151,7 @@ Give the editor the `Data` folder of the source code instead of a copy next to t
 | Ctrl+S | Save |
 | Alt+P | Play, stop |
 
-While editing, there is only what the scene file has, as it is when the game starts. During Play, the Outliner also shows what the game makes in code, in gray.
+While editing, there is only what the scene file has, as it is when the game starts. During Play, the Outliner also shows what the game makes in code, in gray. For what happens later at a certain spot, add a marker: a place with a name, which the code of the game can find.
 
 ## Writing dialogue
 A conversation is a text file. The game adds its own speakers and commands, and the engine tells you which line is wrong if there is a mistake.

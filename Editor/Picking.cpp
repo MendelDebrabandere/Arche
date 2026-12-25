@@ -28,6 +28,15 @@ namespace
 			AddFamily(total, *pChild);
 	}
 
+	void AddMarkers(std::vector<GameObject*>& markers, GameObject& object)
+	{
+		if (GetWorldArea(object)) return;
+
+		markers.push_back(&object);
+		for (const auto& pChild : object.GetChildren())
+			AddMarkers(markers, *pChild);
+	}
+
 	// Children are drawn after their parent, so they are in front of it
 	GameObject* FindInFamily(GameObject& object, const glm::vec2& screenPosition)
 	{
@@ -82,6 +91,14 @@ std::optional<FloatRect> tyche::GetScreenArea(const GameObject& object)
 	const glm::vec2 topLeft{ WorldToScreen(object, { area->x, area->y }) };
 	const glm::vec2 size{ WorldToScreen(object, { area->x + area->w, area->y + area->h }) - topLeft };
 	return FloatRect{ topLeft.x, topLeft.y, size.x, size.y };
+}
+
+std::vector<GameObject*> tyche::GetMarkers(const Scene& scene)
+{
+	std::vector<GameObject*> markers{};
+	for (const auto& pObject : scene.GetAllObjects())
+		AddMarkers(markers, *pObject);
+	return markers;
 }
 
 GameObject* tyche::FindObjectAt(const Scene& scene, const glm::vec2& screenPosition)

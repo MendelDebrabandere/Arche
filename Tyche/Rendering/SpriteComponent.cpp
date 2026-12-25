@@ -93,6 +93,8 @@ void SpriteComponent::ShowFrame(int index)
 
 std::optional<FloatRect> SpriteComponent::GetWorldArea() const
 {
+	if (!m_pTexture) return std::nullopt;
+
 	const glm::vec2 position{ m_pOwner->GetTransform()->GetWorldPosition() + m_RenderOffset };
 	const glm::vec2 size{ GetSize() };
 	return FloatRect{ position.x, position.y, size.x, size.y };

@@ -143,7 +143,9 @@ void SceneEditor::Add(const std::string& name, const std::string& component, con
 	const auto it{ m_Files.find(ResourceManager::GetInstance().GetFullPath(m_File)) };
 	if (m_IsLocked || it == m_Files.end()) return;
 
-	std::vector<std::string> lines{ "object " + name, "\tposition " + ToText(position), "\tlayer World", "\tcomponent " + component };
+	std::vector<std::string> lines{ "object " + name, "\tposition " + ToText(position), "\tlayer World" };
+	if (!component.empty())
+		lines.push_back("\tcomponent " + component);
 	for (const auto& [property, value] : properties)
 		lines.push_back("\t\t" + property + " " + value);
 	Try([&] { AddBlock(it->second.CreateObject(lines)); });

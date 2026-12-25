@@ -249,6 +249,11 @@ void Editor::ShowAddMenu()
 {
 	if (!ImGui::BeginPopup(g_AddMenu)) return;
 
+	// Only a place with a name, for the code of the game to find
+	if (ImGui::MenuItem("Marker"))
+		m_Scene.Add("marker", "", {}, m_Viewport.GetCenter());
+	ImGui::Separator();
+
 	// Each of them starts with one component, and the Details panel has the rest
 	ImGui::TextDisabled("Object with");
 	for (const auto& [component, create] : ComponentRegistry::GetInstance().GetAll())

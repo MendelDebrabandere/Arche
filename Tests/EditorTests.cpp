@@ -296,6 +296,20 @@ TEST("Objects can be added, copied and deleted, and all of that can be undone")
 	SceneManager::GetInstance().RemoveAllScenes();
 }
 
+TEST("What can't be seen has a marker, unless it belongs to something that can")
+{
+	Scene scene{ "test" };
+	GameObject* pSpot{ scene.CreateGameObject() };
+	scene.CreateGameObject()->SetParent(pSpot);
+	WriteImage("block.png", { 10, 10 }, [](int, int) { return Color{ 255, 0, 0, 255 }; });
+	GameObject* pBlock{ scene.CreateGameObject() };
+	pBlock->AddComponent<SpriteComponent>()->SetTexture("block.png");
+	scene.CreateGameObject()->SetParent(pBlock);
+
+	const std::vector<GameObject*> pMarkers{ GetMarkers(scene) };
+	CHECK(pMarkers.size() == 2 && pMarkers[0] == pSpot && pMarkers[1]->GetParent() == pSpot);
+}
+
 TEST("What another program changed shows up when nothing here is unsaved")
 {
 	WriteScene(g_SceneText);

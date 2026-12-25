@@ -336,6 +336,11 @@ object fern
 		first_frame 8
 		frame_count 1
 
+// Where Fern walks to start the machine. Only a place, so nothing shows in the game.
+object machine_side
+	position 594 152
+	layer World
+
 object ladybug
 	position 240 146
 	layer World

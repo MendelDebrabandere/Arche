@@ -51,7 +51,7 @@ namespace tyche
 		void Change(const GameObject& object, const std::string& component, const std::string& property, const std::string& value);
 		void EndStep() { m_History.EndStep(); }
 
-		// A new object with one component, which becomes selected. The properties are for the component.
+		// A new object with one component or none, which becomes selected. The properties are for the component.
 		void Add(const std::string& name, const std::string& component, const std::map<std::string, std::string>& properties, const glm::vec2& position);
 		// These work on the selected object
 		bool CanChangeSelected() const { return GetSelected() && CanEdit(*GetSelected()); }

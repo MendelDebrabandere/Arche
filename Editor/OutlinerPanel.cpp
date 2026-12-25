@@ -69,8 +69,8 @@ void OutlinerPanel::ShowObject(SceneEditor& editor, GameObject& object)
 		ImGui::SetScrollHereY();
 
 	ImGui::TableNextColumn();
-	if (!object.GetComponents().empty())
-		ImGui::TextUnformatted(GetLabel(*object.GetComponents().back()).c_str()); // The last one says the most about it
+	const bool isMarker{ object.GetComponents().size() == 1 }; // Everything has a Transform
+	ImGui::TextUnformatted(isMarker ? "Marker" : GetLabel(*object.GetComponents().back()).c_str()); // The last one says the most about it
 	ImGui::PopStyleColor();
 
 	if (!isOpen) return;

@@ -111,9 +111,8 @@ void Garden::AddPeople()
 	pInteraction->Setup(m_pPlayer->GetOwner(), 26.f, [this] { return IsBusy(); }, [this] { Talk(); });
 	m_pInteractions.push_back(pInteraction);
 
-	const glm::vec2 nextToMachine{ -10.f, 54.f };
 	m_Spots["home"] = m_pFern->GetOwner()->GetTransform()->GetWorldPosition();
-	m_Spots["machine"] = m_pScene->Find("machine")->GetTransform()->GetWorldPosition() + nextToMachine;
+	m_Spots["machine"] = m_pScene->Find("machine_side")->GetTransform()->GetWorldPosition();
 }
 
 void Garden::AddLadybugs()
