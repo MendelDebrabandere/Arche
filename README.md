@@ -40,6 +40,8 @@ In CLion:
 2. In Settings | Build, Execution, Deployment | CMake, turn on "Enable profile" for the preset `x64-debug`, and turn it off for the profile "Debug" that CLion makes by itself. You only do this once.
 3. Pick `x64-debug` and `Example` at the top, and hit Run.
 
+The x86 presets need a toolchain of their own. In Settings | Build, Execution, Deployment | Toolchains, copy "Visual Studio", name the copy `Visual Studio x86`, and set its architecture to `x86`. Then enable `x86-debug` and `x86-release` like the other one.
+
 Visual Studio can open the same folder. From a command line, use the "x64 Native Tools Command Prompt" of Visual Studio:
 
 ```
