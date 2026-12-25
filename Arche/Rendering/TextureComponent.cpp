@@ -34,6 +34,15 @@ glm::vec2 TextureComponent::GetTextureSize() const
 	return m_pTexture->GetSize();
 }
 
+std::optional<FloatRect> TextureComponent::GetWorldArea() const
+{
+	if (!m_pTexture) return std::nullopt;
+
+	const glm::vec2 position{ m_pOwner->GetTransform()->GetWorldPosition() };
+	const glm::vec2 size{ GetTextureSize() };
+	return FloatRect{ position.x, position.y, size.x, size.y };
+}
+
 void TextureComponent::DescribeProperties(PropertyList& properties)
 {
 	const std::string file{ m_pTexture ? m_pTexture->GetFile() : "" };

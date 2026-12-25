@@ -19,6 +19,8 @@ target_link_libraries(Example PRIVATE ExampleGame)
 
 arche_add_program(ExampleEditor EditorMain.cpp)
 target_link_libraries(ExampleEditor PRIVATE ExampleGame Arche::Editor)
+# The editor changes the files in the source code. The copies next to the programs get those changes with the next build.
+target_compile_definitions(ExampleEditor PRIVATE EXAMPLE_DATA="${CMAKE_CURRENT_SOURCE_DIR}/Data/")
 
 # Both programs look for the data next to them
 file(GLOB_RECURSE data CONFIGURE_DEPENDS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} Data/*)

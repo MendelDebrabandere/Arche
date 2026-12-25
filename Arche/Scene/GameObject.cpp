@@ -2,11 +2,27 @@
 #include "Arche/Scene/Component.h"
 #include "Arche/Scene/GameObject.h"
 #include "Arche/Scene/GameObjectHandle.h"
+#include "Arche/Scene/PropertyList.h"
 #include "Arche/Scene/Scene.h"
 
 #include <algorithm>
+#include <stdexcept>
 
 using namespace arche;
+
+namespace
+{
+	const std::vector<std::string> g_LayerNames{ "Background", "World", "Foreground", "Interface" };
+
+	RenderLayer FindLayer(const std::string& name)
+	{
+		const auto it{ std::ranges::find(g_LayerNames, name) };
+		if (it == g_LayerNames.end())
+			throw std::runtime_error("there is no layer called " + name);
+
+		return static_cast<RenderLayer>(it - g_LayerNames.begin());
+	}
+}
 
 GameObjectHandle::GameObjectHandle(GameObject* pObject)
 {
@@ -178,4 +194,12 @@ GameObject* GameObject::CreateGameObject()
 	m_pChildren.push_back(std::move(pGameObject));
 
 	return pGameObjectPtr;
+}
+
+void GameObject::DescribeProperties(PropertyList& properties)
+{
+	properties.Add("position", m_pTransform->GetLocalPosition(), [this](const glm::vec2& position) { m_pTransform->SetLocalPosition(position); });
+	properties.AddChoice("layer", g_LayerNames.at(static_cast<size_t>(m_RenderLayer)), g_LayerNames, [this](const std::string& name) { SetRenderLayer(FindLayer(name)); });
+	properties.Add("scroll_factor", m_ScrollFactor);
+	properties.Add("visible", m_IsVisible);
 }

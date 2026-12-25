@@ -1,7 +1,5 @@
 #include "Arche/Scene/SceneFile.h"
 
-#include <algorithm>
-#include <array>
 #include <fstream>
 #include <stdexcept>
 #include <string>
@@ -23,17 +21,6 @@ namespace
 		std::string Text{}; // Everything after the name
 	};
 
-	const std::array<std::string, 4> g_LayerNames{ "Background", "World", "Foreground", "Interface" };
-
-	void SetLayer(GameObject& object, const std::string& name)
-	{
-		const auto it{ std::ranges::find(g_LayerNames, name) };
-		if (it == g_LayerNames.end())
-			throw std::runtime_error("there is no layer called " + name);
-
-		object.SetRenderLayer(static_cast<RenderLayer>(it - g_LayerNames.begin()));
-	}
-
 	PropertyList Describe(Scene& scene)
 	{
 		PropertyList properties{};
@@ -41,20 +28,14 @@ namespace
 		return properties;
 	}
 
-	PropertyList Describe(GameObject& object)
-	{
-		PropertyList properties{};
-		properties.Add("position", object.GetTransform()->GetLocalPosition(), [&object](const glm::vec2& position) { object.GetTransform()->SetLocalPosition(position); });
-		properties.Add("layer", g_LayerNames.at(static_cast<size_t>(object.GetRenderLayer())), [&object](const std::string& name) { SetLayer(object, name); });
-		properties.Add("scroll_factor", object.GetScrollFactor(), [&object](float factor) { object.SetScrollFactor(factor); });
-		properties.Add("visible", object.IsVisible(), [&object](bool isVisible) { object.SetVisible(isVisible); });
-		return properties;
-	}
+	std::function<void(Scene&, const std::filesystem::path&)> g_LoadListener{};
 
-	PropertyList Describe(Component& component)
+	// An object or a component
+	template <typename T>
+	PropertyList Describe(T& described)
 	{
 		PropertyList properties{};
-		component.DescribeProperties(properties);
+		described.DescribeProperties(properties);
 		return properties;
 	}
 
@@ -107,6 +88,7 @@ namespace
 		void ReadObject(GameObject& object, const Line& objectLine)
 		{
 			object.SetName(objectLine.Text);
+			object.SetSource({ m_Path, m_ObjectCount++ });
 
 			const PropertyList properties{ Describe(object) };
 			while (HasLine(objectLine.Depth + 1))
@@ -169,6 +151,7 @@ namespace
 		std::filesystem::path m_Path{};
 		std::vector<Line> m_Lines{};
 		size_t m_Next{};
+		size_t m_ObjectCount{};
 	};
 
 	class Writer final
@@ -237,6 +220,13 @@ namespace
 void arche::LoadScene(Scene& scene, const std::filesystem::path& file)
 {
 	Reader{ file }.Read(scene);
+	if (g_LoadListener)
+		g_LoadListener(scene, file);
+}
+
+void arche::SetSceneLoadListener(const std::function<void(Scene& scene, const std::filesystem::path& file)>& listener)
+{
+	g_LoadListener = listener;
 }
 
 void arche::SaveScene(const Scene& scene, const std::filesystem::path& file)

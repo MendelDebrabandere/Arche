@@ -50,6 +50,7 @@ Garden::Garden(const std::function<void()>& onLeave)
 
 	// Added last, because it covers everything
 	GameObject* pTransition{ m_pScene->CreateGameObject() };
+	pTransition->SetName("transition");
 	pTransition->SetRenderLayer(RenderLayer::Interface);
 	m_pTransition = pTransition->AddComponent<TransitionComponent>();
 
@@ -145,6 +146,7 @@ void Garden::AddHatch(const std::function<void()>& onLeave)
 void Garden::AddWeather()
 {
 	GameObject* pRain{ m_pScene->CreateGameObject() };
+	pRain->SetName("rain");
 	pRain->SetRenderLayer(RenderLayer::Foreground);
 	m_pRain = pRain->AddComponent<RainComponent>();
 }
@@ -152,6 +154,7 @@ void Garden::AddWeather()
 void Garden::AddDialogue()
 {
 	GameObject* pObject{ m_pScene->CreateGameObject() };
+	pObject->SetName("dialogue");
 	pObject->SetRenderLayer(RenderLayer::Interface);
 	m_pDialogue = pObject->AddComponent<DialogueComponent>();
 
@@ -165,7 +168,9 @@ void Garden::AddDialogue()
 	AddCommands();
 	m_pDialogue->SetScript(DialogueScript{ { ResourceManager::GetInstance().GetFullPath("garden.txt") } });
 	m_pDialogue->Start("start");
-	m_pScene->CreateGameObject()->AddComponent<LiveReloadComponent>()->SetDialogue(m_pDialogue);
+	GameObject* pLiveReload{ m_pScene->CreateGameObject() };
+	pLiveReload->SetName("live reload");
+	pLiveReload->AddComponent<LiveReloadComponent>()->SetDialogue(m_pDialogue);
 
 	DialogueStyle look{};
 	look.pFont = style::GetFont();
@@ -231,6 +236,7 @@ void Garden::AddCommands()
 WalkComponent* Garden::AddWalker(const std::string& file, const glm::vec2& position, int frameCount)
 {
 	GameObject* pWalker{ m_pScene->CreateGameObject() };
+	pWalker->SetName(file.substr(0, file.find('.')));
 	pWalker->SetRenderLayer(RenderLayer::World);
 	pWalker->GetTransform()->SetLocalPosition(position);
 

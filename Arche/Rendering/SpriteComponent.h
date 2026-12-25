@@ -18,6 +18,7 @@ namespace arche
 		void Update() override;
 		void Render() const override;
 		void RenderOwnLight() const override;
+		std::optional<FloatRect> GetWorldArea() const override;
 		void DescribeProperties(PropertyList& properties) override;
 
 		// Shows the whole picture, until it plays an animation

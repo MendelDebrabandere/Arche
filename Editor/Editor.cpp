@@ -1,27 +1,43 @@
 #include "Editor/Editor.h"
 
-#include <algorithm>
-#include <cmath>
 #include <SDL3/SDL.h>
 #include <imgui.h>
+#include <imgui_internal.h> // For the first layout of the panels
 
 #include "Arche/Input/InputManager.h"
 #include "Arche/Rendering/Renderer.h"
 #include "Arche/Scene/Scene.h"
 #include "Arche/Scene/SceneManager.h"
+#include "Editor/IconButton.h"
 
 using namespace arche;
 
 namespace
 {
-	constexpr const char* g_GamePanel{ "Game" };
+	constexpr const char* g_CloseQuestion{ "Save Changes?" };
+
+	// The viewport on the left, and the outliner above the details on the right. After that everyone can move them.
+	void CreateLayout(ImGuiID dockSpace)
+	{
+		ImGui::DockBuilderAddNode(dockSpace, ImGuiDockNodeFlags_DockSpace);
+		ImGui::DockBuilderSetNodeSize(dockSpace, ImGui::GetMainViewport()->WorkSize);
+
+		ImGuiID left{};
+		ImGuiID bottom{};
+		const ImGuiID right{ ImGui::DockBuilderSplitNode(dockSpace, ImGuiDir_Right, 0.25f, nullptr, &left) };
+		const ImGuiID top{ ImGui::DockBuilderSplitNode(right, ImGuiDir_Up, 0.4f, nullptr, &bottom) };
+		ImGui::DockBuilderDockWindow(ViewportPanel::Name, left);
+		ImGui::DockBuilderDockWindow(OutlinerPanel::Name, top);
+		ImGui::DockBuilderDockWindow(DetailsPanel::Name, bottom);
+		ImGui::DockBuilderFinish(dockSpace);
+	}
 }
 
 Editor::Editor(const std::string& dataPath, const std::string& windowTitle, const glm::ivec2& resolution, const GameFactory& createGame)
 	: m_Engine{ dataPath, windowTitle, resolution, Output::Texture }
 	, m_ImGui{ m_Engine.GetWindow() }
 	, m_PlayMode{ createGame }
-	, m_Resolution{ resolution }
+	, m_Viewport{ resolution }
 {
 	SDL_MaximizeWindow(m_Engine.GetWindow());
 	InputManager::GetInstance().SetEnabled(false);
@@ -42,7 +58,7 @@ void Editor::ListenToWindow()
 
 			// SDL only quits by itself once the last window is closed, and panels can have their own
 			if (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED && event.window.windowID == windowId)
-				m_IsClosed = true;
+				Close();
 		});
 }
 
@@ -54,9 +70,9 @@ void Editor::Run()
 		{
 			// When the game quits by itself, that is only the end of playing
 			if (m_PlayMode.IsPlaying())
-				m_PlayMode.Stop();
+				Stop();
 			else
-				m_IsClosed = true;
+				Close();
 		}
 
 		if (m_PlayMode.IsPlaying())
@@ -65,8 +81,34 @@ void Editor::Run()
 
 		m_ImGui.BeginFrame();
 		ShowPanels();
+		HandleShortcuts();
+		// Everything that happens while someone holds a field or an object is one step to undo
+		if (!ImGui::IsAnyItemActive())
+			m_Scene.EndStep();
 		m_ImGui.EndFrame();
 	}
+}
+
+void Editor::Play()
+{
+	m_Scene.EndStep();
+	m_Scene.SetLocked(true);
+	m_PlayMode.Play();
+	ImGui::SetWindowFocus(ViewportPanel::Name); // So that the keys go to the game right away
+}
+
+void Editor::Stop()
+{
+	m_PlayMode.Stop();
+	m_Scene.SetLocked(false);
+}
+
+void Editor::Close()
+{
+	if (m_Scene.HasUnsavedChanges())
+		m_IsAskingToSave = true;
+	else
+		m_IsClosed = true;
 }
 
 void Editor::RenderGame() const
@@ -74,56 +116,135 @@ void Editor::RenderGame() const
 	// A black fade or a menu would cover the place while someone works on it
 	if (Scene* pScene{ SceneManager::GetInstance().GetActiveScene() })
 		pScene->SetInterfaceVisible(m_PlayMode.IsPlaying());
+	if (!m_PlayMode.IsPlaying())
+		m_Viewport.MoveCamera();
 
-	Renderer::GetInstance().SetScreenScale(m_GameScale);
+	Renderer::GetInstance().SetScreenScale(m_Viewport.GetScale());
 	m_Engine.Render();
 }
 
 void Editor::ShowPanels()
 {
 	ShowMenuBar();
+	ShowToolbar();
+	ShowStatusBar();
 
-	const ImGuiID dockSpace{ ImGui::DockSpaceOverViewport() };
-	ImGui::SetNextWindowDockID(dockSpace, ImGuiCond_FirstUseEver);
-	ShowGame();
+	const ImGuiID dockSpace{ ImGui::GetID("Panels") };
+	if (!ImGui::DockBuilderGetNode(dockSpace))
+		CreateLayout(dockSpace);
+	ImGui::DockSpaceOverViewport(dockSpace);
+
+	m_Viewport.Show(m_Scene);
+	m_Outliner.Show(m_Scene);
+	m_Details.Show(m_Scene);
+	ShowCloseQuestion();
+
+	// Typing in another panel may not make someone walk in the game
+	InputManager::GetInstance().SetEnabled(m_PlayMode.IsPlaying() && m_Viewport.IsFocused());
 }
 
 void Editor::ShowMenuBar()
 {
 	if (!ImGui::BeginMainMenuBar()) return;
 
-	if (m_PlayMode.IsPlaying())
+	if (ImGui::BeginMenu("File"))
 	{
-		if (ImGui::Button("Stop"))
-			m_PlayMode.Stop();
+		if (ImGui::MenuItem("Save", "Ctrl+S", false, !m_Scene.IsLocked()))
+			m_Scene.Save();
+		ImGui::Separator();
+		if (ImGui::MenuItem("Exit"))
+			Close();
+		ImGui::EndMenu();
 	}
-	else if (ImGui::Button("Play"))
+	if (ImGui::BeginMenu("Edit"))
 	{
-		m_PlayMode.Play();
-		ImGui::SetWindowFocus(g_GamePanel); // So that the keys go to the game right away
+		if (ImGui::MenuItem("Undo", "Ctrl+Z", false, m_Scene.CanUndo()))
+			m_Scene.Undo();
+		if (ImGui::MenuItem("Redo", "Ctrl+Y", false, m_Scene.CanRedo()))
+			m_Scene.Redo();
+		ImGui::EndMenu();
 	}
-
 	ImGui::EndMainMenuBar();
 }
 
-void Editor::ShowGame()
+void Editor::ShowToolbar()
 {
-	const bool isVisible{ ImGui::Begin(g_GamePanel) };
-
-	// Typing in another panel may not make someone walk in the game
-	InputManager::GetInstance().SetEnabled(m_PlayMode.IsPlaying() && ImGui::IsWindowFocused());
-
-	if (isVisible)
+	constexpr ImGuiWindowFlags flags{ ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar };
+	const float height{ ImGui::GetFontSize() * 1.8f + ImGui::GetStyle().WindowPadding.y * 2.f };
+	if (ImGui::BeginViewportSideBar("##Toolbar", ImGui::GetMainViewport(), ImGuiDir_Up, height, flags))
 	{
-		// Only whole times larger, just like in a window, and in the middle
-		const ImVec2 room{ ImGui::GetContentRegionAvail() };
-		const glm::vec2 resolution{ m_Resolution };
-		m_GameScale = std::max(1, static_cast<int>(std::min(room.x / resolution.x, room.y / resolution.y)));
-		const glm::vec2 size{ m_Resolution * m_GameScale };
-		const ImVec2 corner{ ImGui::GetCursorPos() };
-		ImGui::SetCursorPos({ corner.x + std::max(0.f, std::floor((room.x - size.x) / 2.f)), corner.y + std::max(0.f, std::floor((room.y - size.y) / 2.f)) });
+		const bool isPlaying{ m_PlayMode.IsPlaying() };
+		const float gap{ ImGui::GetFontSize() };
+		if (ShowIconButton(Icon::Save, "Save (Ctrl+S)", !isPlaying && m_Scene.HasUnsavedChanges()))
+			m_Scene.Save();
 
-		ImGuiLayer::ShowPixelArt(Renderer::GetInstance().GetScreen(), size);
+		using Tool = ViewportPanel::Tool;
+		ImGui::SameLine(0.f, gap);
+		if (ShowIconButton(Icon::Select, "Select objects (Q)", !isPlaying, m_Viewport.GetTool() == Tool::Select))
+			m_Viewport.SetTool(Tool::Select);
+		ImGui::SameLine();
+		if (ShowIconButton(Icon::Move, "Select and move objects (W)", !isPlaying, m_Viewport.GetTool() == Tool::Move))
+			m_Viewport.SetTool(Tool::Move);
+
+		ImGui::SameLine(0.f, gap);
+		if (ShowIconButton(Icon::Play, "Play (Alt+P)", !isPlaying))
+			Play();
+		ImGui::SameLine();
+		if (ShowIconButton(Icon::Stop, "Stop (Alt+P)", isPlaying))
+			Stop();
 	}
 	ImGui::End();
+}
+
+void Editor::ShowStatusBar() const
+{
+	const float height{ ImGui::GetFrameHeight() + ImGui::GetStyle().WindowPadding.y };
+	if (ImGui::BeginViewportSideBar("##StatusBar", ImGui::GetMainViewport(), ImGuiDir_Down, height, ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar))
+	{
+		constexpr ImVec4 red{ 1.f, 0.4f, 0.35f, 1.f };
+		ImGui::TextColored(red, "%s", m_Scene.GetMessage().c_str());
+
+		const char* pState{ m_Scene.HasUnsavedChanges() ? "Unsaved Changes" : "All Saved" };
+		ImGui::SameLine(ImGui::GetWindowWidth() - ImGui::CalcTextSize(pState).x - ImGui::GetFontSize());
+		ImGui::TextUnformatted(pState);
+	}
+	ImGui::End();
+}
+
+void Editor::ShowCloseQuestion()
+{
+	if (m_IsAskingToSave)
+		ImGui::OpenPopup(g_CloseQuestion);
+	m_IsAskingToSave = false;
+
+	const ImVec2 middle{ ImGui::GetMainViewport()->GetCenter() };
+	ImGui::SetNextWindowPos(middle, ImGuiCond_Appearing, { 0.5f, 0.5f });
+	if (!ImGui::BeginPopupModal(g_CloseQuestion, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) return;
+
+	ImGui::TextUnformatted("Some changes aren't saved yet.");
+	if (ImGui::Button("Save"))
+	{
+		m_IsClosed = m_Scene.Save(); // When that fails, the status bar says why
+		ImGui::CloseCurrentPopup();
+	}
+	ImGui::SameLine();
+	if (ImGui::Button("Don't Save"))
+		m_IsClosed = true;
+	ImGui::SameLine();
+	if (ImGui::Button("Cancel"))
+		ImGui::CloseCurrentPopup();
+	ImGui::EndPopup();
+}
+
+void Editor::HandleShortcuts()
+{
+	constexpr ImGuiInputFlags everywhere{ ImGuiInputFlags_RouteGlobal };
+	if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_S, everywhere) && !m_Scene.IsLocked())
+		m_Scene.Save();
+	if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Z, everywhere | ImGuiInputFlags_Repeat))
+		m_Scene.Undo();
+	if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Y, everywhere | ImGuiInputFlags_Repeat))
+		m_Scene.Redo();
+	if (ImGui::Shortcut(ImGuiMod_Alt | ImGuiKey_P, everywhere))
+		m_PlayMode.IsPlaying() ? Stop() : Play();
 }

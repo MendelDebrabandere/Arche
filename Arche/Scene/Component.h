@@ -1,4 +1,7 @@
 #pragma once
+#include <optional>
+
+#include "Arche/Core/Rect.h"
 
 namespace arche
 {
@@ -25,6 +28,9 @@ namespace arche
 		virtual void RenderLight() const {}
 		virtual void FixedUpdate() {}
 		virtual void Update() {}
+
+		// The part of the world that this is drawn on. A tool uses it to know what someone clicks on.
+		virtual std::optional<FloatRect> GetWorldArea() const { return std::nullopt; }
 
 		// Lists what a scene file can change about this
 		virtual void DescribeProperties(PropertyList& /*properties*/) {}

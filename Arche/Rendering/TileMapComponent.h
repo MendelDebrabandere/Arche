@@ -26,6 +26,7 @@ namespace arche
 		void FixedUpdate() override;
 		void Render() const override;
 		void RenderOwnLight() const override;
+		std::optional<FloatRect> GetWorldArea() const override;
 		void DescribeProperties(PropertyList& properties) override;
 
 		void SetTexture(const std::string& file);

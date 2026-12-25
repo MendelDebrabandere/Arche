@@ -3,6 +3,7 @@
 #include <functional>
 #include <string>
 #include <type_traits>
+#include <typeindex>
 #include <vector>
 #include <glm/vec2.hpp>
 
@@ -46,6 +47,8 @@ namespace arche
 			std::string Name{};
 			std::string Text{};
 			std::function<void(const std::string& text)> Set{};
+			std::type_index Type{ typeid(void) }; // Of the value itself, for a tool that shows the right kind of field
+			std::vector<std::string> Choices{}; // Not empty when only these texts are allowed
 		};
 
 		template <typename T>
@@ -63,7 +66,13 @@ namespace arche
 					T newValue{};
 					FromText(text, newValue);
 					set(newValue);
-				} });
+				}, typeid(T) });
+		}
+
+		// One text out of a few
+		void AddChoice(const std::string& name, const std::string& value, const std::vector<std::string>& choices, const std::function<void(const std::string&)>& set)
+		{
+			m_Properties.push_back({ name, value, set, typeid(std::string), choices });
 		}
 
 		const std::vector<Property>& GetAll() const { return m_Properties; }

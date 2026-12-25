@@ -24,12 +24,12 @@ Arche is my own 2D game engine in C++20. It is small, clean, and built around th
 - **Input** from the keyboard and any brand of controller through commands, also when it is connected later, the device that was used last to show the right buttons, and rumble
 - **Events** through an event queue, subjects and observers
 - **Sound** on its own thread, behind a service locator: sounds that play over each other, loops that fade into each other, and a volume each for music, ambience, effects and voices. A sound comes from where it is on the screen, can be a little higher or lower each time, and a loop can sound as if it is behind a wall
-- **An editor**, at its very beginning: it runs a game in a panel, with Play and Stop. It is a program of its own, so a finished game doesn't contain it
+- **An editor**, still young: click an object, change its values or drag it, undo that, save it to the scene file, and play the game right there. It is a program of its own, so a finished game doesn't contain it
 - **Options for players**: pausing by letting no time go by, full screen, how fast text appears, and text and menus without movement
 
 [How it works](Docs/Architecture.md) explains the main patterns and why they are there, and what the engine doesn't do.
 
-It uses SDL3 for the window, rendering, fonts and sound, plus glm, and [Dear ImGui](https://github.com/ocornut/imgui) for the editor. All of them are included in `3rdParty`, so there is nothing else to install.
+It uses SDL3 for the window, rendering, fonts and sound, plus glm, and [Dear ImGui](https://github.com/ocornut/imgui) and the font [Roboto](https://fonts.google.com/specimen/Roboto) for the editor. All of them are included in `3rdParty`, so there is nothing else to install.
 
 ## Building
 You need Windows, and Visual Studio 2026 with the "Desktop development with C++" workload for its compiler.
@@ -132,6 +132,21 @@ target_link_libraries(MyGameEditor PRIVATE MyGame Arche::Editor)
 ```
 
 The start of the game goes in a class that inherits from `arche::Game`, so that the editor can make a new one each time. See [`ExampleGame.h`](Example/ExampleGame.h) and [`EditorMain.cpp`](Example/EditorMain.cpp).
+
+Give the editor the `Data` folder of the source code instead of a copy next to the program, because it saves the scene files there.
+
+| Keys | What it does |
+| --- | --- |
+| Click | Select an object |
+| Drag | Move the selected object, or only in one direction with an arrow |
+| Right mouse button | Look around |
+| Q, W | The tool to select, and the one to select and move |
+| F | Show the selected object |
+| Ctrl+Z, Ctrl+Y | Undo, redo |
+| Ctrl+S | Save |
+| Alt+P | Play, stop |
+
+What a game makes in code is gray in the Outliner. It can be looked at, but not changed, because there is no file to save that in.
 
 ## Writing dialogue
 A conversation is a text file. The game adds its own speakers and commands, and the engine tells you which line is wrong if there is a mistake.

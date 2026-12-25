@@ -27,6 +27,8 @@ namespace arche
 		// Both throw an error when it isn't registered
 		Component* Add(GameObject& object, const std::string& name) const;
 		const std::string& GetName(const Component& component) const;
+		// Returns an empty text when it isn't registered
+		std::string FindName(const Component& component) const;
 
 		const std::map<std::string, std::function<Component*(GameObject&)>>& GetAll() const { return m_Creators; }
 

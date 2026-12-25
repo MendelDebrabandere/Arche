@@ -160,7 +160,7 @@ void Scene::ApplyPendingChanges()
 	m_PendingParents.clear();
 }
 
-void Scene::Render() const
+std::vector<GameObject*> Scene::GetRenderOrder() const
 {
 	std::vector<GameObject*> pSortedObjects{};
 	for (const auto& object : m_objects)
@@ -176,6 +176,12 @@ void Scene::Render() const
 			return pLeft->GetRenderLayer() == RenderLayer::World
 				&& pLeft->GetTransform()->GetWorldPosition().y < pRight->GetTransform()->GetWorldPosition().y;
 		});
+	return pSortedObjects;
+}
+
+void Scene::Render() const
+{
+	std::vector<GameObject*> pSortedObjects{ GetRenderOrder() };
 
 	// The interface is always readable, however dark the world is
 	const auto isInterface = [](const GameObject* pObject) { return pObject->GetRenderLayer() == RenderLayer::Interface; };

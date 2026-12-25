@@ -57,6 +57,13 @@ void TileMapComponent::Render(const Color& tint) const
 	}
 }
 
+std::optional<FloatRect> TileMapComponent::GetWorldArea() const
+{
+	const glm::vec2 position{ m_pOwner->GetTransform()->GetWorldPosition() };
+	const glm::vec2 size{ m_Size * m_TileSize };
+	return FloatRect{ position.x, position.y, size.x, size.y };
+}
+
 void TileMapComponent::DescribeProperties(PropertyList& properties)
 {
 	const std::string texture{ m_pTexture ? m_pTexture->GetFile() : "" };

@@ -15,6 +15,7 @@ namespace arche
 
 		void Render() const override;
 		void RenderOwnLight() const override;
+		std::optional<FloatRect> GetWorldArea() const override;
 		void DescribeProperties(PropertyList& properties) override;
 
 		glm::vec2 GetTextureSize() const;

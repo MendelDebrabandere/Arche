@@ -1,6 +1,5 @@
 #include "Editor/ImGuiLayer.h"
 
-#include <filesystem>
 #include <stdexcept>
 #include <SDL3/SDL.h>
 #include <imgui.h>
@@ -14,32 +13,91 @@ using namespace arche;
 
 namespace
 {
+	constexpr ImVec4 GetGray(float brightness, float opacity = 1.f)
+	{
+		return { brightness, brightness, brightness, opacity };
+	}
+
+	// Dark and flat, like the editor of Unreal, for those who are used to that
+	void SetColors(ImGuiStyle& style)
+	{
+		constexpr ImVec4 blue{ 0.f, 0.44f, 0.88f, 1.f };
+		constexpr ImVec4 darkBlue{ 0.f, 0.27f, 0.54f, 1.f };
+		constexpr ImVec4 background{ GetGray(0.08f) };
+		constexpr ImVec4 panel{ GetGray(0.14f) };
+		constexpr ImVec4 field{ GetGray(0.06f) };
+		constexpr ImVec4 header{ GetGray(0.185f) };
+		constexpr ImVec4 hovered{ GetGray(0.34f) };
+
+		ImGui::StyleColorsDark();
+		auto& colors{ style.Colors };
+		colors[ImGuiCol_Text] = GetGray(0.78f);
+		colors[ImGuiCol_TextDisabled] = GetGray(0.45f);
+		colors[ImGuiCol_WindowBg] = panel;
+		colors[ImGuiCol_PopupBg] = GetGray(0.11f);
+		colors[ImGuiCol_MenuBarBg] = background;
+		colors[ImGuiCol_DockingEmptyBg] = background;
+		colors[ImGuiCol_Border] = background;
+		colors[ImGuiCol_Separator] = background;
+		colors[ImGuiCol_SeparatorHovered] = blue;
+		colors[ImGuiCol_SeparatorActive] = blue;
+		colors[ImGuiCol_ResizeGripHovered] = blue;
+		colors[ImGuiCol_ResizeGripActive] = blue;
+		colors[ImGuiCol_DockingPreview] = { blue.x, blue.y, blue.z, 0.5f };
+
+		for (const ImGuiCol title : { ImGuiCol_TitleBg, ImGuiCol_TitleBgActive, ImGuiCol_TitleBgCollapsed, ImGuiCol_Tab, ImGuiCol_TabDimmed })
+			colors[title] = background;
+		for (const ImGuiCol tab : { ImGuiCol_TabSelected, ImGuiCol_TabDimmedSelected, ImGuiCol_TabHovered })
+			colors[tab] = panel;
+		colors[ImGuiCol_TabSelectedOverline] = blue;
+		colors[ImGuiCol_TabDimmedSelectedOverline] = panel;
+
+		colors[ImGuiCol_FrameBg] = field;
+		colors[ImGuiCol_FrameBgHovered] = GetGray(0.09f);
+		colors[ImGuiCol_FrameBgActive] = field;
+		colors[ImGuiCol_CheckMark] = blue;
+		colors[ImGuiCol_SliderGrab] = blue;
+		colors[ImGuiCol_SliderGrabActive] = blue;
+		colors[ImGuiCol_Button] = header;
+		colors[ImGuiCol_ButtonHovered] = hovered;
+		colors[ImGuiCol_ButtonActive] = field;
+
+		colors[ImGuiCol_Header] = darkBlue; // The selected row
+		colors[ImGuiCol_HeaderHovered] = GetGray(0.22f);
+		colors[ImGuiCol_HeaderActive] = blue;
+		colors[ImGuiCol_TableHeaderBg] = header;
+		colors[ImGuiCol_TableBorderLight] = background;
+		colors[ImGuiCol_TableBorderStrong] = background;
+		colors[ImGuiCol_TableRowBg] = GetGray(0.1f);
+		colors[ImGuiCol_TableRowBgAlt] = GetGray(0.115f);
+
+		colors[ImGuiCol_ModalWindowDimBg] = { 0.f, 0.f, 0.f, 0.5f };
+		colors[ImGuiCol_ScrollbarBg] = GetGray(0.1f);
+		colors[ImGuiCol_ScrollbarGrab] = hovered;
+		colors[ImGuiCol_ScrollbarGrabHovered] = GetGray(0.45f);
+		colors[ImGuiCol_ScrollbarGrabActive] = GetGray(0.5f);
+	}
+
 	void SetLook(float scale)
 	{
-		ImGui::StyleColorsDark();
-
 		ImGuiStyle& style{ ImGui::GetStyle() };
+		SetColors(style);
+		style.WindowPadding = { 6.f, 6.f };
+		style.FramePadding = { 6.f, 4.f };
+		style.ItemSpacing = { 6.f, 4.f };
 		style.FrameRounding = 3.f;
 		style.GrabRounding = 3.f;
-		style.TabRounding = 3.f;
+		style.PopupRounding = 3.f;
+		style.TabRounding = 4.f;
+		style.TabBarOverlineSize = 2.f;
 		style.WindowRounding = 0.f; // A panel outside of the window is a window itself, which has corners
+		style.WindowBorderSize = 0.f;
+		style.ScrollbarSize = 12.f;
+		style.WindowMenuButtonPosition = ImGuiDir_None;
 		style.ScaleAllSizes(scale);
 
-		constexpr ImVec4 dark{ 0.05f, 0.05f, 0.06f, 1.f };
-		constexpr ImVec4 panel{ 0.09f, 0.09f, 0.1f, 1.f };
-		style.Colors[ImGuiCol_WindowBg] = panel;
-		style.Colors[ImGuiCol_MenuBarBg] = dark;
-		style.Colors[ImGuiCol_TitleBg] = dark;
-		style.Colors[ImGuiCol_TitleBgActive] = dark;
-		style.Colors[ImGuiCol_DockingEmptyBg] = dark;
-
-		// The font of Windows itself, so the editor looks like the other programs on the computer
-		constexpr const char* font{ "C:/Windows/Fonts/segoeui.ttf" };
-		if (std::filesystem::exists(font))
-			ImGui::GetIO().Fonts->AddFontFromFileTTF(font);
-		else
-			ImGui::GetIO().Fonts->AddFontDefaultVector();
-		style.FontSizeBase = 18.f;
+		ImGui::GetIO().Fonts->AddFontFromFileTTF(ARCHE_EDITOR_FONT);
+		style.FontSizeBase = 15.f;
 	}
 }
 

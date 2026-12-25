@@ -9,8 +9,9 @@ namespace arche
 	using GameFactory = std::function<std::unique_ptr<Game>()>;
 
 	/**
-	 * Before Play, there is a new game in which no time goes by. Play lets the time run.
-	 * Stop throws that game away and makes a new one, so nothing that happened while playing is left.
+	 * Before Play, there is a new game in which no time goes by. Play makes another one and lets the time run, so the game
+	 * starts with everything that changed in the meantime. Stop throws it away and makes a new one again, so nothing that
+	 * happened while playing is left.
 	 */
 	class PlayMode final
 	{

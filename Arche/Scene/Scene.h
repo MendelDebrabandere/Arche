@@ -51,6 +51,9 @@ namespace arche
 		// The first one with this name. Throws an error when there is none.
 		GameObject* Find(const std::string& name) const;
 
+		// The root objects in the order they are drawn, so the last one is in front of all others
+		std::vector<GameObject*> GetRenderOrder() const;
+
 		CollisionGrid& GetCollisionGrid() { return m_CollisionGrid; }
 
 		~Scene();

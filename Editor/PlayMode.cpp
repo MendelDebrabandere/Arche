@@ -20,7 +20,11 @@ PlayMode::~PlayMode()
 
 void PlayMode::Play()
 {
+	if (m_IsPlaying) return;
+
 	m_IsPlaying = true;
+	DestroyGame();
+	CreateGame();
 	Time::GetInstance().SetPaused(false);
 }
 

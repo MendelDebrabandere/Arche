@@ -46,3 +46,9 @@ const std::string& ComponentRegistry::GetName(const Component& component) const
 
 	return it->second;
 }
+
+std::string ComponentRegistry::FindName(const Component& component) const
+{
+	const auto it{ m_Names.find(typeid(component)) };
+	return it == m_Names.end() ? "" : it->second;
+}

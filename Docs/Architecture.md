@@ -47,7 +47,7 @@ The scene tests check each of these, and the ASan configuration checks that no d
 A scene can be written in code, or in a text file that `LoadScene` reads. The file has the objects, their components and the values of those components, and [`SceneFile.h`](../Arche/Scene/SceneFile.h) explains how it looks. `SaveScene` writes the same file again.
 
 Two small things make that work:
-- **`DescribeProperties`**: a component lists what can be changed about it, each with a name. Loading, saving, and later an editor all use that same list, so nothing has to be written twice.
+- **`DescribeProperties`**: a component lists what can be changed about it, each with a name. Loading, saving and the editor all use that same list, so nothing has to be written twice.
 - **`ComponentRegistry`**: knows which component belongs to the name in the file. This is the Factory Method pattern. A game registers its own components, and then they work like those of the engine.
 
 What an object does with others, such as who follows whom, stays in code. The code finds an object from the file by its name with `Scene::Find`. In the example, [`garden.scene`](../Example/Data/garden.scene) has everything that doesn't move, and `Garden.cpp` has the rest.
@@ -121,9 +121,19 @@ The editor is a program next to the game. Both use the same library with the cod
 
 **The panels are made again every frame.** That is how an immediate mode interface works: `if (ImGui::Button("Play"))` draws a button and says whether it was clicked. No button has to be kept or updated, so a panel always shows what is there right now.
 
-**Stop makes a new game.** `PlayMode` creates the game, and no time goes by until Play. Stop throws the whole game away and creates it again, the same way as at the start. Nothing that happened while playing can be left behind, and no component has to know how to undo itself. The start of a game is a class that inherits from `Game`, and a function makes one, so the editor doesn't know which game it runs.
+**Play and Stop make a new game.** `PlayMode` creates the game, and no time goes by until Play. Play makes a new one that starts with everything that was changed. Stop throws the whole game away and creates it again, the same way as at the start. Nothing that happened while playing can be left behind, and no component has to know how to undo itself. The start of a game is a class that inherits from `Game`, and a function makes one, so the editor doesn't know which game it runs.
 
 **The keyboard goes to one place.** The game only hears it while it plays and its panel is selected. Without that, typing a name in another panel would make someone walk.
+
+**A change is a command.** Every change goes to `EditHistory` as a small note: which value, what it was, and what it became. Undo takes the last note and puts the old value back, and redo puts the new one back. This is the command pattern, the same as for the keys in `InputManager`. One kind of command is enough for everything, because every property can be written as text. A new component can be undone without any code for it.
+
+- **Dragging is one step.** While someone holds the mouse button, all changes of the same value become one note.
+- **A note doesn't point to an object**, because Play and Stop delete them all. It remembers where the object is in its file, such as the fourth object of `garden.scene`, and finds the new one with that.
+- **The changes that aren't saved are done again when a scene loads**, before the game sees it. A game that puts a wall around every tree puts it around the tree that moved.
+
+**Saving changes only the lines that are different.** `SceneText` keeps the file as lines and replaces the ones with a new value. `SaveScene` would write the whole file again and lose the comments in it.
+
+**No panel knows a component by name.** The Details panel shows what `DescribeProperties` lists, and picks a field by the type of each value. A component of a game shows up there by itself once it is in the `ComponentRegistry`.
 
 The interface of a game is hidden until Play, because a menu or a black fade would cover the place.
 

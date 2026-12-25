@@ -1,5 +1,6 @@
 #pragma once
 #include <filesystem>
+#include <functional>
 
 /**
  * A scene as a text file. Everything has its own line, and what belongs to it comes below that with one more tab in front:
@@ -26,6 +27,9 @@ namespace arche
 
 	// Adds everything in the file to the scene. A mistake throws an error with the line it is on.
 	void LoadScene(Scene& scene, const std::filesystem::path& file);
+
+	// Runs at the end of every LoadScene, so a tool can change the scene before the game sees it. Pass {} to stop.
+	void SetSceneLoadListener(const std::function<void(Scene& scene, const std::filesystem::path& file)>& listener);
 
 	// Comments aren't kept. Throws an error when the scene has a component that isn't in the ComponentRegistry.
 	void SaveScene(const Scene& scene, const std::filesystem::path& file);

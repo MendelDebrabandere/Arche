@@ -1,5 +1,8 @@
 #pragma once
+#include <compare>
+#include <filesystem>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
@@ -13,7 +16,17 @@ namespace arche
 {
 	class Texture2D;
 	class Component;
+	class PropertyList;
 	class Scene;
+
+	// Where a scene file describes an object
+	struct SceneSource
+	{
+		std::filesystem::path File{};
+		size_t Index{}; // 0 for the first object in the file, 1 for the next one, and so on. A child counts too.
+
+		auto operator<=>(const SceneSource& other) const = default;
+	};
 
 	class GameObject final
 	{
@@ -68,6 +81,13 @@ namespace arche
 		void SetSaved(bool isSaved) { m_IsSaved = isSaved; }
 		bool IsSaved() const { return m_IsSaved; }
 
+		// Empty when it was made in code
+		void SetSource(const SceneSource& source) { m_Source = source; }
+		const std::optional<SceneSource>& GetSource() const { return m_Source; }
+
+		// Lists what a scene file can change about the object itself, without its components
+		void DescribeProperties(PropertyList& properties);
+
 		void RemoveDeadChildren();
 
 		const std::vector<std::unique_ptr<Component>>& GetComponents() const { return m_Components; }
@@ -107,6 +127,7 @@ namespace arche
 
 		bool m_IsVisible{ true };
 		bool m_IsSaved{ true };
+		std::optional<SceneSource> m_Source{};
 		bool m_IsMarkedDead{};
 
 		// Doesn't own anything. The handles watch it to know if this object is still there.

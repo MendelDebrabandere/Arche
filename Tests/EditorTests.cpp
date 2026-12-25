@@ -1,10 +1,19 @@
+#include <fstream>
 #include <memory>
+#include <sstream>
 
+#include "Arche/Core/ResourceManager.h"
 #include "Arche/Core/Timer.h"
+#include "Arche/Effects/ShadowComponent.h"
 #include "Arche/Events/EventQueue.h"
+#include "Arche/Rendering/SpriteComponent.h"
+#include "Arche/Scene/PropertyList.h"
 #include "Arche/Scene/Scene.h"
+#include "Arche/Scene/SceneFile.h"
 #include "Arche/Scene/SceneManager.h"
+#include "Editor/Picking.h"
 #include "Editor/PlayMode.h"
+#include "Editor/SceneEditor.h"
 #include "Test.h"
 
 using namespace arche;
@@ -26,6 +35,43 @@ namespace
 
 		static inline int s_Count{};
 	};
+
+	std::string GetPath(const std::string& file)
+	{
+		return ResourceManager::GetInstance().GetFullPath(file);
+	}
+
+	std::string ReadText(const std::string& file)
+	{
+		std::ifstream stream{ GetPath(file), std::ios::binary };
+		std::ostringstream text{};
+		text << stream.rdbuf();
+		return text.str();
+	}
+
+	void WriteScene(const std::string& text)
+	{
+		std::ofstream{ GetPath("edit.scene"), std::ios::binary } << text;
+	}
+
+	std::string GetPosition(const GameObject& object)
+	{
+		return ToText(object.GetTransform()->GetLocalPosition());
+	}
+
+	const std::string g_SceneText{
+		"// The garden\r\n"
+		"object tree\r\n"
+		"\t// Not too far to the right\r\n"
+		"\tposition 10 20\r\n"
+		"\tcomponent Shadow\r\n"
+		"\t\twidth 26\r\n"
+		"\tobject nest\r\n"
+		"\t\tposition 1 2\r\n"
+		"\r\n"
+		"// Another one\r\n"
+		"object tree\r\n"
+		"\tcomponent Shadow\r\n" };
 
 	GameObject* GetRobot()
 	{
@@ -86,4 +132,183 @@ TEST("The game is gone when the editor closes")
 	}
 	CHECK(TestGame::s_Count == 0);
 	CHECK(!SceneManager::GetInstance().GetActiveScene());
+}
+
+TEST("Play starts with what was changed before it")
+{
+	int count{};
+	PlayMode playMode{ [&count]
+		{
+			++count;
+			return std::make_unique<TestGame>();
+		} };
+	playMode.Play();
+	playMode.Play();
+	CHECK(count == 2);
+}
+
+TEST("Every change can be undone and done again")
+{
+	WriteScene(g_SceneText);
+	SceneEditor editor{};
+	Scene scene{ "test" };
+	LoadScene(scene, GetPath("edit.scene"));
+	const GameObject& nest{ *scene.Find("nest") };
+
+	CHECK(!editor.CanUndo() && !editor.HasUnsavedChanges());
+	editor.Change(nest, "", "position", "5 5");
+	editor.EndStep();
+	editor.Change(nest, "", "visible", "no");
+	CHECK(GetPosition(nest) == "5 5" && !nest.IsVisible());
+
+	editor.Undo();
+	CHECK(GetPosition(nest) == "5 5" && nest.IsVisible());
+	editor.Undo();
+	CHECK(GetPosition(nest) == "1 2" && !editor.CanUndo() && !editor.HasUnsavedChanges());
+	editor.Redo();
+	editor.Redo();
+	CHECK(GetPosition(nest) == "5 5" && !nest.IsVisible() && !editor.CanRedo());
+
+	// Something new replaces what was undone
+	editor.Undo();
+	editor.Change(nest, "", "layer", "World");
+	CHECK(!editor.CanRedo() && nest.GetRenderLayer() == RenderLayer::World);
+}
+
+TEST("Dragging something is one step")
+{
+	WriteScene(g_SceneText);
+	SceneEditor editor{};
+	Scene scene{ "test" };
+	LoadScene(scene, GetPath("edit.scene"));
+	const GameObject& nest{ *scene.Find("nest") };
+
+	for (const char* position : { "2 2", "3 2", "4 2" })
+		editor.Change(nest, "", "position", position);
+	editor.EndStep();
+	for (const char* position : { "5 2", "4 2" }) // Back to where it was, so nothing happened
+		editor.Change(nest, "", "position", position);
+	editor.EndStep();
+
+	editor.Undo();
+	CHECK(GetPosition(nest) == "1 2" && !editor.CanUndo());
+}
+
+TEST("Saving changes only the lines of what is different")
+{
+	WriteScene(g_SceneText);
+	SceneEditor editor{};
+	Scene scene{ "test" };
+	LoadScene(scene, GetPath("edit.scene"));
+	const auto pTrees{ scene.FindAll("tree") };
+
+	editor.Change(*pTrees[0], "", "position", "12 20");
+	editor.Change(*pTrees[0], "Shadow", "width", "30");
+	editor.Change(*pTrees[1], "", "layer", "World");
+	editor.Change(*pTrees[1], "Shadow", "width", "8");
+	CHECK(editor.HasUnsavedChanges() && ReadText("edit.scene") == g_SceneText);
+
+	CHECK(editor.Save() && !editor.HasUnsavedChanges());
+	const std::string saved{
+		"// The garden\r\n"
+		"object tree\r\n"
+		"\t// Not too far to the right\r\n"
+		"\tposition 12 20\r\n"
+		"\tcomponent Shadow\r\n"
+		"\t\twidth 30\r\n"
+		"\tobject nest\r\n"
+		"\t\tposition 1 2\r\n"
+		"\r\n"
+		"// Another one\r\n"
+		"object tree\r\n"
+		"\tlayer World\r\n"
+		"\tcomponent Shadow\r\n"
+		"\t\twidth 8\r\n" };
+	CHECK(ReadText("edit.scene") == saved);
+
+	// Undo also works after saving, and then there is something to save again
+	editor.Undo();
+	CHECK(editor.HasUnsavedChanges());
+}
+
+TEST("Saving never overwrites what another program did")
+{
+	WriteScene(g_SceneText);
+	SceneEditor editor{};
+	Scene scene{ "test" };
+	LoadScene(scene, GetPath("edit.scene"));
+
+	editor.Change(*scene.Find("nest"), "", "position", "5 5");
+	WriteScene("// All new\n");
+	CHECK(!editor.Save() && editor.HasUnsavedChanges());
+	CHECK(editor.GetMessage().find("edit.scene was changed by another program") != std::string::npos);
+	CHECK(ReadText("edit.scene") == "// All new\n");
+}
+
+TEST("A new game has the changes and the selection from before")
+{
+	WriteScene(g_SceneText);
+	SceneEditor editor{};
+	auto pScene{ std::make_unique<Scene>("test") };
+	LoadScene(*pScene, GetPath("edit.scene"));
+	editor.Select(pScene->Find("nest"));
+	editor.Change(*pScene->Find("nest"), "", "position", "5 5");
+
+	pScene = std::make_unique<Scene>("test");
+	CHECK(!editor.GetSelected());
+	LoadScene(*pScene, GetPath("edit.scene"));
+	CHECK(GetPosition(*pScene->Find("nest")) == "5 5");
+	CHECK(editor.GetSelected() == pScene->Find("nest"));
+
+	editor.Undo();
+	CHECK(GetPosition(*pScene->Find("nest")) == "1 2");
+}
+
+TEST("Only what comes from a scene file can change, and not while the game plays")
+{
+	WriteScene(g_SceneText);
+	SceneEditor editor{};
+	Scene scene{ "test" };
+	LoadScene(scene, GetPath("edit.scene"));
+	GameObject& nest{ *scene.Find("nest") };
+	nest.AddComponent<ShadowComponent>();
+	CHECK(editor.CanEdit(nest) && editor.CanEdit(*scene.Find("tree"), "Shadow"));
+	CHECK(!editor.CanEdit(nest, "Shadow") && !editor.CanEdit(*scene.CreateGameObject()));
+
+	editor.Change(nest, "", "layer", "Sky");
+	CHECK(editor.GetMessage() == "there is no layer called Sky" && !editor.CanUndo());
+
+	editor.SetLocked(true);
+	editor.Change(nest, "", "position", "5 5");
+	CHECK(GetPosition(nest) == "1 2");
+}
+
+TEST("A click finds the object in front")
+{
+	WriteImage("block.png", { 10, 10 }, [](int, int) { return Color{ 255, 0, 0, 255 }; });
+	Scene scene{ "test" };
+	const auto addBlock = [&scene](RenderLayer layer, const glm::vec2& position)
+		{
+			GameObject* pObject{ scene.CreateGameObject() };
+			pObject->SetRenderLayer(layer);
+			pObject->GetTransform()->SetLocalPosition(position);
+			pObject->AddComponent<SpriteComponent>()->SetTexture("block.png");
+			return pObject;
+		};
+	const GameObject* pFront{ addBlock(RenderLayer::Foreground, { 5.f, 0.f }) };
+	GameObject* pBack{ addBlock(RenderLayer::Background, { 0.f, 0.f }) };
+	addBlock(RenderLayer::Interface, { 0.f, 0.f });
+
+	CHECK(FindObjectAt(scene, { 7.f, 5.f }) == pFront);
+	CHECK(FindObjectAt(scene, { 2.f, 5.f }) == pBack);
+	CHECK(!FindObjectAt(scene, { 2.f, 15.f }));
+
+	// What is further away moves less when the camera does
+	pBack->SetScrollFactor(0.5f);
+	scene.GetCamera().SetPosition({ 20.f, 0.f });
+	CHECK(FindObjectAt(scene, { -3.f, 5.f }) == pBack);
+	CHECK(FindObjectAt(scene, { -13.f, 5.f }) == pFront);
+
+	pBack->SetVisible(false);
+	CHECK(!FindObjectAt(scene, { -3.f, 5.f }));
 }
