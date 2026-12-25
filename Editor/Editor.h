@@ -19,8 +19,8 @@ namespace arche
 	class Editor final
 	{
 	public:
-		// The same as for the engine, plus a function that makes the game
-		Editor(const std::string& dataPath, const std::string& windowTitle, const glm::ivec2& resolution, const GameFactory& createGame);
+		// The same as for the engine, plus a function that makes the game, and the scene to open first
+		Editor(const std::string& dataPath, const std::string& windowTitle, const glm::ivec2& resolution, const GameFactory& createGame, const std::string& scene);
 		~Editor();
 
 		Editor(const Editor& other) = delete;
@@ -34,6 +34,8 @@ namespace arche
 		void ListenToWindow();
 		void TogglePlay();
 		void ChangeMode();
+		void UpdateGame();
+		void StopPlaying();
 		void Close();
 		void RenderGame();
 

@@ -1,5 +1,6 @@
 #include <exception>
 #include <memory>
+#include <string>
 
 #include "Arche/Core/Platform.h"
 #include "Editor/Editor.h"
@@ -10,7 +11,7 @@ int main(int, char*[])
 	try
 	{
 		arche::Editor editor{ EXAMPLE_DATA, "Arche editor: a garden without rain", ExampleGame::Resolution,
-			[] { return std::make_unique<ExampleGame>(); } };
+			[](const std::string& scene) { return std::make_unique<ExampleGame>(scene); }, ExampleGame::StartScene };
 		editor.Run();
 		return 0;
 	}

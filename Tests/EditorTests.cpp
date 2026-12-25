@@ -1,6 +1,7 @@
 #include <fstream>
 #include <memory>
 #include <sstream>
+#include <stdexcept>
 
 #include "Arche/Core/ResourceManager.h"
 #include "Arche/Core/Timer.h"
@@ -24,8 +25,11 @@ namespace
 	class TestGame final : public Game
 	{
 	public:
-		TestGame()
+		explicit TestGame(const std::string& scene)
 		{
+			if (scene != "place")
+				throw std::runtime_error("no such scene");
+
 			++s_Count;
 			Scene* pScene{ SceneManager::GetInstance().CreateScene("place") };
 			pScene->CreateGameObject()->SetName("robot");
@@ -73,6 +77,11 @@ namespace
 		"object tree\r\n"
 		"\tcomponent Shadow\r\n" };
 
+	std::unique_ptr<Game> CreateGame(const std::string& scene)
+	{
+		return std::make_unique<TestGame>(scene);
+	}
+
 	GameObject* GetRobot()
 	{
 		return SceneManager::GetInstance().GetActiveScene()->Find("robot");
@@ -98,27 +107,29 @@ namespace
 
 TEST("Time only goes by between Play and Stop")
 {
-	PlayMode playMode{ [] { return std::make_unique<TestGame>(); } };
+	PlayMode playMode{ CreateGame };
 	CHECK(!playMode.IsPlaying() && GetTimeOfOneFrame() == 0.f);
 
-	playMode.Play();
+	playMode.Play("place");
 	CHECK(playMode.IsPlaying() && GetTimeOfOneFrame() > 0.f);
 
 	playMode.Stop();
 	CHECK(!playMode.IsPlaying() && GetTimeOfOneFrame() == 0.f);
 }
 
-TEST("Stop puts everything back as it was before Play")
+TEST("There is only a game between Play and Stop, and it is new each time")
 {
-	PlayMode playMode{ [] { return std::make_unique<TestGame>(); } };
-	playMode.Play();
+	PlayMode playMode{ CreateGame };
+	CHECK(TestGame::s_Count == 0);
+
+	playMode.Play("place");
 	GetRobot()->GetTransform()->SetLocalPosition({ 50.f, 0.f });
 	EventQueue::GetInstance().SendEvent({ "still waiting" });
-
 	playMode.Stop();
-	CHECK(TestGame::s_Count == 1);
-	CHECK(IsNear(GetRobot()->GetTransform()->GetLocalPosition(), { 0.f, 0.f }));
+	CHECK(TestGame::s_Count == 0 && !SceneManager::GetInstance().GetActiveScene());
 
+	playMode.Play("place");
+	CHECK(IsNear(GetRobot()->GetTransform()->GetLocalPosition(), { 0.f, 0.f }));
 	EventCounter counter{};
 	EventQueue::GetInstance().NotifyListeners();
 	CHECK(counter.Count == 0);
@@ -127,24 +138,19 @@ TEST("Stop puts everything back as it was before Play")
 TEST("The game is gone when the editor closes")
 {
 	{
-		const PlayMode playMode{ [] { return std::make_unique<TestGame>(); } };
+		PlayMode playMode{ CreateGame };
+		playMode.Play("place");
 		CHECK(TestGame::s_Count == 1);
 	}
 	CHECK(TestGame::s_Count == 0);
 	CHECK(!SceneManager::GetInstance().GetActiveScene());
 }
 
-TEST("Play starts with what was changed before it")
+TEST("A game that can't start isn't playing")
 {
-	int count{};
-	PlayMode playMode{ [&count]
-		{
-			++count;
-			return std::make_unique<TestGame>();
-		} };
-	playMode.Play();
-	playMode.Play();
-	CHECK(count == 2);
+	PlayMode playMode{ CreateGame };
+	CHECK_THROWS(playMode.Play("nowhere"), "no such scene");
+	CHECK(!playMode.IsPlaying() && GetTimeOfOneFrame() == 0.f);
 }
 
 TEST("Every change can be undone and done again")
@@ -245,23 +251,37 @@ TEST("Saving never overwrites what another program did")
 	CHECK(ReadText("edit.scene") == "// All new\n");
 }
 
-TEST("A new game has the changes and the selection from before")
+TEST("The game and the editor both get the changes and the selection from before")
 {
 	WriteScene(g_SceneText);
 	SceneEditor editor{};
-	auto pScene{ std::make_unique<Scene>("test") };
-	LoadScene(*pScene, GetPath("edit.scene"));
-	editor.Select(pScene->Find("nest"));
-	editor.Change(*pScene->Find("nest"), "", "position", "5 5");
+	const auto findNest = [] { return SceneManager::GetInstance().GetActiveScene()->Find("nest"); };
+	editor.Open("edit.scene");
+	editor.Select(findNest());
+	editor.Change(*findNest(), "", "position", "5 5");
 
-	pScene = std::make_unique<Scene>("test");
+	// What a game does when it starts
+	SceneManager::GetInstance().RemoveAllScenes();
 	CHECK(!editor.GetSelected());
-	LoadScene(*pScene, GetPath("edit.scene"));
-	CHECK(GetPosition(*pScene->Find("nest")) == "5 5");
-	CHECK(editor.GetSelected() == pScene->Find("nest"));
+	Scene scene{ "game" };
+	LoadScene(scene, GetPath("edit.scene"));
+	CHECK(GetPosition(*scene.Find("nest")) == "5 5");
+	CHECK(editor.GetSelected() == scene.Find("nest"));
 
+	editor.Reopen();
+	CHECK(GetPosition(*findNest()) == "5 5" && editor.GetSelected() == findNest());
 	editor.Undo();
-	CHECK(GetPosition(*pScene->Find("nest")) == "1 2");
+	CHECK(GetPosition(*findNest()) == "1 2");
+	SceneManager::GetInstance().RemoveAllScenes();
+}
+
+TEST("A scene that can't be opened is empty, with a message")
+{
+	SceneEditor editor{};
+	editor.Open("missing.scene");
+	CHECK(SceneManager::GetInstance().GetActiveScene()->GetAllObjects().empty());
+	CHECK(editor.GetMessage().find("missing.scene") != std::string::npos);
+	SceneManager::GetInstance().RemoveAllScenes();
 }
 
 TEST("Only what comes from a scene file can change, and not while the game plays")
@@ -297,7 +317,6 @@ TEST("A click finds the object in front")
 		};
 	const GameObject* pFront{ addBlock(RenderLayer::Foreground, { 5.f, 0.f }) };
 	GameObject* pBack{ addBlock(RenderLayer::Background, { 0.f, 0.f }) };
-	addBlock(RenderLayer::Interface, { 0.f, 0.f });
 
 	CHECK(FindObjectAt(scene, { 7.f, 5.f }) == pFront);
 	CHECK(FindObjectAt(scene, { 2.f, 5.f }) == pBack);

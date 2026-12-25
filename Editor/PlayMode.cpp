@@ -10,41 +10,33 @@ using namespace arche;
 PlayMode::PlayMode(GameFactory createGame)
 	: m_CreateGame{ std::move(createGame) }
 {
-	CreateGame();
+	Time::GetInstance().SetPaused(true);
 }
 
 PlayMode::~PlayMode()
 {
-	DestroyGame();
+	Stop();
+	Time::GetInstance().SetPaused(false);
 }
 
-void PlayMode::Play()
+void PlayMode::Play(const std::string& scene)
 {
-	if (m_IsPlaying) return;
-
-	m_IsPlaying = true;
-	DestroyGame();
-	CreateGame();
+	Stop();
 	Time::GetInstance().SetPaused(false);
+	try
+	{
+		m_pGame = m_CreateGame(scene);
+	}
+	catch (...)
+	{
+		Stop();
+		throw;
+	}
 }
 
 void PlayMode::Stop()
 {
-	if (!m_IsPlaying) return;
-
-	m_IsPlaying = false;
-	DestroyGame();
-	CreateGame();
-}
-
-void PlayMode::CreateGame()
-{
-	m_pGame = m_CreateGame();
-	Time::GetInstance().SetPaused(true);
-}
-
-void PlayMode::DestroyGame()
-{
 	m_pGame.reset();
 	Arche::Reset();
+	Time::GetInstance().SetPaused(true);
 }

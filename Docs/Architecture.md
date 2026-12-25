@@ -50,7 +50,7 @@ Two small things make that work:
 - **`DescribeProperties`**: a component lists what can be changed about it, each with a name. Loading, saving and the editor all use that same list, so nothing has to be written twice.
 - **`ComponentRegistry`**: knows which component belongs to the name in the file. This is the Factory Method pattern. A game registers its own components, and then they work like those of the engine.
 
-What an object does with others, such as who follows whom, stays in code. The code finds an object from the file by its name with `Scene::Find`. In the example, [`garden.scene`](../Example/Data/garden.scene) has everything that doesn't move, and `Garden.cpp` has the rest.
+What an object does with others, such as who follows whom, stays in code. The code finds an object from the file by its name with `Scene::Find`. In the example, [`garden.scene`](../Example/Data/garden.scene) has everyone and everything as it is when the game starts, and `Garden.cpp` gives them something to do.
 
 ## Collisions
 Finding what touches takes two steps, as in most engines. The **broad phase** quickly finds what is close, and the **narrow phase** calculates exactly how far two boxes overlap.
@@ -121,7 +121,7 @@ The editor is a program next to the game. Both use the same library with the cod
 
 **The panels are made again every frame.** That is how an immediate mode interface works: `if (ImGui::Button("Play"))` draws a button and says whether it was clicked. No button has to be kept or updated, so a panel always shows what is there right now.
 
-**Play and Stop make a new game.** `PlayMode` creates the game, and no time goes by until Play. Play makes a new one that starts with everything that was changed. Stop throws the whole game away and creates it again, the same way as at the start. Nothing that happened while playing can be left behind, and no component has to know how to undo itself. The start of a game is a class that inherits from `Game`, and a function makes one, so the editor doesn't know which game it runs.
+**There is only a game during Play.** The editor opens a scene file by itself, without the game around it. Play makes the game, and a function that the game gives to the editor says how. Stop throws it away with everything that happened in it, so nothing can be left behind, and no component has to know how to undo itself. When the game makes a mistake, the editor stops it and shows the error, and nothing that wasn't saved is lost.
 
 **Editing has its own camera.** Before Play, the picture is as large as the panel and shows any part of the place, also outside of what the player can see. Parallax is off then, so everything is where its file puts it. With Play, the picture is what the player sees.
 
@@ -137,7 +137,7 @@ The editor is a program next to the game. Both use the same library with the cod
 
 **No panel knows a component by name.** The Details panel shows what `DescribeProperties` lists, and picks a field by the type of each value. A component of a game shows up there by itself once it is in the `ComponentRegistry`.
 
-The interface of a game is hidden until Play, because a menu or a black fade would cover the place.
+**What only exists during the game isn't in the way.** Rain, text boxes and fades are made by code, so they aren't there while someone edits. A scene file is the beginning of a place, and everything that changes later is up to the game.
 
 ## Dialogue
 A conversation goes through four classes, and each of them has one job:

@@ -1,4 +1,4 @@
-// The cellar itself. What can be collected and who walks around is in Cellar.cpp.
+// Everything in the cellar, as it is when the game starts. What everyone does is in Cellar.cpp.
 ambient_light 80 75 125 255
 
 object bricks
@@ -13,3 +13,126 @@ object walls
 		tiles cellar.csv
 		solid_tiles 0 1
 		platform_tiles 2
+
+object robot
+	position 60 220
+	layer Foreground
+	component Sprite
+		texture robot.png
+		offset -4 -4
+		rows 4
+		columns 4
+		frame_count 1
+	component Collider
+		size 10 20
+		blocking_light yes
+	component Physics
+	object light
+		position 5 8
+		component Light
+			size 170 170
+			color 150 220 255 170
+			glow 0.15
+			flicker 0.15
+			shadows 1
+
+object door
+	position 56 240
+	component Sprite
+		texture door.png
+		offset -12 -34
+	object light
+		position 0 -18
+		component Light
+			size 200 150
+			color 255 220 150 230
+			glow 0.15
+			flicker 0.15
+			shadows 1
+
+object battery
+	position 171 164
+	layer World
+	component Sprite
+		texture battery.png
+		columns 2
+		frame_time 0.35
+	component Collider
+		size 10 14
+	component Particles
+		rate 0
+		life 0.7
+		area 6 10
+		velocity 0 -30
+		spread 60 50
+		acceleration 0 160
+		start_size 2
+		start_color 255 236 150 255
+		end_color 255 130 50 120
+		glowing yes
+	object light
+		position 5 7
+		component Light
+			size 110 110
+			color 255 190 90 220
+			glow 0.15
+			flicker 0.15
+			shadows 1
+
+object battery
+	position 283 116
+	layer World
+	component Sprite
+		texture battery.png
+		columns 2
+		frame_time 0.35
+	component Collider
+		size 10 14
+	component Particles
+		rate 0
+		life 0.7
+		area 6 10
+		velocity 0 -30
+		spread 60 50
+		acceleration 0 160
+		start_size 2
+		start_color 255 236 150 255
+		end_color 255 130 50 120
+		glowing yes
+	object light
+		position 5 7
+		component Light
+			size 110 110
+			color 255 190 90 220
+			glow 0.15
+			flicker 0.15
+			shadows 1
+
+object battery
+	position 420 68
+	layer World
+	component Sprite
+		texture battery.png
+		columns 2
+		frame_time 0.35
+	component Collider
+		size 10 14
+	component Particles
+		rate 0
+		life 0.7
+		area 6 10
+		velocity 0 -30
+		spread 60 50
+		acceleration 0 160
+		start_size 2
+		start_color 255 236 150 255
+		end_color 255 130 50 120
+		glowing yes
+	object light
+		position 5 7
+		component Light
+			size 110 110
+			color 255 190 90 220
+			glow 0.15
+			flicker 0.15
+			shadows 1

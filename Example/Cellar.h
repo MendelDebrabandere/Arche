@@ -1,10 +1,8 @@
 #pragma once
 #include <functional>
-#include <glm/vec2.hpp>
 
 namespace arche
 {
-	struct Color;
 	class GameObject;
 	class Scene;
 }
@@ -18,13 +16,13 @@ class TransitionComponent;
 class Cellar final
 {
 public:
+	static constexpr const char* SceneFile{ "cellar.scene" };
+
 	explicit Cellar(const std::function<void()>& onLeave);
 
 	void Enter();
 
 private:
-	void AddLight(arche::GameObject* pParent, const glm::vec2& position, const glm::vec2& size, const arche::Color& color) const;
-	void AddBattery(const glm::vec2& position);
 	void AddPlayer();
 	void AddDoor(const std::function<void()>& onLeave);
 

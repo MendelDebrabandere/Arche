@@ -1,5 +1,6 @@
 #pragma once
 #include <functional>
+#include <map>
 #include <string>
 #include <vector>
 #include <glm/vec2.hpp>
@@ -26,6 +27,8 @@ class TransitionComponent;
 class Garden final : public arche::EventListener
 {
 public:
+	static constexpr const char* SceneFile{ "garden.scene" };
+
 	explicit Garden(const std::function<void()>& onLeave);
 	~Garden() override;
 
@@ -43,7 +46,7 @@ private:
 	void AddTextStyles();
 	void AddCommands();
 
-	arche::WalkComponent* AddWalker(const std::string& file, const glm::vec2& position, int frameCount);
+	arche::WalkComponent* AddWalker(arche::GameObject& object, int frameCount) const;
 
 	void Interact() const;
 	void Talk();
@@ -56,6 +59,7 @@ private:
 	arche::WalkComponent* m_pFern{};
 	std::vector<InteractionComponent*> m_pInteractions{};
 	std::vector<arche::FloatRect> m_Obstacles{};
+	std::map<std::string, glm::vec2> m_Spots{}; // Where the dialogue can send someone
 
 	arche::RainComponent* m_pRain{};
 	arche::DialogueComponent* m_pDialogue{};

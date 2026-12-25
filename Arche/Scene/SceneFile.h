@@ -19,7 +19,7 @@
  *
  * An object can have a position, layer, scroll_factor and visible. A component has the properties that it describes in
  * DescribeProperties, and the ComponentRegistry has its name. Whatever isn't in the file keeps its normal value.
- * The scene itself can have an ambient_light.
+ * The scene itself can have an ambient_light and a background_color.
  */
 namespace arche
 {

@@ -14,7 +14,8 @@ namespace arche
 
 	/**
 	 * What the panels share: which object is selected, and every change to the objects that come from a scene file.
-	 * It needs to be there before the game is made, because it follows which scenes are loaded.
+	 * It opens a scene without the game around it, so only what is in the file is there. It also follows which scenes the game
+	 * loads, and gives those the changes that aren't saved yet.
 	 */
 	class SceneEditor final
 	{
@@ -26,6 +27,12 @@ namespace arche
 		SceneEditor(SceneEditor&& other) = delete;
 		SceneEditor& operator=(const SceneEditor& other) = delete;
 		SceneEditor& operator=(SceneEditor&& other) = delete;
+
+		// A file in the data folder, such as "garden.scene"
+		void Open(const std::string& file);
+		// Opens the same one again, for when all scenes are gone
+		void Reopen();
+		const std::string& GetFile() const { return m_File; }
 
 		// Something from a scene file stays selected when the game is made again
 		void Select(GameObject* pObject) { m_Selected = pObject; m_SelectedSource = pObject ? pObject->GetSource() : std::nullopt; }
@@ -51,6 +58,7 @@ namespace arche
 		// Returns false when it didn't work, and then the message says why
 		bool Save();
 
+		void ShowError(const std::string& message) { m_Message = message; }
 		// What went wrong last, or empty
 		const std::string& GetMessage() const { return m_Message; }
 
@@ -68,6 +76,7 @@ namespace arche
 		GameObject& FindObject(const SceneSource& source) const;
 		bool Try(const std::function<void()>& function);
 
+		std::string m_File{};
 		EditHistory m_History;
 		std::map<SceneSource, LoadedObject> m_Objects{};
 		std::map<std::filesystem::path, SceneText> m_Files{};

@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 #include <glm/vec2.hpp>
 
 #include "Arche/Core/Game.h"
@@ -13,7 +14,9 @@ class ExampleGame final : public arche::Game
 public:
 	static constexpr glm::ivec2 Resolution{ 480, 270 };
 
-	ExampleGame();
+	static constexpr const char* StartScene{ Garden::SceneFile };
+
+	explicit ExampleGame(const std::string& scene = StartScene);
 
 private:
 	Garden m_Garden;

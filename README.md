@@ -75,8 +75,8 @@ GitHub builds every preset and runs the tests in each of them on every push.
 ## The example
 Fern's garden is dry, and the rain machine has no batteries. The example is a few minutes long and has two places:
 
-- **The garden** is seen from above. It has a camera that zooms and shakes when the machine starts, layers, parallax, walking, a crowd of ladybugs, reflections, the dialogue, the rain and the steam. See [`garden.scene`](Example/Data/garden.scene) for the place, [`Garden.cpp`](Example/Garden.cpp) for everyone in it, and [`garden.txt`](Example/Data/garden.txt) for the conversation.
-- **The cellar** is dark, and seen from the side. It has a tile map for the walls, lights with shadows that move along with the robot and the batteries, sparks, physics, platforms, overlap events, and batteries that become children of whoever collects them. See [`cellar.scene`](Example/Data/cellar.scene) and [`cellar.csv`](Example/Data/cellar.csv) for the place, and [`Cellar.cpp`](Example/Cellar.cpp) for the rest.
+- **The garden** is seen from above. It has a camera that zooms and shakes when the machine starts, layers, parallax, walking, a crowd of ladybugs, reflections, the dialogue, the rain and the steam. See [`garden.scene`](Example/Data/garden.scene) for everything in it, [`Garden.cpp`](Example/Garden.cpp) for what everyone does, and [`garden.txt`](Example/Data/garden.txt) for the conversation.
+- **The cellar** is dark, and seen from the side. It has a tile map for the walls, lights with shadows that move along with the robot and the batteries, sparks, physics, platforms, overlap events, and batteries that become children of whoever collects them. See [`cellar.scene`](Example/Data/cellar.scene) and [`cellar.csv`](Example/Data/cellar.csv) for everything in it, and [`Cellar.cpp`](Example/Cellar.cpp) for what happens there.
 
 Walk with the arrow keys or WASD, jump with up or space, and use things with E. F11 switches to full screen, and Escape ends it. The graphics were made for this example.
 
@@ -131,7 +131,7 @@ arche_add_program(MyGameEditor EditorMain.cpp)
 target_link_libraries(MyGameEditor PRIVATE MyGame Arche::Editor)
 ```
 
-The start of the game goes in a class that inherits from `arche::Game`, so that the editor can make a new one each time. See [`ExampleGame.h`](Example/ExampleGame.h) and [`EditorMain.cpp`](Example/EditorMain.cpp).
+The start of the game goes in a class that inherits from `arche::Game`, so that the editor can make a new one each time someone presses Play. See [`ExampleGame.h`](Example/ExampleGame.h) and [`EditorMain.cpp`](Example/EditorMain.cpp).
 
 Give the editor the `Data` folder of the source code instead of a copy next to the program, because it saves the scene files there.
 
@@ -148,7 +148,7 @@ Give the editor the `Data` folder of the source code instead of a copy next to t
 | Ctrl+S | Save |
 | Alt+P | Play, stop |
 
-What a game makes in code is gray in the Outliner. It can be looked at, but not changed, because there is no file to save that in.
+While editing, there is only what the scene file has, as it is when the game starts. During Play, the Outliner also shows what the game makes in code, in gray.
 
 ## Writing dialogue
 A conversation is a text file. The game adds its own speakers and commands, and the engine tells you which line is wrong if there is a mistake.

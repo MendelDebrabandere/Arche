@@ -198,12 +198,16 @@ void Scene::Render() const
 	const bool isZoomed{ view.Zoom > 1.f };
 	if (isZoomed)
 		renderer.BeginView();
+	if (m_BackgroundColor.a > 0)
+	{
+		renderer.SetCameraPosition({});
+		renderer.RenderRect({ 0, 0, renderer.GetResolution().x, renderer.GetResolution().y }, m_BackgroundColor);
+	}
 	std::ranges::for_each(pSortedObjects, render);
 	RenderLighting(pSortedObjects);
 	if (isZoomed)
 		renderer.EndView(view.Center, view.Zoom);
-	if (m_IsInterfaceVisible)
-		std::ranges::for_each(pInterface, render);
+	std::ranges::for_each(pInterface, render);
 }
 
 void Scene::RenderLighting(const std::vector<GameObject*>& pObjects) const

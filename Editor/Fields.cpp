@@ -40,6 +40,7 @@ namespace
 	bool ShowValue(std::uint32_t& value) { return ImGui::DragScalar(g_Label, ImGuiDataType_U32, &value, 0.1f); }
 	bool ShowValue(float& value) { return ImGui::DragFloat(g_Label, &value, GetDragSpeed(value), 0.f, 0.f, g_NumberFormat); }
 	bool ShowValue(glm::vec2& value) { return ImGui::DragFloat2(g_Label, &value.x, 0.25f, 0.f, 0.f, g_NumberFormat, ImGuiSliderFlags_ColorMarkers); }
+	bool ShowValue(Rect& value) { return ImGui::DragInt4(g_Label, &value.x, 0.25f); }
 	bool ShowValue(FloatRect& value) { return ImGui::DragFloat4(g_Label, &value.x, 0.25f, 0.f, 0.f, g_NumberFormat); }
 
 	bool ShowValue(Color& value)
@@ -95,7 +96,7 @@ std::optional<std::string> arche::ShowField(const PropertyList::Property& proper
 
 	std::optional<std::string> result{};
 	if (TryShow<bool>(property, result) || TryShow<int>(property, result) || TryShow<std::uint32_t>(property, result)
-		|| TryShow<float>(property, result) || TryShow<glm::vec2>(property, result) || TryShow<FloatRect>(property, result)
+		|| TryShow<float>(property, result) || TryShow<glm::vec2>(property, result) || TryShow<Rect>(property, result) || TryShow<FloatRect>(property, result)
 		|| TryShow<Color>(property, result))
 		return result;
 

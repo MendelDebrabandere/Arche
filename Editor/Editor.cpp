@@ -1,13 +1,12 @@
 #include "Editor/Editor.h"
 
+#include <exception>
 #include <SDL3/SDL.h>
 #include <imgui.h>
 #include <imgui_internal.h> // For the first layout of the panels
 
 #include "Arche/Input/InputManager.h"
 #include "Arche/Rendering/Renderer.h"
-#include "Arche/Scene/Scene.h"
-#include "Arche/Scene/SceneManager.h"
 #include "Editor/IconButton.h"
 
 using namespace arche;
@@ -33,7 +32,7 @@ namespace
 	}
 }
 
-Editor::Editor(const std::string& dataPath, const std::string& windowTitle, const glm::ivec2& resolution, const GameFactory& createGame)
+Editor::Editor(const std::string& dataPath, const std::string& windowTitle, const glm::ivec2& resolution, const GameFactory& createGame, const std::string& scene)
 	: m_Engine{ dataPath, windowTitle, resolution, Output::Texture }
 	, m_ImGui{ m_Engine.GetWindow() }
 	, m_PlayMode{ createGame }
@@ -43,6 +42,7 @@ Editor::Editor(const std::string& dataPath, const std::string& windowTitle, cons
 	SDL_MaximizeWindow(m_Engine.GetWindow());
 	InputManager::GetInstance().SetEnabled(false);
 	ListenToWindow();
+	m_Scene.Open(scene);
 }
 
 Editor::~Editor()
@@ -79,7 +79,7 @@ void Editor::Run()
 			ChangeMode();
 
 		if (m_PlayMode.IsPlaying())
-			m_Engine.Update();
+			UpdateGame();
 		RenderGame();
 
 		m_ImGui.BeginFrame();
@@ -102,12 +102,44 @@ void Editor::TogglePlay()
 void Editor::ChangeMode()
 {
 	m_IsChangingMode = false;
-	Renderer::GetInstance().SetScreen(m_GameResolution, 1); // A game can place things with this when it starts
 	if (m_PlayMode.IsPlaying())
-		m_PlayMode.Stop();
-	else
-		m_PlayMode.Play();
-	m_Scene.SetLocked(m_PlayMode.IsPlaying());
+	{
+		StopPlaying();
+		return;
+	}
+
+	Renderer::GetInstance().SetScreen(m_GameResolution, 1); // A game can place things with this when it starts
+	m_Scene.SetLocked(true);
+	try
+	{
+		m_PlayMode.Play(m_Scene.GetFile());
+	}
+	catch (const std::exception& error)
+	{
+		StopPlaying();
+		m_Scene.ShowError(std::string{ "The game can't start: " } + error.what());
+	}
+}
+
+void Editor::UpdateGame()
+{
+	// A mistake in the game may not take what isn't saved along
+	try
+	{
+		m_Engine.Update();
+	}
+	catch (const std::exception& error)
+	{
+		StopPlaying();
+		m_Scene.ShowError(std::string{ "The game stopped: " } + error.what());
+	}
+}
+
+void Editor::StopPlaying()
+{
+	m_PlayMode.Stop();
+	m_Scene.Reopen();
+	m_Scene.SetLocked(false);
 }
 
 void Editor::Close()
@@ -120,9 +152,6 @@ void Editor::Close()
 
 void Editor::RenderGame()
 {
-	// A black fade or a menu would cover the place while someone works on it
-	if (Scene* pScene{ SceneManager::GetInstance().GetActiveScene() })
-		pScene->SetInterfaceVisible(m_PlayMode.IsPlaying());
 	m_Viewport.PrepareView(m_PlayMode.IsPlaying());
 	m_Engine.Render();
 }

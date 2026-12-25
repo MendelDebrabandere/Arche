@@ -37,9 +37,12 @@ namespace arche
 		void SetAmbientLight(const Color& color, float seconds = 0.f);
 		const Color& GetAmbientLight() const { return m_AmbientLight; }
 
-		// Without it, only the place itself is drawn. Meant for tools such as the editor.
-		void SetInterfaceVisible(bool isVisible) { m_IsInterfaceVisible = isVisible; }
-		// Without it, everything scrolls just as fast, so all of it stays where the scene file puts it. Also for tools.
+		// What is behind everything. With an alpha of 0, that is the background color of the renderer.
+		void SetBackgroundColor(const Color& color) { m_BackgroundColor = color; }
+		const Color& GetBackgroundColor() const { return m_BackgroundColor; }
+
+		// Without it, everything scrolls just as fast, so all of it stays where the scene file puts it.
+		// Meant for tools such as the editor.
 		void SetParallax(bool hasParallax) { m_HasParallax = hasParallax; }
 		// Where the camera is for this root object, which depends on its scroll factor
 		glm::vec2 GetCameraPosition(const GameObject& object) const;
@@ -84,7 +87,7 @@ namespace arche
 		float m_LightTime{};
 		float m_LightDuration{};
 
-		bool m_IsInterfaceVisible{ true };
+		Color m_BackgroundColor{ 0, 0, 0, 0 };
 		bool m_HasParallax{ true };
 
 		bool m_IsIterating{};

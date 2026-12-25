@@ -2,10 +2,12 @@
 
 #include <stdexcept>
 
+#include "Arche/Core/ResourceManager.h"
 #include "Arche/Scene/ComponentRegistry.h"
 #include "Arche/Scene/PropertyList.h"
 #include "Arche/Scene/Scene.h"
 #include "Arche/Scene/SceneFile.h"
+#include "Arche/Scene/SceneManager.h"
 
 using namespace arche;
 
@@ -43,6 +45,21 @@ SceneEditor::SceneEditor()
 SceneEditor::~SceneEditor()
 {
 	SetSceneLoadListener({});
+}
+
+void SceneEditor::Open(const std::string& file)
+{
+	m_File = file;
+	Reopen();
+}
+
+void SceneEditor::Reopen()
+{
+	auto& sceneManager{ SceneManager::GetInstance() };
+	sceneManager.RemoveAllScenes();
+	Scene* pScene{ sceneManager.CreateScene(m_File) };
+	sceneManager.SetActiveScene(pScene);
+	Try([&] { LoadScene(*pScene, ResourceManager::GetInstance().GetFullPath(m_File)); });
 }
 
 void SceneEditor::OnSceneLoaded(const Scene& scene, const std::filesystem::path& file)

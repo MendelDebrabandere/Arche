@@ -88,7 +88,6 @@ GameObject* arche::FindObjectAt(const Scene& scene, const glm::vec2& screenPosit
 {
 	for (GameObject* pObject : scene.GetRenderOrder() | std::views::reverse)
 	{
-		if (pObject->GetRenderLayer() == RenderLayer::Interface) continue;
 		if (GameObject* pFound{ FindInFamily(*pObject, screenPosition) })
 			return pFound;
 	}

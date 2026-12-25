@@ -25,6 +25,7 @@ namespace
 	{
 		PropertyList properties{};
 		properties.Add("ambient_light", scene.GetAmbientLight(), [&scene](const Color& color) { scene.SetAmbientLight(color); });
+		properties.Add("background_color", scene.GetBackgroundColor(), [&scene](const Color& color) { scene.SetBackgroundColor(color); });
 		return properties;
 	}
 

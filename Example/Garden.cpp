@@ -1,19 +1,14 @@
 #include "Garden.h"
 
-#include <map>
-
 #include "Arche/Core/ResourceManager.h"
 #include "Arche/Core/Timer.h"
 #include "Arche/Dialogue/DialogueBoxComponent.h"
 #include "Arche/Dialogue/DialogueComponent.h"
 #include "Arche/Effects/ParticleComponent.h"
 #include "Arche/Effects/RainComponent.h"
-#include "Arche/Effects/ReflectionComponent.h"
-#include "Arche/Effects/ShadowComponent.h"
 #include "Arche/Events/EventQueue.h"
 #include "Arche/Movement/CrowdWalkerComponent.h"
 #include "Arche/Movement/WalkComponent.h"
-#include "Arche/Rendering/Renderer.h"
 #include "Arche/Rendering/SpriteComponent.h"
 #include "Arche/Scene/CameraComponent.h"
 #include "Arche/Scene/Scene.h"
@@ -33,9 +28,6 @@ namespace
 	constexpr glm::vec2 g_WorldSize{ 720.f, 270.f };
 	constexpr FloatRect g_WalkArea{ 12.f, 104.f, 696.f, 158.f };
 	constexpr Rect g_Pool{ 250, 182, 220, 58 };
-
-	// Places that the dialogue can send someone to
-	const std::map<std::string, glm::vec2> g_Spots{ { "home", { 560.f, 168.f } }, { "machine", { 594.f, 152.f } } };
 }
 
 Garden::Garden(const std::function<void()>& onLeave)
@@ -91,15 +83,15 @@ void Garden::OnEvent(const Event& event)
 
 void Garden::AddPlaces()
 {
-	Renderer::GetInstance().SetBackgroundColor({ 190, 232, 240, 255 });
-	LoadScene(*m_pScene, ResourceManager::GetInstance().GetFullPath("garden.scene"));
+	LoadScene(*m_pScene, ResourceManager::GetInstance().GetFullPath(SceneFile));
 
 	for (GameObject* pTree : m_pScene->FindAll("tree"))
 	{
 		const glm::vec2& position{ pTree->GetTransform()->GetWorldPosition() };
 		m_Obstacles.push_back({ position.x - 5.f, position.y - 4.f, 10.f, 6.f });
 	}
-	m_Obstacles.push_back({ 604.f, 130.f, 36.f, 13.f }); // The machine
+	const glm::vec2& machine{ m_pScene->Find("machine")->GetTransform()->GetWorldPosition() };
+	m_Obstacles.push_back({ machine.x, machine.y + 32.f, 36.f, 13.f });
 
 	// Only the water, so that people can stand on the edge and see themselves
 	m_Obstacles.push_back({ static_cast<float>(g_Pool.x), static_cast<float>(g_Pool.y), static_cast<float>(g_Pool.w), static_cast<float>(g_Pool.h) });
@@ -107,25 +99,29 @@ void Garden::AddPlaces()
 
 void Garden::AddPeople()
 {
-	m_pPlayer = AddWalker("robot.png", { 130.f, 156.f }, 4);
+	m_pPlayer = AddWalker(*m_pScene->Find("robot"), 4);
 	m_pPlayer->SetSpeed(1.3f);
 	const auto pCamera{ m_pPlayer->GetOwner()->AddComponent<CameraComponent>() };
 	pCamera->SetWorldSize(g_WorldSize);
 	pCamera->SetSpeed(6.f);
 
-	m_pFern = AddWalker("fern.png", g_Spots.at("home"), 4);
+	m_pFern = AddWalker(*m_pScene->Find("fern"), 4);
 	m_pFern->Face(WalkDirection::Left);
 	const auto pInteraction{ m_pFern->GetOwner()->AddComponent<InteractionComponent>() };
 	pInteraction->Setup(m_pPlayer->GetOwner(), 26.f, [this] { return IsBusy(); }, [this] { Talk(); });
 	m_pInteractions.push_back(pInteraction);
+
+	const glm::vec2 nextToMachine{ -10.f, 54.f };
+	m_Spots["home"] = m_pFern->GetOwner()->GetTransform()->GetWorldPosition();
+	m_Spots["machine"] = m_pScene->Find("machine")->GetTransform()->GetWorldPosition() + nextToMachine;
 }
 
 void Garden::AddLadybugs()
 {
 	float direction{ 1.f };
-	for (const glm::vec2& position : { glm::vec2{ 240.f, 146.f }, { 420.f, 172.f }, { 600.f, 180.f }, { 80.f, 166.f } })
+	for (GameObject* pLadybug : m_pScene->FindAll("ladybug"))
 	{
-		const auto pWalk{ AddWalker("ladybug.png", position, 2) };
+		const auto pWalk{ AddWalker(*pLadybug, 2) };
 		pWalk->SetSpeed(0.35f);
 
 		const auto pCrowdWalker{ pWalk->GetOwner()->AddComponent<CrowdWalkerComponent>() };
@@ -210,7 +206,7 @@ void Garden::AddCommands()
 		});
 	m_pDialogue->AddCommand("walk", [this](const Arguments& arguments)
 		{
-			m_pFern->WalkTo(g_Spots.at(arguments.at(0)));
+			m_pFern->WalkTo(m_Spots.at(arguments.at(0)));
 			return [this] { return m_pFern->HasArrived(); };
 		});
 	m_pDialogue->AddCommand("wait", [](const Arguments& arguments)
@@ -233,30 +229,13 @@ void Garden::AddCommands()
 		});
 }
 
-WalkComponent* Garden::AddWalker(const std::string& file, const glm::vec2& position, int frameCount)
+WalkComponent* Garden::AddWalker(GameObject& object, int frameCount) const
 {
-	GameObject* pWalker{ m_pScene->CreateGameObject() };
-	pWalker->SetName(file.substr(0, file.find('.')));
-	pWalker->SetRenderLayer(RenderLayer::World);
-	pWalker->GetTransform()->SetLocalPosition(position);
-
-	// The components are drawn in this order, so the sprite covers its own reflection and shadow
-	const auto pReflection{ pWalker->AddComponent<ReflectionComponent>() };
-	pReflection->SetSurface(g_Pool);
-	pReflection->SetStrength(0.7f);
-	const auto pShadow{ pWalker->AddComponent<ShadowComponent>() };
-
-	const auto pSprite{ pWalker->AddComponent<SpriteComponent>() };
-	pSprite->SetTexture(file);
-	const auto pWalk{ pWalker->AddComponent<WalkComponent>() };
+	const auto pWalk{ object.AddComponent<WalkComponent>() };
 	pWalk->SetAnimation(frameCount, 0.13f);
 	pWalk->SetBounds(g_WalkArea);
 	pWalk->SetObstacles(m_Obstacles);
 	pWalk->Face(WalkDirection::Down);
-
-	const glm::vec2 size{ pSprite->GetSize() };
-	pSprite->SetRenderOffset({ -size.x / 2.f, -size.y });
-	pShadow->SetWidth(static_cast<int>(size.x) - 4);
 	return pWalk;
 }
 

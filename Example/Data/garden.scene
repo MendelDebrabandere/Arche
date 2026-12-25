@@ -1,5 +1,6 @@
-// Everything in the garden that never moves. Whoever walks around in it is in Garden.cpp.
+// Everything in the garden, as it is when the game starts. What everyone does is in Garden.cpp.
 // How this works is explained in Arche/Scene/SceneFile.h.
+background_color 190 232 240 255
 
 // What is further away scrolls slower
 object hills
@@ -301,3 +302,96 @@ object hatch
 	component Sprite
 		texture hatch.png
 		offset -15 -14
+
+// The player
+object robot
+	position 130 156
+	layer World
+	component Reflection
+		surface 250 182 220 58
+		strength 0.7
+	component Shadow
+		width 14
+	component Sprite
+		texture robot.png
+		offset -9 -24
+		rows 4
+		columns 4
+		frame_count 1
+
+// Fern lives here, next to the machine
+object fern
+	position 560 168
+	layer World
+	component Reflection
+		surface 250 182 220 58
+		strength 0.7
+	component Shadow
+		width 14
+	component Sprite
+		texture fern.png
+		offset -9 -24
+		rows 4
+		columns 4
+		first_frame 8
+		frame_count 1
+
+object ladybug
+	position 240 146
+	layer World
+	component Reflection
+		surface 250 182 220 58
+		strength 0.7
+	component Shadow
+		width 8
+	component Sprite
+		texture ladybug.png
+		offset -6 -10
+		rows 4
+		columns 2
+		frame_count 1
+
+object ladybug
+	position 420 172
+	layer World
+	component Reflection
+		surface 250 182 220 58
+		strength 0.7
+	component Shadow
+		width 8
+	component Sprite
+		texture ladybug.png
+		offset -6 -10
+		rows 4
+		columns 2
+		frame_count 1
+
+object ladybug
+	position 600 180
+	layer World
+	component Reflection
+		surface 250 182 220 58
+		strength 0.7
+	component Shadow
+		width 8
+	component Sprite
+		texture ladybug.png
+		offset -6 -10
+		rows 4
+		columns 2
+		frame_count 1
+
+object ladybug
+	position 80 166
+	layer World
+	component Reflection
+		surface 250 182 220 58
+		strength 0.7
+	component Shadow
+		width 8
+	component Sprite
+		texture ladybug.png
+		offset -6 -10
+		rows 4
+		columns 2
+		frame_count 1
