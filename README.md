@@ -1,5 +1,7 @@
 # Tyche
 
+<img src="Docs/logo.png" width="128" alt="Two blue comets falling straight down, and an orange one that swerves">
+
 Tyche is my own 2D game engine in C++20. It is small, clean, and built around the patterns from [Game Programming Patterns](https://gameprogrammingpatterns.com) by Robert Nystrom.
 
 *Tyche (TIE-kee) is the Greek goddess of chance. The Roman poet Lucretius wrote that atoms fell in straight lines until one of them swerved a little, by chance, and that the whole world came out of that.*

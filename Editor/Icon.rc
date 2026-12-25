@@ -1,0 +1,2 @@
+// Windows shows the first icon in a program for the file, its window and the taskbar
+1 ICON "Icon.ico"

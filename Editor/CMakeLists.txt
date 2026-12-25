@@ -20,5 +20,8 @@ add_library(Tyche::Editor ALIAS TycheEditor)
 tyche_set_options(TycheEditor)
 target_link_libraries(TycheEditor PUBLIC Tyche::Tyche PRIVATE imgui)
 
+# An icon has to be in the program itself, so every editor builds this along
+target_sources(TycheEditor INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/Icon.rc)
+
 # An editor is only for whoever has the source code, so it can use the font from there
 target_compile_definitions(TycheEditor PRIVATE TYCHE_EDITOR_FONT="${PROJECT_SOURCE_DIR}/3rdParty/Roboto/Roboto-Medium.ttf")
