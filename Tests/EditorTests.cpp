@@ -309,6 +309,13 @@ TEST("A click finds the object in front")
 	CHECK(FindObjectAt(scene, { -3.f, 5.f }) == pBack);
 	CHECK(FindObjectAt(scene, { -13.f, 5.f }) == pFront);
 
+	// The editor shows everything where its file puts it
+	scene.SetParallax(false);
+	CHECK(FindObjectAt(scene, { -19.f, 5.f }) == pBack);
+	const auto area{ GetWorldArea(scene) };
+	CHECK(area && area->x == 0.f && area->w == 15.f && area->h == 10.f);
+	scene.SetParallax(true);
+
 	pBack->SetVisible(false);
 	CHECK(!FindObjectAt(scene, { -3.f, 5.f }));
 }

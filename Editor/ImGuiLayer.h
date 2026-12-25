@@ -30,8 +30,9 @@ namespace arche
 		void BeginFrame() const;
 		void EndFrame() const;
 
-		// Every pixel stays a sharp square
-		static void ShowPixelArt(SDL_Texture* pTexture, const glm::vec2& size);
+		// Every pixel stays a sharp square when the size is a whole number of times larger. Otherwise the edges are a little soft,
+		// because some pixels would be wider than others.
+		static void ShowPixelArt(SDL_Texture* pTexture, const glm::vec2& position, const glm::vec2& size);
 
 	private:
 		void Render() const;

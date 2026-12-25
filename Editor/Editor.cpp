@@ -38,6 +38,7 @@ Editor::Editor(const std::string& dataPath, const std::string& windowTitle, cons
 	, m_ImGui{ m_Engine.GetWindow() }
 	, m_PlayMode{ createGame }
 	, m_Viewport{ resolution }
+	, m_GameResolution{ resolution }
 {
 	SDL_MaximizeWindow(m_Engine.GetWindow());
 	InputManager::GetInstance().SetEnabled(false);
@@ -70,10 +71,12 @@ void Editor::Run()
 		{
 			// When the game quits by itself, that is only the end of playing
 			if (m_PlayMode.IsPlaying())
-				Stop();
+				m_IsChangingMode = true;
 			else
 				Close();
 		}
+		if (m_IsChangingMode)
+			ChangeMode();
 
 		if (m_PlayMode.IsPlaying())
 			m_Engine.Update();
@@ -89,18 +92,22 @@ void Editor::Run()
 	}
 }
 
-void Editor::Play()
+void Editor::TogglePlay()
 {
-	m_Scene.EndStep();
-	m_Scene.SetLocked(true);
-	m_PlayMode.Play();
-	ImGui::SetWindowFocus(ViewportPanel::Name); // So that the keys go to the game right away
+	// Not right away, because the panels are still showing the picture of this game
+	m_IsChangingMode = true;
+	ImGui::SetWindowFocus(ViewportPanel::Name); // So that the keys go to the game
 }
 
-void Editor::Stop()
+void Editor::ChangeMode()
 {
-	m_PlayMode.Stop();
-	m_Scene.SetLocked(false);
+	m_IsChangingMode = false;
+	Renderer::GetInstance().SetScreen(m_GameResolution, 1); // A game can place things with this when it starts
+	if (m_PlayMode.IsPlaying())
+		m_PlayMode.Stop();
+	else
+		m_PlayMode.Play();
+	m_Scene.SetLocked(m_PlayMode.IsPlaying());
 }
 
 void Editor::Close()
@@ -111,15 +118,12 @@ void Editor::Close()
 		m_IsClosed = true;
 }
 
-void Editor::RenderGame() const
+void Editor::RenderGame()
 {
 	// A black fade or a menu would cover the place while someone works on it
 	if (Scene* pScene{ SceneManager::GetInstance().GetActiveScene() })
 		pScene->SetInterfaceVisible(m_PlayMode.IsPlaying());
-	if (!m_PlayMode.IsPlaying())
-		m_Viewport.MoveCamera();
-
-	Renderer::GetInstance().SetScreenScale(m_Viewport.GetScale());
+	m_Viewport.PrepareView(m_PlayMode.IsPlaying());
 	m_Engine.Render();
 }
 
@@ -185,13 +189,16 @@ void Editor::ShowToolbar()
 		ImGui::SameLine();
 		if (ShowIconButton(Icon::Move, "Select and move objects (W)", !isPlaying, m_Viewport.GetTool() == Tool::Move))
 			m_Viewport.SetTool(Tool::Move);
+		ImGui::SameLine();
+		if (ShowIconButton(Icon::ShowAll, "Show the whole place (Home)", !isPlaying))
+			m_Viewport.ShowAll();
 
 		ImGui::SameLine(0.f, gap);
 		if (ShowIconButton(Icon::Play, "Play (Alt+P)", !isPlaying))
-			Play();
+			TogglePlay();
 		ImGui::SameLine();
 		if (ShowIconButton(Icon::Stop, "Stop (Alt+P)", isPlaying))
-			Stop();
+			TogglePlay();
 	}
 	ImGui::End();
 }
@@ -246,5 +253,5 @@ void Editor::HandleShortcuts()
 	if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Y, everywhere | ImGuiInputFlags_Repeat))
 		m_Scene.Redo();
 	if (ImGui::Shortcut(ImGuiMod_Alt | ImGuiKey_P, everywhere))
-		m_PlayMode.IsPlaying() ? Stop() : Play();
+		TogglePlay();
 }

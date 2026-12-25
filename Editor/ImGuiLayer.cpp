@@ -186,13 +186,14 @@ void ImGuiLayer::Render() const
 	}
 }
 
-void ImGuiLayer::ShowPixelArt(SDL_Texture* pTexture, const glm::vec2& size)
+void ImGuiLayer::ShowPixelArt(SDL_Texture* pTexture, const glm::vec2& position, const glm::vec2& size)
 {
 	void* pGPUTexture{ SDL_GetPointerProperty(SDL_GetTextureProperties(pTexture), SDL_PROP_TEXTURE_GPU_TEXTURE_POINTER, nullptr) };
 	const ImGuiPlatformIO& platform{ ImGui::GetPlatformIO() };
 	ImDrawList* pDrawList{ ImGui::GetWindowDrawList() };
 
-	pDrawList->AddCallback(platform.DrawCallback_SetSamplerNearest);
-	ImGui::Image(reinterpret_cast<ImTextureID>(pGPUTexture), { size.x, size.y });
+	const bool isSharp{ size == glm::vec2{ pTexture->w, pTexture->h } };
+	pDrawList->AddCallback(isSharp ? platform.DrawCallback_SetSamplerNearest : platform.DrawCallback_SetSamplerLinear);
+	pDrawList->AddImage(reinterpret_cast<ImTextureID>(pGPUTexture), { position.x, position.y }, { position.x + size.x, position.y + size.y });
 	pDrawList->AddCallback(platform.DrawCallback_SetSamplerLinear);
 }

@@ -32,10 +32,10 @@ namespace arche
 
 	private:
 		void ListenToWindow();
-		void Play();
-		void Stop();
+		void TogglePlay();
+		void ChangeMode();
 		void Close();
-		void RenderGame() const;
+		void RenderGame();
 
 		void ShowPanels();
 		void ShowMenuBar();
@@ -54,6 +54,8 @@ namespace arche
 		OutlinerPanel m_Outliner{};
 		DetailsPanel m_Details{};
 
+		glm::ivec2 m_GameResolution{};
+		bool m_IsChangingMode{};
 		bool m_IsAskingToSave{};
 		bool m_IsClosed{};
 	};

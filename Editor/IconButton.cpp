@@ -1,5 +1,6 @@
 #include "Editor/IconButton.h"
 
+#include <initializer_list>
 #include <imgui.h>
 
 using namespace arche;
@@ -24,6 +25,7 @@ namespace
 			case Icon::Save: DrawSave(); break;
 			case Icon::Select: DrawSelect(); break;
 			case Icon::Move: DrawMove(); break;
+			case Icon::ShowAll: DrawShowAll(); break;
 			case Icon::Play: DrawTriangle({ 0.2f, 0.1f }, { 0.9f, 0.5f }, { 0.2f, 0.9f }, g_Green); break;
 			case Icon::Stop: DrawBox({ 0.15f, 0.15f }, { 0.85f, 0.85f }, g_Red); break;
 			}
@@ -58,6 +60,22 @@ namespace
 			DrawTriangle({ 0.5f, 1.f }, { 0.32f, 0.78f }, { 0.68f, 0.78f }, g_White);
 			DrawTriangle({ 0.f, 0.5f }, { 0.22f, 0.32f }, { 0.22f, 0.68f }, g_White);
 			DrawTriangle({ 1.f, 0.5f }, { 0.78f, 0.68f }, { 0.78f, 0.32f }, g_White);
+		}
+
+		// The corners of a frame around something
+		void DrawShowAll() const
+		{
+			for (const float x : { 0.05f, 0.65f })
+			{
+				DrawBox({ x, 0.05f }, { x + 0.3f, 0.15f }, g_White);
+				DrawBox({ x, 0.85f }, { x + 0.3f, 0.95f }, g_White);
+			}
+			for (const float y : { 0.05f, 0.65f })
+			{
+				DrawBox({ 0.05f, y }, { 0.15f, y + 0.3f }, g_White);
+				DrawBox({ 0.85f, y }, { 0.95f, y + 0.3f }, g_White);
+			}
+			DrawBox({ 0.35f, 0.35f }, { 0.65f, 0.65f }, g_White);
 		}
 
 		void DrawBox(const ImVec2& topLeft, const ImVec2& bottomRight, const ImVec4& color) const

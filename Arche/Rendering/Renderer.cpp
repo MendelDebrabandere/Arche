@@ -50,8 +50,8 @@ void arche::Renderer::Init(SDL_Window* window, const glm::ivec2& resolution)
 	else
 		CreateScreen(1);
 
-	m_view = CreateScreenTexture(SDL_BLENDMODE_NONE);
-	CreateLightTextures();
+	CreateViewTextures();
+	CreateLightTexture();
 }
 
 // At the resolution of the game, so that everything has the same pixels
@@ -70,17 +70,31 @@ void arche::Renderer::CreateScreen(int scale)
 	SetLogicalSize(m_renderer, m_resolution);
 }
 
-void arche::Renderer::SetScreenScale(int scale)
+void arche::Renderer::SetScreen(const glm::ivec2& resolution, int scale)
 {
-	if (m_screen && m_screen->w != m_resolution.x * scale)
+	if (!m_screen) return;
+
+	const glm::ivec2 size{ m_screen->w, m_screen->h };
+	const bool hasNewResolution{ resolution != m_resolution };
+	m_resolution = resolution;
+	if (hasNewResolution)
+		CreateViewTextures();
+	if (hasNewResolution || size != resolution * scale)
 		CreateScreen(scale);
 }
 
-void arche::Renderer::CreateLightTextures()
+void arche::Renderer::CreateViewTextures()
 {
+	SDL_DestroyTexture(m_view);
+	SDL_DestroyTexture(m_lightMap);
+	SDL_DestroyTexture(m_shadowedLight);
+	m_view = CreateScreenTexture(SDL_BLENDMODE_NONE);
 	m_lightMap = CreateScreenTexture(SDL_BLENDMODE_MOD);
 	m_shadowedLight = CreateScreenTexture(SDL_BLENDMODE_ADD);
+}
 
+void arche::Renderer::CreateLightTexture()
+{
 	constexpr int size{ 128 };
 	std::vector<Color> pixels{};
 	for (int y{}; y < size; ++y)

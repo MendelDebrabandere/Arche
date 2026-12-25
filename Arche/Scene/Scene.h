@@ -39,6 +39,10 @@ namespace arche
 
 		// Without it, only the place itself is drawn. Meant for tools such as the editor.
 		void SetInterfaceVisible(bool isVisible) { m_IsInterfaceVisible = isVisible; }
+		// Without it, everything scrolls just as fast, so all of it stays where the scene file puts it. Also for tools.
+		void SetParallax(bool hasParallax) { m_HasParallax = hasParallax; }
+		// Where the camera is for this root object, which depends on its scroll factor
+		glm::vec2 GetCameraPosition(const GameObject& object) const;
 
 		const std::string& GetName() const;
 		void SetName(const std::string& name);
@@ -81,6 +85,7 @@ namespace arche
 		float m_LightDuration{};
 
 		bool m_IsInterfaceVisible{ true };
+		bool m_HasParallax{ true };
 
 		bool m_IsIterating{};
 		std::vector<std::unique_ptr<GameObject>> m_PendingObjects{};

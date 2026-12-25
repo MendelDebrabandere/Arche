@@ -123,6 +123,8 @@ The editor is a program next to the game. Both use the same library with the cod
 
 **Play and Stop make a new game.** `PlayMode` creates the game, and no time goes by until Play. Play makes a new one that starts with everything that was changed. Stop throws the whole game away and creates it again, the same way as at the start. Nothing that happened while playing can be left behind, and no component has to know how to undo itself. The start of a game is a class that inherits from `Game`, and a function makes one, so the editor doesn't know which game it runs.
 
+**Editing has its own camera.** Before Play, the picture is as large as the panel and shows any part of the place, also outside of what the player can see. Parallax is off then, so everything is where its file puts it. With Play, the picture is what the player sees.
+
 **The keyboard goes to one place.** The game only hears it while it plays and its panel is selected. Without that, typing a name in another panel would make someone walk.
 
 **A change is a command.** Every change goes to `EditHistory` as a small note: which value, what it was, and what it became. Undo takes the last note and puts the old value back, and redo puts the new one back. This is the command pattern, the same as for the keys in `InputManager`. One kind of command is enough for everything, because every property can be written as text. A new component can be undone without any code for it.

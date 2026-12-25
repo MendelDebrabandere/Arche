@@ -140,6 +140,8 @@ Give the editor the `Data` folder of the source code instead of a copy next to t
 | Click | Select an object |
 | Drag | Move the selected object, or only in one direction with an arrow |
 | Right mouse button | Look around |
+| Mouse wheel | Zoom |
+| Home | Show the whole place |
 | Q, W | The tool to select, and the one to select and move |
 | F | Show the selected object |
 | Ctrl+Z, Ctrl+Y | Undo, redo |

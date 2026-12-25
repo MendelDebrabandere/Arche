@@ -227,8 +227,13 @@ void Scene::RenderLighting(const std::vector<GameObject*>& pObjects) const
 
 void Scene::ApplyCamera(const GameObject* pObject) const
 {
-	const float scrollFactor{ pObject->GetRenderLayer() == RenderLayer::Interface ? 0.f : pObject->GetScrollFactor() };
-	Renderer::GetInstance().SetCameraPosition(m_Camera.GetPosition() * scrollFactor);
+	Renderer::GetInstance().SetCameraPosition(GetCameraPosition(*pObject));
+}
+
+glm::vec2 Scene::GetCameraPosition(const GameObject& object) const
+{
+	if (object.GetRenderLayer() == RenderLayer::Interface) return {};
+	return m_HasParallax ? m_Camera.GetPosition() * object.GetScrollFactor() : m_Camera.GetPosition();
 }
 
 void Scene::UpdateCleanup()

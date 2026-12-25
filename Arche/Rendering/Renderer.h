@@ -89,15 +89,17 @@ namespace arche
 
 		// What was drawn in the last frame, or nullptr when that is in the window
 		SDL_Texture* GetScreen() const { return m_screen; }
-		// How many whole times larger than the resolution it is. That matters while the camera zooms, just like the size of a window.
-		void SetScreenScale(int scale);
+		// Changes how much of the world fits on that texture, and how many whole times larger than that it is. The scale matters
+		// while the camera zooms, just like the size of a window. Does nothing for a game in a window.
+		void SetScreen(const glm::ivec2& resolution, int scale);
 
 		const Color& GetBackgroundColor() const { return m_clearColor; }
 		void SetBackgroundColor(const Color& color) { m_clearColor = color; }
 
 	private:
 		void CreateScreen(int scale);
-		void CreateLightTextures();
+		void CreateViewTextures();
+		void CreateLightTexture();
 		SDL_Texture* CreateScreenTexture(std::uint32_t blendMode) const;
 		void RenderScreenTexture(SDL_Texture* pTexture) const;
 		glm::ivec2 ToScreen(const glm::vec2& position) const;

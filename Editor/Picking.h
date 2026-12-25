@@ -15,6 +15,8 @@ namespace arche
 	// The interface isn't part of this
 	glm::vec2 WorldToScreen(const GameObject& object, const glm::vec2& position);
 
+	// Everything in the scene together
+	std::optional<FloatRect> GetWorldArea(const Scene& scene);
 	// Everything that the object itself draws, in the world. Empty when its components don't draw anything with a fixed size.
 	std::optional<FloatRect> GetWorldArea(const GameObject& object);
 	std::optional<FloatRect> GetScreenArea(const GameObject& object);
