@@ -83,6 +83,21 @@ TEST("The camera moves the world, but not the interface")
 	CHECK(IsColor(GetPixel(40, 45), g_Blue) && IsColor(GetPixel(39, 45), g_Black));
 }
 
+TEST("The interface can be hidden, to see only the place itself")
+{
+	Scene scene{ "test" };
+	AddRect(scene, {}, g_Red, RenderLayer::World);
+	AddRect(scene, {}, g_Green, RenderLayer::Interface);
+
+	scene.SetInterfaceVisible(false);
+	scene.Render();
+	CHECK(IsColor(GetPixel(5, 5), g_Red));
+
+	scene.SetInterfaceVisible(true);
+	scene.Render();
+	CHECK(IsColor(GetPixel(5, 5), g_Green));
+}
+
 TEST("Everything that is drawn during an offset moves along")
 {
 	const auto& renderer{ Renderer::GetInstance() };

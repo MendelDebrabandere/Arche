@@ -17,22 +17,38 @@ namespace
 		SDL_RectToFRect(&pixels, &result);
 		return result;
 	}
+
+	// Only scale by whole numbers, so that every pixel of the game stays equally large
+	void SetLogicalSize(SDL_Renderer* pRenderer, const glm::ivec2& resolution)
+	{
+		SDL_SetRenderLogicalPresentation(pRenderer, resolution.x, resolution.y, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
+	}
+
+	SDL_Texture* CreateTarget(SDL_Renderer* pRenderer, const glm::ivec2& size)
+	{
+		SDL_Texture* pTexture{ SDL_CreateTexture(pRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, size.x, size.y) };
+		if (!pTexture)
+			throw std::runtime_error(std::string("Failed to create a texture to draw on: ") + SDL_GetError());
+		return pTexture;
+	}
 }
 
 void arche::Renderer::Init(SDL_Window* window, const glm::ivec2& resolution)
 {
 	m_window = window;
 	m_resolution = resolution;
-	m_renderer = SDL_CreateRenderer(window, nullptr); // SDL knows what works best on this computer
+	m_renderer = window ? SDL_CreateRenderer(window, nullptr) : SDL_CreateGPURenderer(nullptr, nullptr); // SDL knows what works best on this computer
 	if (m_renderer == nullptr)
 	{
-		throw std::runtime_error(std::string("SDL_CreateRenderer Error: ") + SDL_GetError());
+		throw std::runtime_error(std::string("Failed to start drawing: ") + SDL_GetError());
 	}
 
-	// Only scale by whole numbers, so that every pixel of the game stays equally large
-	SDL_SetRenderLogicalPresentation(m_renderer, resolution.x, resolution.y, SDL_LOGICAL_PRESENTATION_INTEGER_SCALE);
 	SDL_SetDefaultTextureScaleMode(m_renderer, SDL_SCALEMODE_NEAREST);
 	SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
+	if (window)
+		SetLogicalSize(m_renderer, resolution);
+	else
+		CreateScreen(1);
 
 	m_view = CreateScreenTexture(SDL_BLENDMODE_NONE);
 	CreateLightTextures();
@@ -41,12 +57,23 @@ void arche::Renderer::Init(SDL_Window* window, const glm::ivec2& resolution)
 // At the resolution of the game, so that everything has the same pixels
 SDL_Texture* arche::Renderer::CreateScreenTexture(std::uint32_t blendMode) const
 {
-	SDL_Texture* pTexture{ SDL_CreateTexture(m_renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, m_resolution.x, m_resolution.y) };
-	if (!pTexture)
-		throw std::runtime_error(std::string("Failed to create a texture to draw on: ") + SDL_GetError());
-
+	SDL_Texture* pTexture{ CreateTarget(m_renderer, m_resolution) };
 	SDL_SetTextureBlendMode(pTexture, blendMode);
 	return pTexture;
+}
+
+void arche::Renderer::CreateScreen(int scale)
+{
+	SDL_DestroyTexture(m_screen);
+	m_screen = CreateTarget(m_renderer, m_resolution * scale);
+	SDL_SetRenderTarget(m_renderer, m_screen);
+	SetLogicalSize(m_renderer, m_resolution);
+}
+
+void arche::Renderer::SetScreenScale(int scale)
+{
+	if (m_screen && m_screen->w != m_resolution.x * scale)
+		CreateScreen(scale);
 }
 
 void arche::Renderer::CreateLightTextures()
@@ -90,6 +117,7 @@ void arche::Renderer::Destroy()
 {
 	if (m_renderer != nullptr)
 	{
+		SDL_DestroyTexture(m_screen);
 		SDL_DestroyTexture(m_view);
 		SDL_DestroyTexture(m_lightMap);
 		SDL_DestroyTexture(m_shadowedLight);
@@ -196,7 +224,7 @@ void arche::Renderer::EndLighting(const Color& ambient) const
 	SDL_RenderFillRect(m_renderer, nullptr);
 	SDL_SetRenderDrawBlendMode(m_renderer, SDL_BLENDMODE_BLEND);
 
-	SDL_SetRenderTarget(m_renderer, m_isDrawingView ? m_view : nullptr);
+	SDL_SetRenderTarget(m_renderer, m_isDrawingView ? m_view : m_screen);
 	RenderScreenTexture(m_lightMap);
 }
 
@@ -216,7 +244,7 @@ void arche::Renderer::BeginView()
 void arche::Renderer::EndView(const glm::vec2& center, float zoom)
 {
 	m_isDrawingView = false;
-	SDL_SetRenderTarget(m_renderer, nullptr);
+	SDL_SetRenderTarget(m_renderer, m_screen);
 
 	const glm::vec2 size{ glm::vec2{ m_resolution } * zoom };
 	const glm::vec2 topLeft{ glm::vec2{ m_resolution } / 2.f - center * zoom };

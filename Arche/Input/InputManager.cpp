@@ -16,6 +16,9 @@ bool InputManager::ProcessInput()
 	SDL_Event e;
 	while (SDL_PollEvent(&e))
 	{
+		if (m_OnEvent)
+			m_OnEvent(e);
+
 		switch (e.type)
 		{
 		case SDL_EVENT_QUIT:
@@ -23,7 +26,7 @@ bool InputManager::ProcessInput()
 		case SDL_EVENT_KEY_DOWN:
 		case SDL_EVENT_KEY_UP:
 			// Repeats of a held down key don't count
-			if (!e.key.repeat)
+			if (m_IsEnabled && !e.key.repeat)
 				HandleKey(static_cast<Key>(e.key.key), e.type == SDL_EVENT_KEY_DOWN ? InputType::OnDown : InputType::OnRelease);
 			break;
 		//Also happens at the start for the controllers that are already there
@@ -51,6 +54,9 @@ bool InputManager::ProcessInput()
 	}
 
 	UpdateControllers(commands);
+
+	if (!m_IsEnabled)
+		commands.clear();
 
 	m_InputsRemoved = false;
 	for (Command* pCommand : commands)
@@ -108,7 +114,7 @@ void InputManager::AddKeyboardCommand(Key key, InputType type, std::unique_ptr<C
 
 bool InputManager::IsKeyboardKeyDown(Key key) const
 {
-	return SDL_GetKeyboardState(nullptr)[SDL_GetScancodeFromKey(static_cast<SDL_Keycode>(key), nullptr)];
+	return m_IsEnabled && SDL_GetKeyboardState(nullptr)[SDL_GetScancodeFromKey(static_cast<SDL_Keycode>(key), nullptr)];
 }
 
 void InputManager::StartRumble(const Rumble& rumble)

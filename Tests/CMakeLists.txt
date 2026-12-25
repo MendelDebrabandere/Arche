@@ -2,6 +2,7 @@ arche_add_program(Tests
 	CameraTests.cpp
 	CoreTests.cpp
 	DialogueTests.cpp
+	EditorTests.cpp
 	EventTests.cpp
 	InputTests.cpp
 	Main.cpp
@@ -15,5 +16,6 @@ arche_add_program(Tests
 	TileMapTests.cpp
 	TweenTests.cpp
 )
+target_link_libraries(Tests PRIVATE Arche::Editor)
 
 add_test(NAME Tests COMMAND Tests)

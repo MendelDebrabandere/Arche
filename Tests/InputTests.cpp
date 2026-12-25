@@ -109,6 +109,27 @@ TEST("A command can remove all inputs, and then still finish")
 	CHECK(count == 7);
 }
 
+TEST("Input that isn't enabled reaches nobody but the event listener")
+{
+	auto& input{ InputManager::GetInstance() };
+	int commandCount{};
+	int eventCount{};
+	input.AddKeyboardCommand(Key::A, InputManager::InputType::OnDown, std::make_unique<ScriptCommand>([&] { ++commandCount; }));
+	input.SetEventListener([&](const SDL_Event& event) { eventCount += event.type == SDL_EVENT_KEY_DOWN; });
+
+	input.SetEnabled(false);
+	PushKey(SDL_EVENT_KEY_DOWN, SDLK_A);
+	input.ProcessInput();
+	CHECK(commandCount == 0 && eventCount == 1);
+
+	input.SetEnabled(true);
+	PushKey(SDL_EVENT_KEY_DOWN, SDLK_A);
+	input.ProcessInput();
+	CHECK(commandCount == 1 && eventCount == 2);
+
+	input.SetEventListener({});
+}
+
 TEST("Closing the window ends the game")
 {
 	Quit();

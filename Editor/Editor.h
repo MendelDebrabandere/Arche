@@ -1,0 +1,45 @@
+#pragma once
+#include <string>
+#include <glm/vec2.hpp>
+
+#include "Arche/Arche.h"
+#include "Editor/ImGuiLayer.h"
+#include "Editor/PlayMode.h"
+
+namespace arche
+{
+	/**
+	 * Runs a game inside a panel, with tools around it. It is a program of its own, next to the game:
+	 * both use the same code of the game, and the game never has the editor in it.
+	 */
+	class Editor final
+	{
+	public:
+		// The same as for the engine, plus a function that makes the game
+		Editor(const std::string& dataPath, const std::string& windowTitle, const glm::ivec2& resolution, const GameFactory& createGame);
+		~Editor();
+
+		Editor(const Editor& other) = delete;
+		Editor(Editor&& other) = delete;
+		Editor& operator=(const Editor& other) = delete;
+		Editor& operator=(Editor&& other) = delete;
+
+		void Run();
+
+	private:
+		void ListenToWindow();
+		void RenderGame() const;
+		void ShowPanels();
+		void ShowMenuBar();
+		void ShowGame();
+
+		// In this order, because each one needs those before it until the end
+		Arche m_Engine;
+		ImGuiLayer m_ImGui;
+		PlayMode m_PlayMode;
+
+		glm::ivec2 m_Resolution{};
+		int m_GameScale{ 1 }; // How many whole times larger the panel shows the game
+		bool m_IsClosed{};
+	};
+}

@@ -13,6 +13,13 @@ include(cmake/ArcheProgram.cmake)
 add_subdirectory(3rdParty)
 add_subdirectory(Arche)
 
+# A game that uses the engine only gets the editor when it asks for it
+option(ARCHE_EDITOR "Build the library that a game can make its own editor with" ${PROJECT_IS_TOP_LEVEL})
+if(ARCHE_EDITOR)
+	add_subdirectory(3rdParty/imgui)
+	add_subdirectory(Editor)
+endif()
+
 # A game that uses the engine doesn't need these
 if(PROJECT_IS_TOP_LEVEL)
 	enable_testing()

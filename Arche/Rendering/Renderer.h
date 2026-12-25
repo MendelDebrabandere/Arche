@@ -34,6 +34,7 @@ namespace arche
 		glm::ivec2 m_resolution{};
 		glm::vec2 m_cameraPosition{};
 
+		SDL_Texture* m_screen{}; // Without a window, everything ends up here
 		SDL_Texture* m_view{}; // The world, before it is zoomed
 		bool m_isDrawingView{};
 		SDL_Texture* m_lightMap{};
@@ -41,6 +42,7 @@ namespace arche
 		SDL_Texture* m_lightTexture{}; // A round light that fades out towards its edge
 
 	public:
+		// Without a window, everything is drawn on a texture for someone else to show. That needs a graphics card.
 		void Init(SDL_Window* window, const glm::ivec2& resolution);
 
 		// Every frame starts with an empty screen, and shows up once everything is drawn
@@ -85,10 +87,16 @@ namespace arche
 		const glm::ivec2& GetResolution() const { return m_resolution; }
 		void SetFullscreen(bool isFullscreen) const;
 
+		// What was drawn in the last frame, or nullptr when that is in the window
+		SDL_Texture* GetScreen() const { return m_screen; }
+		// How many whole times larger than the resolution it is. That matters while the camera zooms, just like the size of a window.
+		void SetScreenScale(int scale);
+
 		const Color& GetBackgroundColor() const { return m_clearColor; }
 		void SetBackgroundColor(const Color& color) { m_clearColor = color; }
 
 	private:
+		void CreateScreen(int scale);
 		void CreateLightTextures();
 		SDL_Texture* CreateScreenTexture(std::uint32_t blendMode) const;
 		void RenderScreenTexture(SDL_Texture* pTexture) const;

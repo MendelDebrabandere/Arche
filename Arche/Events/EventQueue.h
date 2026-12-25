@@ -20,6 +20,9 @@ namespace arche
 		//once every frame do all the events
 		void NotifyListeners();
 
+		//the events that are still waiting never happen
+		void Clear();
+
 		void AddListener(EventListener* listener);
 		void RemoveListener(EventListener* listener);
 

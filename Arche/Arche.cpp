@@ -21,6 +21,8 @@ using namespace arche;
 
 namespace
 {
+	constexpr float g_FixedTimeStep{ 0.005f }; // 200 times per second
+
 	// How many whole times the resolution fits on the screen, with room left for the title bar and task bar
 	int GetWindowScale(const glm::ivec2& resolution)
 	{
@@ -34,7 +36,7 @@ namespace
 	}
 }
 
-Arche::Arche(const std::string& dataPath, const std::string& windowTitle, const glm::ivec2& resolution)
+Arche::Arche(const std::string& dataPath, const std::string& windowTitle, const glm::ivec2& resolution, Output output)
 {
 	SDL_SetMainReady();
 	if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
@@ -49,74 +51,82 @@ Arche::Arche(const std::string& dataPath, const std::string& windowTitle, const 
 		throw std::runtime_error(std::string("SDL_CreateWindow Error: ") + SDL_GetError());
 	}
 
-	Renderer::GetInstance().Init(m_pWindow, resolution);
+	Renderer::GetInstance().Init(output == Output::Window ? m_pWindow : nullptr, resolution);
 
 	ResourceManager::GetInstance().Init(dataPath);
 
 	Time::GetInstance().Init();
+	Time::GetInstance().SetFixedTimeStep(g_FixedTimeStep);
 }
 
 Arche::~Arche()
 {
 	// Everything that holds SDL resources has to let go of them before SDL shuts down
+	Reset();
 	InputManager::GetInstance().Destroy();
-	SceneManager::GetInstance().RemoveAllScenes();
 	ResourceManager::GetInstance().Destroy();
-	ServiceLocator::RegisterSoundSystem(nullptr);
 
 	Renderer::GetInstance().Destroy();
 	SDL_DestroyWindow(m_pWindow);
 	SDL_Quit();
 }
 
+void Arche::Reset()
+{
+	InputManager::GetInstance().RemoveAllInputs();
+	SceneManager::GetInstance().RemoveAllScenes();
+	EventQueue::GetInstance().Clear();
+	ServiceLocator::RegisterSoundSystem(nullptr);
+	Time::GetInstance().SetPaused(false);
+}
+
 void Arche::Run()
 {
-	auto& renderer = Renderer::GetInstance();
-	auto& sceneManager = SceneManager::GetInstance();
-	auto& input = InputManager::GetInstance();
-	auto& time = Time::GetInstance();
-	auto& events = EventQueue::GetInstance();
+	constexpr float minFrameTime{ 0.01f }; // At most 100 frames per second
 
-	bool doContinue = true;
-	constexpr float fixedTimeStep{ 0.005f }; // 200 times per second
-	constexpr float maxFrameTime{ 0.01f }; // cap fps at 100
-	float lag{};
-	time.SetFixedTimeStep(fixedTimeStep);
-
-	while (doContinue)
+	auto frameStart{ std::chrono::steady_clock::now() };
+	while (BeginFrame())
 	{
-		const auto frameStart{ std::chrono::high_resolution_clock::now() };
+		Update();
+		Render();
 
-		time.Update();
-		lag += time.GetDelta();
-
-		doContinue = input.ProcessInput();
-
-		while (lag >= fixedTimeStep)
-		{
-			sceneManager.FixedUpdate();
-			sceneManager.UpdateCleanup();
-			lag -= fixedTimeStep;
-		}
-
-		sceneManager.Update();
-
-		events.NotifyListeners();
-
-		sceneManager.UpdateCleanup();
-
-		renderer.Clear();
-		sceneManager.Render();
-		renderer.Present();
-
-		ResourceManager::GetInstance().ReleaseUnused();
-
-		const float frameTime{ std::chrono::duration<float>(std::chrono::high_resolution_clock::now() - frameStart).count() };
-		const float sleepTime{ maxFrameTime - frameTime };
-		// CAP FPS IF NEEDED
+		const float frameTime{ std::chrono::duration<float>(std::chrono::steady_clock::now() - frameStart).count() };
+		const float sleepTime{ minFrameTime - frameTime };
 		if (sleepTime > 0.f)
-		{
 			std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<long long>(sleepTime * 1000)));
-		}
+		frameStart = std::chrono::steady_clock::now();
 	}
+}
+
+bool Arche::BeginFrame()
+{
+	Time::GetInstance().Update();
+	return InputManager::GetInstance().ProcessInput();
+}
+
+void Arche::Update()
+{
+	auto& sceneManager{ SceneManager::GetInstance() };
+
+	m_Lag += Time::GetInstance().GetDelta();
+	while (m_Lag >= g_FixedTimeStep)
+	{
+		sceneManager.FixedUpdate();
+		sceneManager.UpdateCleanup();
+		m_Lag -= g_FixedTimeStep;
+	}
+
+	sceneManager.Update();
+	EventQueue::GetInstance().NotifyListeners();
+	sceneManager.UpdateCleanup();
+}
+
+void Arche::Render() const
+{
+	const auto& renderer{ Renderer::GetInstance() };
+	renderer.Clear();
+	SceneManager::GetInstance().Render();
+	renderer.Present();
+
+	ResourceManager::GetInstance().ReleaseUnused();
 }

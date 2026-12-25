@@ -37,6 +37,9 @@ namespace arche
 		void SetAmbientLight(const Color& color, float seconds = 0.f);
 		const Color& GetAmbientLight() const { return m_AmbientLight; }
 
+		// Without it, only the place itself is drawn. Meant for tools such as the editor.
+		void SetInterfaceVisible(bool isVisible) { m_IsInterfaceVisible = isVisible; }
+
 		const std::string& GetName() const;
 		void SetName(const std::string& name);
 
@@ -73,6 +76,8 @@ namespace arche
 		Color m_EndLight{ m_AmbientLight };
 		float m_LightTime{};
 		float m_LightDuration{};
+
+		bool m_IsInterfaceVisible{ true };
 
 		bool m_IsIterating{};
 		std::vector<std::unique_ptr<GameObject>> m_PendingObjects{};

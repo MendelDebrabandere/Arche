@@ -24,11 +24,12 @@ Arche is my own 2D game engine in C++20. It is small, clean, and built around th
 - **Input** from the keyboard and any brand of controller through commands, also when it is connected later, the device that was used last to show the right buttons, and rumble
 - **Events** through an event queue, subjects and observers
 - **Sound** on its own thread, behind a service locator: sounds that play over each other, loops that fade into each other, and a volume each for music, ambience, effects and voices. A sound comes from where it is on the screen, can be a little higher or lower each time, and a loop can sound as if it is behind a wall
+- **An editor**, at its very beginning: it runs a game in a panel, with Play and Stop. It is a program of its own, so a finished game doesn't contain it
 - **Options for players**: pausing by letting no time go by, full screen, how fast text appears, and text and menus without movement
 
 [How it works](Docs/Architecture.md) explains the main patterns and why they are there, and what the engine doesn't do.
 
-It uses SDL3 for the window, rendering, fonts and sound, plus glm. All of them are included in `3rdParty`, so there is nothing else to install.
+It uses SDL3 for the window, rendering, fonts and sound, plus glm, and [Dear ImGui](https://github.com/ocornut/imgui) for the editor. All of them are included in `3rdParty`, so there is nothing else to install.
 
 ## Building
 You need Windows, and Visual Studio 2026 with the "Desktop development with C++" workload for its compiler.
@@ -45,12 +46,14 @@ Visual Studio can open the same folder. From a command line, use the "x64 Native
 cmake --workflow --preset x64-release
 ```
 
-The project has three parts, each with its own `CMakeLists.txt`:
+The project has these parts, each with its own `CMakeLists.txt`:
 
 | Target | What it is |
 | --- | --- |
 | `Arche` | The engine, a static library |
 | `Example` | A small game that shows what the engine can do |
+| `ArcheEditor` | The editor, a library that only editor programs use |
+| `ExampleEditor` | The editor with the example in it |
 | `Tests` | Automatic tests for the engine. They run without a window, and end with an error when something is broken. |
 
 | Preset | Use it for |
@@ -111,6 +114,22 @@ Every include starts with `Arche/`, so a game always shows what it takes from th
 | `Movement`, `Physics` | Walking and gliding seen from above, and gravity and collisions seen from the side |
 | `Dialogue` | Conversations from text files |
 | `Input`, `Events`, `Sound` | Commands, the event queue and observers, and the sound thread |
+
+## Making an editor for a game
+The editor needs the code of the game too, because that has its components. So put everything except `main` in a library, and make two programs with it: one that plays the game, and one that edits it.
+
+```cmake
+set(ARCHE_EDITOR ON) # Before add_subdirectory(Arche)
+
+add_library(MyGame STATIC ...)
+arche_set_options(MyGame)
+target_link_libraries(MyGame PUBLIC Arche::Arche)
+
+arche_add_program(MyGameEditor EditorMain.cpp)
+target_link_libraries(MyGameEditor PRIVATE MyGame Arche::Editor)
+```
+
+The start of the game goes in a class that inherits from `arche::Game`, so that the editor can make a new one each time. See [`ExampleGame.h`](Example/ExampleGame.h) and [`EditorMain.cpp`](Example/EditorMain.cpp).
 
 ## Writing dialogue
 A conversation is a text file. The game adds its own speakers and commands, and the engine tells you which line is wrong if there is a mistake.

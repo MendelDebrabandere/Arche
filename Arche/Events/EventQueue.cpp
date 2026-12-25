@@ -24,6 +24,11 @@ void EventQueue::NotifyListeners()
 	}
 }
 
+void EventQueue::Clear()
+{
+	m_EventQueue = {};
+}
+
 bool EventQueue::PollEvent(Event& e)
 {
 	if (m_EventQueue.empty())

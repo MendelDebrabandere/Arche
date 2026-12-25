@@ -114,6 +114,19 @@ When the camera follows someone smoothly, it is always a whole number of pixels 
 
 `RainComponent` is an object pool: a drop that is done splashing falls again from the top, so rain never allocates memory after it starts.
 
+## The editor
+The editor is a program next to the game. Both use the same library with the code of the game, and only the editor also has [Dear ImGui](https://github.com/ocornut/imgui), which draws the panels.
+
+**The game draws on a texture instead of on the window.** The renderer has one place where everything ends up, and for the editor that is a texture on the graphics card. The game doesn't notice. The panels use the same connection to the graphics card, so the texture is shown without copying it. A finished game still draws on its window directly.
+
+**The panels are made again every frame.** That is how an immediate mode interface works: `if (ImGui::Button("Play"))` draws a button and says whether it was clicked. No button has to be kept or updated, so a panel always shows what is there right now.
+
+**Stop makes a new game.** `PlayMode` creates the game, and no time goes by until Play. Stop throws the whole game away and creates it again, the same way as at the start. Nothing that happened while playing can be left behind, and no component has to know how to undo itself. The start of a game is a class that inherits from `Game`, and a function makes one, so the editor doesn't know which game it runs.
+
+**The keyboard goes to one place.** The game only hears it while it plays and its panel is selected. Without that, typing a name in another panel would make someone walk.
+
+The interface of a game is hidden until Play, because a menu or a black fade would cover the place.
+
 ## Dialogue
 A conversation goes through four classes, and each of them has one job:
 
@@ -137,7 +150,7 @@ flowchart LR
 ## Tests
 [`Tests`](../Tests) has a framework of one header, so that the engine needs no extra library. The tests use SDL's dummy video driver and software renderer, so they need no window or graphics card. They still draw for real: the tests for layers, fades and reflections read back the pixels. `Time::Advance` sets the length of a frame, which makes every run the same.
 
-A controller is simulated by SDL. The sound thread and the game loop itself have no automatic tests.
+A controller is simulated by SDL. The sound thread, the game loop itself and the panels of the editor have no automatic tests.
 
 ## Limits, and ideas for later
 - **Shadows have hard edges**, and only boxes cast them.

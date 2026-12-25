@@ -196,7 +196,8 @@ void Scene::Render() const
 	RenderLighting(pSortedObjects);
 	if (isZoomed)
 		renderer.EndView(view.Center, view.Zoom);
-	std::ranges::for_each(pInterface, render);
+	if (m_IsInterfaceVisible)
+		std::ranges::for_each(pInterface, render);
 }
 
 void Scene::RenderLighting(const std::vector<GameObject*>& pObjects) const
