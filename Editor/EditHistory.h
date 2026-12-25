@@ -1,69 +1,57 @@
 #pragma once
-#include <functional>
-#include <map>
-#include <string>
+#include <filesystem>
+#include <memory>
 #include <vector>
-
-#include "Tyche/Scene/GameObject.h"
 
 namespace tyche
 {
-	// One value in a scene file. It stays right when the object itself is made again.
-	struct PropertyPath
+	/**
+	 * Something that was done to a scene file, and how to take it back. This is the command pattern.
+	 */
+	class EditCommand
 	{
-		SceneSource Object{};
-		std::string Component{}; // Empty for a property of the object itself
-		std::string Property{};
+	public:
+		EditCommand() = default;
+		virtual ~EditCommand() = default;
 
-		auto operator<=>(const PropertyPath& other) const = default;
+		EditCommand(const EditCommand& other) = delete;
+		EditCommand(EditCommand&& other) = delete;
+		EditCommand& operator=(const EditCommand& other) = delete;
+		EditCommand& operator=(EditCommand&& other) = delete;
+
+		virtual void Do() = 0;
+		virtual void Undo() = 0;
+
+		// Makes this one also do what the next one did, when that belongs to the same step. Returns false when it doesn't.
+		virtual bool Merge(const EditCommand& /*next*/) { return false; }
+		// Such as something that was dragged back to where it was
+		virtual bool ChangesNothing() const { return false; }
+
+		virtual const std::filesystem::path& GetFile() const = 0;
 	};
 
 	/**
-	 * Remembers every change as a command: which value, what it was and what it became. Undo puts the first one back, and
-	 * redo the second one. That works for everything that has properties, because each value is a text.
+	 * Keeps every command, so that it can be undone and done again.
 	 */
 	class EditHistory final
 	{
 	public:
-		struct Value
-		{
-			std::string Saved{};
-			std::string Current{};
-		};
-
-		// The function changes the value in the scene
-		explicit EditHistory(const std::function<void(const PropertyPath&, const std::string&)>& apply);
-
-		// Many changes of the same value are one step, until EndStep. Otherwise dragging would be a hundred steps.
-		void Change(const PropertyPath& path, const std::string& before, const std::string& after);
+		// Does it right away. When that throws an error, it isn't kept.
+		// Until EndStep, commands that can merge become one step. Otherwise dragging would be a hundred steps.
+		void Do(std::unique_ptr<EditCommand> pCommand);
 		void EndStep();
 
 		void Undo();
 		void Redo();
-		bool CanUndo() const { return m_Count > 0; }
-		bool CanRedo() const { return m_Count < m_Steps.size(); }
+		// What Undo and Redo would work on, or nullptr
+		const EditCommand* GetNextUndo() const { return m_Count > 0 ? m_pCommands[m_Count - 1].get() : nullptr; }
+		const EditCommand* GetNextRedo() const { return m_Count < m_pCommands.size() ? m_pCommands[m_Count].get() : nullptr; }
 
-		// Everything that was ever changed
-		const std::map<PropertyPath, Value>& GetValues() const { return m_Values; }
-		bool HasUnsavedChanges() const;
-		void MarkSaved();
-		// Does what isn't saved once more, for a scene that was just loaded from this file
-		void Reapply(const std::filesystem::path& file) const;
+		void Clear();
 
 	private:
-		struct Step
-		{
-			PropertyPath Path{};
-			std::string Before{};
-			std::string After{};
-		};
-
-		void Set(const PropertyPath& path, const std::string& value);
-
-		std::function<void(const PropertyPath&, const std::string&)> m_Apply{};
-		std::vector<Step> m_Steps{};
-		size_t m_Count{}; // How many steps are done. Those after it are undone.
+		std::vector<std::unique_ptr<EditCommand>> m_pCommands{};
+		size_t m_Count{}; // How many of them are done. Those after it are undone.
 		bool m_IsStepOpen{};
-		std::map<PropertyPath, Value> m_Values{};
 	};
 }

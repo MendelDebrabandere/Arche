@@ -1,8 +1,10 @@
 #pragma once
 #include <functional>
 #include <map>
+#include <optional>
 #include <set>
 #include <string>
+#include <glm/vec2.hpp>
 
 #include "Tyche/Scene/GameObjectHandle.h"
 #include "Editor/EditHistory.h"
@@ -15,7 +17,7 @@ namespace tyche
 	/**
 	 * What the panels share: which object is selected, and every change to the objects that come from a scene file.
 	 * It opens a scene without the game around it, so only what is in the file is there. It also follows which scenes the game
-	 * loads, and gives those the changes that aren't saved yet.
+	 * loads, and gives it the text with the changes that aren't saved yet.
 	 */
 	class SceneEditor final
 	{
@@ -43,18 +45,25 @@ namespace tyche
 		void SetLocked(bool isLocked) { m_IsLocked = isLocked; }
 		bool IsLocked() const { return m_IsLocked; }
 
-		// The component is empty for the object itself. What was made in code can't change, because no file has it.
+		// The component is empty for the object itself, which also has PropertyPath::Name. What was made in code can't change, because no file has it.
 		bool CanEdit(const GameObject& object, const std::string& component = "") const;
 		// A value that isn't allowed changes nothing, and then the message says why
 		void Change(const GameObject& object, const std::string& component, const std::string& property, const std::string& value);
 		void EndStep() { m_History.EndStep(); }
 
+		// A new object with one component, which becomes selected. The properties are for the component.
+		void Add(const std::string& name, const std::string& component, const std::map<std::string, std::string>& properties, const glm::vec2& position);
+		// These work on the selected object
+		bool CanChangeSelected() const { return GetSelected() && CanEdit(*GetSelected()); }
+		void Duplicate();
+		void Delete();
+
 		void Undo();
 		void Redo();
-		bool CanUndo() const { return !m_IsLocked && m_History.CanUndo(); }
-		bool CanRedo() const { return !m_IsLocked && m_History.CanRedo(); }
+		bool CanUndo() const { return !m_IsLocked && m_History.GetNextUndo(); }
+		bool CanRedo() const { return !m_IsLocked && m_History.GetNextRedo(); }
 
-		bool HasUnsavedChanges() const { return m_History.HasUnsavedChanges(); }
+		bool HasUnsavedChanges() const;
 		// Returns false when it didn't work, and then the message says why
 		bool Save();
 
@@ -69,10 +78,11 @@ namespace tyche
 			std::set<std::string> Components{}; // Only those from the file
 		};
 
+		std::string ReadScene(const std::filesystem::path& file);
 		void OnSceneLoaded(const Scene& scene, const std::filesystem::path& file);
-		void AddObject(GameObject& object);
-		void Apply(const PropertyPath& path, const std::string& value) const;
-		std::string GetValue(const PropertyPath& path) const;
+		void AddObject(GameObject& object, const std::vector<size_t>& ids);
+		void AddBlock(const SceneText::Block& block);
+		void OpenFileOf(const EditCommand& command);
 		GameObject& FindObject(const SceneSource& source) const;
 		bool Try(const std::function<void()>& function);
 

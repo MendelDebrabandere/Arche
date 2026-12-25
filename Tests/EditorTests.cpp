@@ -157,8 +157,8 @@ TEST("Every change can be undone and done again")
 {
 	WriteScene(g_SceneText);
 	SceneEditor editor{};
-	Scene scene{ "test" };
-	LoadScene(scene, GetPath("edit.scene"));
+	editor.Open("edit.scene");
+	const Scene& scene{ *SceneManager::GetInstance().GetActiveScene() };
 	const GameObject& nest{ *scene.Find("nest") };
 
 	CHECK(!editor.CanUndo() && !editor.HasUnsavedChanges());
@@ -179,14 +179,15 @@ TEST("Every change can be undone and done again")
 	editor.Undo();
 	editor.Change(nest, "", "layer", "World");
 	CHECK(!editor.CanRedo() && nest.GetRenderLayer() == RenderLayer::World);
+	SceneManager::GetInstance().RemoveAllScenes();
 }
 
 TEST("Dragging something is one step")
 {
 	WriteScene(g_SceneText);
 	SceneEditor editor{};
-	Scene scene{ "test" };
-	LoadScene(scene, GetPath("edit.scene"));
+	editor.Open("edit.scene");
+	const Scene& scene{ *SceneManager::GetInstance().GetActiveScene() };
 	const GameObject& nest{ *scene.Find("nest") };
 
 	for (const char* position : { "2 2", "3 2", "4 2" })
@@ -198,14 +199,15 @@ TEST("Dragging something is one step")
 
 	editor.Undo();
 	CHECK(GetPosition(nest) == "1 2" && !editor.CanUndo());
+	SceneManager::GetInstance().RemoveAllScenes();
 }
 
 TEST("Saving changes only the lines of what is different")
 {
 	WriteScene(g_SceneText);
 	SceneEditor editor{};
-	Scene scene{ "test" };
-	LoadScene(scene, GetPath("edit.scene"));
+	editor.Open("edit.scene");
+	const Scene& scene{ *SceneManager::GetInstance().GetActiveScene() };
 	const auto pTrees{ scene.FindAll("tree") };
 
 	editor.Change(*pTrees[0], "", "position", "12 20");
@@ -235,20 +237,89 @@ TEST("Saving changes only the lines of what is different")
 	// Undo also works after saving, and then there is something to save again
 	editor.Undo();
 	CHECK(editor.HasUnsavedChanges());
+	while (editor.CanUndo())
+		editor.Undo();
+	CHECK(editor.Save() && ReadText("edit.scene") == g_SceneText);
+	SceneManager::GetInstance().RemoveAllScenes();
+}
+
+TEST("Objects can be added, copied and deleted, and all of that can be undone")
+{
+	WriteScene(g_SceneText);
+	SceneEditor editor{};
+	editor.Open("edit.scene");
+	const auto getScene = [] { return SceneManager::GetInstance().GetActiveScene(); };
+
+	editor.Select(getScene()->Find("tree"));
+	editor.Duplicate();
+	CHECK(getScene()->FindAll("tree").size() == 3 && getScene()->FindAll("nest").size() == 2);
+	CHECK(editor.GetSelected() == getScene()->FindAll("tree")[1] && GetPosition(*editor.GetSelected()) == "20 30");
+	editor.Change(*editor.GetSelected(), "", PropertyPath::Name, "bush");
+
+	editor.Add("lamp", "Light", { { "glow", "0.5" } }, { 3.f, 4.f });
+	CHECK(editor.GetSelected() == getScene()->Find("lamp") && GetPosition(*editor.GetSelected()) == "3 4");
+
+	// The first one has a child, and the changes of the others stay with them
+	editor.Select(getScene()->Find("tree"));
+	editor.Delete();
+	CHECK(!editor.GetSelected() && getScene()->FindAll("tree").size() == 1 && getScene()->FindAll("nest").size() == 1);
+	editor.Change(*getScene()->Find("bush"), "Shadow", "width", "9");
+
+	const std::string changed{
+		"// The garden\r\n"
+		"\r\n"
+		"object bush\r\n"
+		"\t// Not too far to the right\r\n"
+		"\tposition 20 30\r\n"
+		"\tcomponent Shadow\r\n"
+		"\t\twidth 9\r\n"
+		"\tobject nest\r\n"
+		"\t\tposition 1 2\r\n"
+		"\r\n"
+		"// Another one\r\n"
+		"object tree\r\n"
+		"\tcomponent Shadow\r\n"
+		"\r\n"
+		"object lamp\r\n"
+		"\tposition 3 4\r\n"
+		"\tlayer World\r\n"
+		"\tcomponent Light\r\n"
+		"\t\tglow 0.5\r\n" };
+	CHECK(editor.Save() && ReadText("edit.scene") == changed);
+
+	while (editor.CanUndo())
+		editor.Undo();
+	CHECK(editor.Save() && ReadText("edit.scene") == g_SceneText);
+	while (editor.CanRedo())
+		editor.Redo();
+	CHECK(editor.Save() && ReadText("edit.scene") == changed);
+	SceneManager::GetInstance().RemoveAllScenes();
+}
+
+TEST("What another program changed shows up when nothing here is unsaved")
+{
+	WriteScene(g_SceneText);
+	SceneEditor editor{};
+	editor.Open("edit.scene");
+	WriteScene("object house\n");
+	editor.Reopen();
+	CHECK(SceneManager::GetInstance().GetActiveScene()->Find("house") && !editor.HasUnsavedChanges());
+	SceneManager::GetInstance().RemoveAllScenes();
 }
 
 TEST("Saving never overwrites what another program did")
 {
 	WriteScene(g_SceneText);
 	SceneEditor editor{};
-	Scene scene{ "test" };
-	LoadScene(scene, GetPath("edit.scene"));
+	editor.Open("edit.scene");
+	const Scene& scene{ *SceneManager::GetInstance().GetActiveScene() };
 
 	editor.Change(*scene.Find("nest"), "", "position", "5 5");
 	WriteScene("// All new\n");
 	CHECK(!editor.Save() && editor.HasUnsavedChanges());
 	CHECK(editor.GetMessage().find("edit.scene was changed by another program") != std::string::npos);
 	CHECK(ReadText("edit.scene") == "// All new\n");
+	SceneManager::GetInstance().RemoveAllScenes();
 }
 
 TEST("The game and the editor both get the changes and the selection from before")

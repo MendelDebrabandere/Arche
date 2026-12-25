@@ -127,13 +127,12 @@ The editor is a program next to the game. Both use the same library with the cod
 
 **The keyboard goes to one place.** The game only hears it while it plays and its panel is selected. Without that, typing a name in another panel would make someone walk.
 
-**A change is a command.** Every change goes to `EditHistory` as a small note: which value, what it was, and what it became. Undo takes the last note and puts the old value back, and redo puts the new one back. This is the command pattern, the same as for the keys in `InputManager`. One kind of command is enough for everything, because every property can be written as text. A new component can be undone without any code for it.
+**A change is a command.** Everything that someone does to a scene is an object that knows how to do it, and how to take it back. `EditHistory` keeps them in a row: undo goes one back, and redo goes one forward. This is the command pattern, the same as for the keys in `InputManager`. There are only two kinds. One changes a value, and because every property can be written as text, it works for a new component without any code. The other adds an object, and deleting is the same thing the other way around.
 
-- **Dragging is one step.** While someone holds the mouse button, all changes of the same value become one note.
-- **A note doesn't point to an object**, because Play and Stop delete them all. It remembers where the object is in its file, such as the fourth object of `garden.scene`, and finds the new one with that.
-- **The changes that aren't saved are done again when a scene loads**, before the game sees it. A game that puts a wall around every tree puts it around the tree that moved.
+- **Dragging is one step.** While someone holds the mouse button, all changes of the same value become one command.
+- **A command doesn't point to an object**, because Play, Stop and deleting make new ones. It has the number of the object in its file, and finds the new one with that. An object keeps its number while the editor is open, also when others before it are gone.
 
-**Saving changes only the lines that are different.** `SceneText` keeps the file as lines and replaces the ones with a new value. `SaveScene` would write the whole file again and lose the comments in it.
+**The text of the file is what is being edited.** `SceneText` keeps the file as lines, and every command changes those. When a scene loads, for the editor or for the game, it is read from there instead of from the disk, so what isn't saved is there too. After adding or deleting something, the scene simply loads again. Saving writes the lines to the disk. Nobody touched the others, so the comments and the order of everything stay as someone wrote them, and undoing everything gives back exactly the same file.
 
 **No panel knows a component by name.** The Details panel shows what `DescribeProperties` lists, and picks a field by the type of each value. A component of a game shows up there by itself once it is in the `ComponentRegistry`.
 

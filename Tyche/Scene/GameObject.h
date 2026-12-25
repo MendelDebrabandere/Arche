@@ -23,7 +23,7 @@ namespace tyche
 	struct SceneSource
 	{
 		std::filesystem::path File{};
-		size_t Index{}; // 0 for the first object in the file, 1 for the next one, and so on. A child counts too.
+		size_t Id{}; // 0 for the first object in the file, 1 for the next one, and so on. A child counts too.
 
 		auto operator<=>(const SceneSource& other) const = default;
 	};

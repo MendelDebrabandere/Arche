@@ -1,6 +1,7 @@
 #include "Tyche/Scene/SceneFile.h"
 
 #include <fstream>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -29,7 +30,7 @@ namespace
 		return properties;
 	}
 
-	std::function<void(Scene&, const std::filesystem::path&)> g_LoadListener{};
+	SceneLoadHooks g_Hooks{};
 
 	// An object or a component
 	template <typename T>
@@ -43,15 +44,12 @@ namespace
 	class Reader final
 	{
 	public:
-		explicit Reader(const std::filesystem::path& path)
+		// The path is only for telling where something is
+		Reader(std::istream& stream, const std::filesystem::path& path)
 			: m_Path{ path }
 		{
-			std::ifstream file{ path };
-			if (!file)
-				throw std::runtime_error("Failed to open the scene " + path.string());
-
 			std::string text{};
-			for (int number{ 1 }; std::getline(file, text); ++number)
+			for (int number{ 1 }; std::getline(stream, text); ++number)
 				AddLine(text, number);
 		}
 
@@ -220,14 +218,26 @@ namespace
 
 void tyche::LoadScene(Scene& scene, const std::filesystem::path& file)
 {
-	Reader{ file }.Read(scene);
-	if (g_LoadListener)
-		g_LoadListener(scene, file);
+	if (g_Hooks.Read)
+	{
+		std::istringstream stream{ g_Hooks.Read(file) };
+		Reader{ stream, file }.Read(scene);
+	}
+	else
+	{
+		std::ifstream stream{ file };
+		if (!stream)
+			throw std::runtime_error("Failed to open the scene " + file.string());
+		Reader{ stream, file }.Read(scene);
+	}
+
+	if (g_Hooks.OnLoaded)
+		g_Hooks.OnLoaded(scene, file);
 }
 
-void tyche::SetSceneLoadListener(const std::function<void(Scene& scene, const std::filesystem::path& file)>& listener)
+void tyche::SetSceneLoadHooks(const SceneLoadHooks& hooks)
 {
-	g_LoadListener = listener;
+	g_Hooks = hooks;
 }
 
 void tyche::SaveScene(const Scene& scene, const std::filesystem::path& file)

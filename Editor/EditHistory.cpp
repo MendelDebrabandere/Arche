@@ -1,42 +1,29 @@
 #include "Editor/EditHistory.h"
 
-#include <algorithm>
+#include <utility>
 
 using namespace tyche;
 
-EditHistory::EditHistory(const std::function<void(const PropertyPath&, const std::string&)>& apply)
-	: m_Apply{ apply }
+void EditHistory::Do(std::unique_ptr<EditCommand> pCommand)
 {
-}
-
-void EditHistory::Change(const PropertyPath& path, const std::string& before, const std::string& after)
-{
-	if (before == after) return;
-
-	m_Apply(path, after); // First, because a wrong value throws an error and is no step
-	m_Values.try_emplace(path, before, before).first->second.Current = after;
+	pCommand->Do();
 
 	// Something new after an undo replaces what could be redone
-	m_Steps.resize(m_Count);
+	m_pCommands.resize(m_Count);
 
-	if (m_IsStepOpen && m_Steps.back().Path == path)
-	{
-		m_Steps.back().After = after;
-	}
-	else
-	{
-		m_Steps.push_back({ path, before, after });
-		++m_Count;
-		m_IsStepOpen = true;
-	}
+	if (m_IsStepOpen && m_pCommands.back()->Merge(*pCommand)) return;
+
+	m_pCommands.push_back(std::move(pCommand));
+	++m_Count;
+	m_IsStepOpen = true;
 }
 
 void EditHistory::EndStep()
 {
-	// Dragged back to where it was
-	if (m_IsStepOpen && m_Steps.back().Before == m_Steps.back().After)
+	if (m_IsStepOpen && m_pCommands.back()->ChangesNothing())
 	{
-		m_Steps.pop_back();
+		m_pCommands.back()->Undo();
+		m_pCommands.pop_back();
 		--m_Count;
 	}
 	m_IsStepOpen = false;
@@ -45,43 +32,24 @@ void EditHistory::EndStep()
 void EditHistory::Undo()
 {
 	EndStep();
-	if (!CanUndo()) return;
+	if (m_Count == 0) return;
 
+	m_pCommands[m_Count - 1]->Undo();
 	--m_Count;
-	Set(m_Steps[m_Count].Path, m_Steps[m_Count].Before);
 }
 
 void EditHistory::Redo()
 {
 	EndStep();
-	if (!CanRedo()) return;
+	if (m_Count == m_pCommands.size()) return;
 
-	Set(m_Steps[m_Count].Path, m_Steps[m_Count].After);
+	m_pCommands[m_Count]->Do();
 	++m_Count;
 }
 
-void EditHistory::Set(const PropertyPath& path, const std::string& value)
+void EditHistory::Clear()
 {
-	m_Apply(path, value);
-	m_Values.at(path).Current = value;
-}
-
-bool EditHistory::HasUnsavedChanges() const
-{
-	return std::ranges::any_of(m_Values, [](const auto& pair) { return pair.second.Current != pair.second.Saved; });
-}
-
-void EditHistory::MarkSaved()
-{
-	for (auto& [path, value] : m_Values)
-		value.Saved = value.Current;
-}
-
-void EditHistory::Reapply(const std::filesystem::path& file) const
-{
-	for (const auto& [path, value] : m_Values)
-	{
-		if (path.Object.File == file && value.Current != value.Saved)
-			m_Apply(path, value.Current);
-	}
+	m_pCommands.clear();
+	m_Count = 0;
+	m_IsStepOpen = false;
 }

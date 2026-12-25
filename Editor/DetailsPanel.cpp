@@ -25,14 +25,14 @@ void DetailsPanel::Show(SceneEditor& editor)
 
 void DetailsPanel::ShowObject(SceneEditor& editor, GameObject& object)
 {
-	ImGui::TextUnformatted(GetLabel(object).c_str());
-	ImGui::SameLine();
-	if (object.GetSource())
-		ImGui::TextDisabled("%s", object.GetSource()->File.filename().string().c_str());
-	else
-		ImGui::TextDisabled("made in code, so it can't change here");
-
 	ImGui::PushID(&object); // So that a field never goes on with the value of another object
+	ImGui::BeginDisabled(!editor.CanEdit(object));
+	ImGui::SetNextItemWidth(-1.f);
+	std::string name{ object.GetName() };
+	if (ShowTextField("##Name", "Unnamed", name))
+		editor.Change(object, "", PropertyPath::Name, name);
+	ImGui::EndDisabled();
+
 	PropertyList properties{};
 	object.DescribeProperties(properties);
 	ShowCategory(editor, object, "Object", "", properties);

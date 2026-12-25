@@ -10,6 +10,7 @@ add_library(TycheEditor STATIC
 	OutlinerPanel.cpp
 	Picking.cpp
 	PlayMode.cpp
+	SceneCommands.cpp
 	SceneEditor.cpp
 	SceneText.cpp
 	ViewportPanel.cpp

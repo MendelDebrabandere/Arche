@@ -1,5 +1,7 @@
 #include "Editor/SceneEditor.h"
 
+#include <algorithm>
+#include <memory>
 #include <stdexcept>
 
 #include "Tyche/Core/ResourceManager.h"
@@ -8,6 +10,7 @@
 #include "Tyche/Scene/Scene.h"
 #include "Tyche/Scene/SceneFile.h"
 #include "Tyche/Scene/SceneManager.h"
+#include "Editor/SceneCommands.h"
 
 using namespace tyche;
 
@@ -25,7 +28,10 @@ namespace
 	{
 		PropertyList properties{};
 		if (componentName.empty())
+		{
+			properties.Add(PropertyPath::Name, object.GetName(), [&object](const std::string& name) { object.SetName(name); });
 			object.DescribeProperties(properties);
+		}
 
 		for (const auto& pComponent : object.GetComponents())
 		{
@@ -37,14 +43,15 @@ namespace
 }
 
 SceneEditor::SceneEditor()
-	: m_History{ [this](const PropertyPath& path, const std::string& value) { Apply(path, value); } }
 {
-	SetSceneLoadListener([this](const Scene& scene, const std::filesystem::path& file) { OnSceneLoaded(scene, file); });
+	SetSceneLoadHooks({
+		.Read = [this](const std::filesystem::path& file) { return ReadScene(file); },
+		.OnLoaded = [this](const Scene& scene, const std::filesystem::path& file) { OnSceneLoaded(scene, file); } });
 }
 
 SceneEditor::~SceneEditor()
 {
-	SetSceneLoadListener({});
+	SetSceneLoadHooks({});
 }
 
 void SceneEditor::Open(const std::string& file)
@@ -62,28 +69,45 @@ void SceneEditor::Reopen()
 	Try([&] { LoadScene(*pScene, ResourceManager::GetInstance().GetFullPath(m_File)); });
 }
 
-void SceneEditor::OnSceneLoaded(const Scene& scene, const std::filesystem::path& file)
+std::string SceneEditor::ReadScene(const std::filesystem::path& file)
 {
-	for (const auto& pObject : scene.GetAllObjects())
-		AddObject(*pObject);
+	const auto it{ m_Files.try_emplace(file, file).first };
 
-	Try([&] { m_History.Reapply(file); });
+	// Someone can also change the file in another program
+	if (!it->second.HasChanges() && it->second.IsOutdated())
+	{
+		m_History.Clear();
+		it->second = SceneText{ file };
+	}
+	return it->second.GetText();
 }
 
-void SceneEditor::AddObject(GameObject& object)
+void SceneEditor::OnSceneLoaded(const Scene& scene, const std::filesystem::path& file)
+{
+	std::erase_if(m_Objects, [&file](const auto& pair) { return pair.first.File == file; });
+	const std::vector<size_t> ids{ m_Files.at(file).GetObjectIds() };
+	for (const auto& pObject : scene.GetAllObjects())
+		AddObject(*pObject, ids);
+}
+
+void SceneEditor::AddObject(GameObject& object, const std::vector<size_t>& ids)
 {
 	if (object.GetSource())
 	{
-		LoadedObject& loaded{ m_Objects[*object.GetSource()] };
+		// The file counts from the start again each time, and here an object keeps its number
+		const SceneSource source{ object.GetSource()->File, ids.at(object.GetSource()->Id) };
+		object.SetSource(source);
+
+		LoadedObject& loaded{ m_Objects[source] };
 		loaded = { &object };
 		for (const auto& pComponent : object.GetComponents())
 			loaded.Components.insert(ComponentRegistry::GetInstance().FindName(*pComponent));
 
-		if (m_SelectedSource == object.GetSource())
+		if (m_SelectedSource == source)
 			m_Selected = &object;
 	}
 	for (const auto& pChild : object.GetChildren())
-		AddObject(*pChild);
+		AddObject(*pChild, ids);
 }
 
 bool SceneEditor::CanEdit(const GameObject& object, const std::string& component) const
@@ -101,21 +125,115 @@ void SceneEditor::Change(const GameObject& object, const std::string& component,
 	Try([&]
 		{
 			const PropertyPath path{ *object.GetSource(), component, property };
-			m_Files.try_emplace(path.Object.File, path.Object.File);
-			m_History.Change(path, GetValue(path), value);
+			const PropertyList properties{ Describe(FindObject(path.Object), component) };
+			const std::string before{ GetProperty(properties, property).Text };
+			if (before == value) return;
+
+			const auto apply = [this](const PropertyPath& changed, const std::string& newValue)
+				{
+					const PropertyList list{ Describe(FindObject(changed.Object), changed.Component) };
+					GetProperty(list, changed.Property).Set(newValue);
+				};
+			m_History.Do(std::make_unique<ChangeValueCommand>(m_Files.at(path.Object.File), path, before, value, apply));
 		});
+}
+
+void SceneEditor::Add(const std::string& name, const std::string& component, const std::map<std::string, std::string>& properties, const glm::vec2& position)
+{
+	const auto it{ m_Files.find(ResourceManager::GetInstance().GetFullPath(m_File)) };
+	if (m_IsLocked || it == m_Files.end()) return;
+
+	std::vector<std::string> lines{ "object " + name, "\tposition " + ToText(position), "\tlayer World", "\tcomponent " + component };
+	for (const auto& [property, value] : properties)
+		lines.push_back("\t\t" + property + " " + value);
+	Try([&] { AddBlock(it->second.CreateObject(lines)); });
+}
+
+void SceneEditor::Duplicate()
+{
+	if (!CanChangeSelected()) return;
+
+	Try([this]
+		{
+			const GameObject& object{ *GetSelected() };
+			const glm::vec2 besideIt{ 10.f, 10.f };
+			const std::string position{ ToText(object.GetTransform()->GetLocalPosition() + besideIt) };
+
+			// The copy gets its own place in the block itself, so that all of this is one step
+			SceneText& text{ m_Files.at(m_SelectedSource->File) };
+			SceneText::Block block{ text.CopyObject(m_SelectedSource->Id) };
+			text.Insert(block);
+			const auto itId{ std::ranges::find_if(block.Lines, [](const SceneText::Line& line) { return line.ObjectId.has_value(); }) };
+			const size_t id{ *itId->ObjectId };
+			text.SetValue({ { m_SelectedSource->File, id }, "", "position" }, position);
+			const SceneText::Block moved{ text.GetObject(id) };
+			text.Remove(moved);
+			AddBlock(moved);
+		});
+}
+
+void SceneEditor::Delete()
+{
+	if (!CanChangeSelected()) return;
+
+	Try([this]
+		{
+			const SceneSource source{ *m_SelectedSource };
+			SceneText& text{ m_Files.at(source.File) };
+			Select(nullptr);
+			m_History.EndStep();
+			m_History.Do(std::make_unique<AddObjectCommand>(text, source.File, text.GetObject(source.Id), AddObjectCommand::Kind::Delete, [this] { Reopen(); }));
+			m_History.EndStep();
+		});
+}
+
+void SceneEditor::AddBlock(const SceneText::Block& block)
+{
+	const auto itFile{ m_Files.find(ResourceManager::GetInstance().GetFullPath(m_File)) };
+	m_History.EndStep();
+	m_History.Do(std::make_unique<AddObjectCommand>(itFile->second, itFile->first, block, AddObjectCommand::Kind::Add, [this] { Reopen(); }));
+	m_History.EndStep();
+
+	const auto itLine{ std::ranges::find_if(block.Lines, [](const SceneText::Line& line) { return line.ObjectId.has_value(); }) };
+	Select(&FindObject({ itFile->first, *itLine->ObjectId }));
 }
 
 void SceneEditor::Undo()
 {
-	if (CanUndo())
-		Try([this] { m_History.Undo(); });
+	if (!CanUndo()) return;
+
+	Try([this]
+		{
+			m_History.EndStep();
+			if (const EditCommand* pCommand{ m_History.GetNextUndo() })
+				OpenFileOf(*pCommand);
+			m_History.Undo();
+		});
 }
 
 void SceneEditor::Redo()
 {
-	if (CanRedo())
-		Try([this] { m_History.Redo(); });
+	if (!CanRedo()) return;
+
+	Try([this]
+		{
+			OpenFileOf(*m_History.GetNextRedo());
+			m_History.Redo();
+		});
+}
+
+// Otherwise something would change where nobody can see it
+void SceneEditor::OpenFileOf(const EditCommand& command)
+{
+	const std::filesystem::path folder{ ResourceManager::GetInstance().GetFullPath("") };
+	const std::string file{ std::filesystem::relative(command.GetFile(), folder).generic_string() };
+	if (file != m_File)
+		Open(file);
+}
+
+bool SceneEditor::HasUnsavedChanges() const
+{
+	return std::ranges::any_of(m_Files, [](const auto& pair) { return pair.second.HasChanges(); });
 }
 
 bool SceneEditor::Save()
@@ -123,31 +241,12 @@ bool SceneEditor::Save()
 	return Try([this]
 		{
 			m_History.EndStep();
-			for (auto& [file, savedText] : m_Files)
+			for (auto& [file, text] : m_Files)
 			{
-				SceneText text{ savedText };
-				for (const auto& [path, value] : m_History.GetValues())
-				{
-					if (path.Object.File == file && value.Current != value.Saved)
-						text.Set(path, value.Current);
-				}
-				text.Save();
-				savedText = text;
+				if (text.HasChanges())
+					text.Save();
 			}
-			m_History.MarkSaved();
 		});
-}
-
-void SceneEditor::Apply(const PropertyPath& path, const std::string& value) const
-{
-	const PropertyList properties{ Describe(FindObject(path.Object), path.Component) };
-	GetProperty(properties, path.Property).Set(value);
-}
-
-std::string SceneEditor::GetValue(const PropertyPath& path) const
-{
-	const PropertyList properties{ Describe(FindObject(path.Object), path.Component) };
-	return GetProperty(properties, path.Property).Text;
 }
 
 GameObject& SceneEditor::FindObject(const SceneSource& source) const

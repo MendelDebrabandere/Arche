@@ -1,5 +1,6 @@
 #pragma once
 #include <optional>
+#include <glm/common.hpp>
 #include <glm/vec2.hpp>
 
 #include "Tyche/Core/Rect.h"
@@ -29,6 +30,9 @@ namespace tyche
 
 		// Shows the whole place, as large as it fits
 		void ShowAll();
+
+		// The middle of what it shows, in the world
+		glm::vec2 GetCenter() const { return glm::round(m_CameraPosition + m_Room / m_Zoom / 2.f); }
 
 		// The game only hears the keyboard while this is selected
 		bool IsFocused() const { return m_IsFocused; }

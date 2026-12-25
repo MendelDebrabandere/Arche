@@ -42,6 +42,7 @@ namespace tyche
 		void ShowPanels();
 		void ShowMenuBar();
 		void ShowToolbar();
+		void ShowAddMenu();
 		void ShowStatusBar() const;
 		void ShowCloseQuestion();
 		void HandleShortcuts();

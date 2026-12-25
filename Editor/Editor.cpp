@@ -1,5 +1,6 @@
 #include "Editor/Editor.h"
 
+#include <cctype>
 #include <exception>
 #include <SDL3/SDL.h>
 #include <imgui.h>
@@ -7,6 +8,7 @@
 
 #include "Tyche/Input/InputManager.h"
 #include "Tyche/Rendering/Renderer.h"
+#include "Tyche/Scene/ComponentRegistry.h"
 #include "Editor/IconButton.h"
 
 using namespace tyche;
@@ -14,6 +16,7 @@ using namespace tyche;
 namespace
 {
 	constexpr const char* g_CloseQuestion{ "Save Changes?" };
+	constexpr const char* g_AddMenu{ "Add" };
 
 	// The viewport on the left, and the outliner above the details on the right. After that everyone can move them.
 	void CreateLayout(ImGuiID dockSpace)
@@ -195,6 +198,11 @@ void Editor::ShowMenuBar()
 			m_Scene.Undo();
 		if (ImGui::MenuItem("Redo", "Ctrl+Y", false, m_Scene.CanRedo()))
 			m_Scene.Redo();
+		ImGui::Separator();
+		if (ImGui::MenuItem("Duplicate", "Ctrl+D", false, m_Scene.CanChangeSelected()))
+			m_Scene.Duplicate();
+		if (ImGui::MenuItem("Delete", "Delete", false, m_Scene.CanChangeSelected()))
+			m_Scene.Delete();
 		ImGui::EndMenu();
 	}
 	ImGui::EndMainMenuBar();
@@ -210,6 +218,11 @@ void Editor::ShowToolbar()
 		const float gap{ ImGui::GetFontSize() };
 		if (ShowIconButton(Icon::Save, "Save (Ctrl+S)", !isPlaying && m_Scene.HasUnsavedChanges()))
 			m_Scene.Save();
+
+		ImGui::SameLine();
+		if (ShowIconButton(Icon::Add, "Add an object", !isPlaying))
+			ImGui::OpenPopup(g_AddMenu);
+		ShowAddMenu();
 
 		using Tool = ViewportPanel::Tool;
 		ImGui::SameLine(0.f, gap);
@@ -230,6 +243,23 @@ void Editor::ShowToolbar()
 			TogglePlay();
 	}
 	ImGui::End();
+}
+
+void Editor::ShowAddMenu()
+{
+	if (!ImGui::BeginPopup(g_AddMenu)) return;
+
+	// Each of them starts with one component, and the Details panel has the rest
+	ImGui::TextDisabled("Object with");
+	for (const auto& [component, create] : ComponentRegistry::GetInstance().GetAll())
+	{
+		if (!ImGui::MenuItem(component.c_str())) continue;
+
+		std::string name{ component };
+		name.front() = static_cast<char>(std::tolower(static_cast<unsigned char>(name.front())));
+		m_Scene.Add(name, component, {}, m_Viewport.GetCenter());
+	}
+	ImGui::EndPopup();
 }
 
 void Editor::ShowStatusBar() const
@@ -281,6 +311,10 @@ void Editor::HandleShortcuts()
 		m_Scene.Undo();
 	if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Y, everywhere | ImGuiInputFlags_Repeat))
 		m_Scene.Redo();
+	if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_D, everywhere))
+		m_Scene.Duplicate();
+	if (ImGui::Shortcut(ImGuiKey_Delete, everywhere) && !ImGui::GetIO().WantTextInput)
+		m_Scene.Delete();
 	if (ImGui::Shortcut(ImGuiMod_Alt | ImGuiKey_P, everywhere))
 		TogglePlay();
 }

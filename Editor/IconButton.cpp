@@ -23,6 +23,7 @@ namespace
 			switch (icon)
 			{
 			case Icon::Save: DrawSave(); break;
+			case Icon::Add: DrawAdd(); break;
 			case Icon::Select: DrawSelect(); break;
 			case Icon::Move: DrawMove(); break;
 			case Icon::ShowAll: DrawShowAll(); break;
@@ -43,6 +44,12 @@ namespace
 			DrawBox({ 0.1f, 0.1f }, { 0.9f, 0.9f }, g_White);
 			DrawBox({ 0.3f, 0.1f }, { 0.7f, 0.38f }, g_Dark);
 			DrawBox({ 0.25f, 0.55f }, { 0.75f, 0.9f }, g_Dark);
+		}
+
+		void DrawAdd() const
+		{
+			DrawBox({ 0.42f, 0.1f }, { 0.58f, 0.9f }, g_Green);
+			DrawBox({ 0.1f, 0.42f }, { 0.9f, 0.58f }, g_Green);
 		}
 
 		// The arrow of a mouse
