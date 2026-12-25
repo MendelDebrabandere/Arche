@@ -2,14 +2,14 @@
 
 #include <stdexcept>
 
-#include "Arche/Core/ResourceManager.h"
-#include "Arche/Scene/ComponentRegistry.h"
-#include "Arche/Scene/PropertyList.h"
-#include "Arche/Scene/Scene.h"
-#include "Arche/Scene/SceneFile.h"
-#include "Arche/Scene/SceneManager.h"
+#include "Tyche/Core/ResourceManager.h"
+#include "Tyche/Scene/ComponentRegistry.h"
+#include "Tyche/Scene/PropertyList.h"
+#include "Tyche/Scene/Scene.h"
+#include "Tyche/Scene/SceneFile.h"
+#include "Tyche/Scene/SceneManager.h"
 
-using namespace arche;
+using namespace tyche;
 
 namespace
 {

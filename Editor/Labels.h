@@ -4,7 +4,7 @@
 /**
  * How the panels call things.
  */
-namespace arche
+namespace tyche
 {
 	class Component;
 	class GameObject;

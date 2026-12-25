@@ -1,11 +1,11 @@
 #include "PlatformerComponent.h"
 
-#include "Arche/Core/Timer.h"
-#include "Arche/Physics/PhysicsComponent.h"
-#include "Arche/Rendering/SpriteComponent.h"
-#include "Arche/Scene/GameObject.h"
+#include "Tyche/Core/Timer.h"
+#include "Tyche/Physics/PhysicsComponent.h"
+#include "Tyche/Rendering/SpriteComponent.h"
+#include "Tyche/Scene/GameObject.h"
 
-using namespace arche;
+using namespace tyche;
 
 void PlatformerComponent::Initialize()
 {

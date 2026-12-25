@@ -7,7 +7,7 @@ struct SDL_Texture;
 struct SDL_Window;
 union SDL_Event;
 
-namespace arche
+namespace tyche
 {
 	/**
 	 * Simple RAII wrapper for Dear ImGui, which draws the panels of the editor.

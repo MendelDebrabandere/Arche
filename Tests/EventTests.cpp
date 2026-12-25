@@ -2,11 +2,11 @@
 #include <string>
 #include <vector>
 
-#include "Arche/Events/EventQueue.h"
-#include "Arche/Events/Subject.h"
+#include "Tyche/Events/EventQueue.h"
+#include "Tyche/Events/Subject.h"
 #include "Test.h"
 
-using namespace arche;
+using namespace tyche;
 using namespace test;
 
 namespace

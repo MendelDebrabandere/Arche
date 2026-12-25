@@ -3,10 +3,10 @@
 #include <ranges>
 #include <glm/common.hpp>
 
-#include "Arche/Rendering/Renderer.h"
-#include "Arche/Scene/Scene.h"
+#include "Tyche/Rendering/Renderer.h"
+#include "Tyche/Scene/Scene.h"
 
-using namespace arche;
+using namespace tyche;
 
 namespace
 {
@@ -43,7 +43,7 @@ namespace
 	}
 }
 
-glm::vec2 arche::WorldToScreen(const GameObject& object, const glm::vec2& position)
+glm::vec2 tyche::WorldToScreen(const GameObject& object, const glm::vec2& position)
 {
 	const GameObject* pRoot{ &object };
 	while (pRoot->GetParent())
@@ -55,7 +55,7 @@ glm::vec2 arche::WorldToScreen(const GameObject& object, const glm::vec2& positi
 	return (position - scene.GetCameraPosition(*pRoot) - view.Center) * view.Zoom + screenSize / 2.f;
 }
 
-std::optional<FloatRect> arche::GetWorldArea(const Scene& scene)
+std::optional<FloatRect> tyche::GetWorldArea(const Scene& scene)
 {
 	std::optional<FloatRect> total{};
 	for (const auto& pObject : scene.GetAllObjects())
@@ -66,7 +66,7 @@ std::optional<FloatRect> arche::GetWorldArea(const Scene& scene)
 	return total;
 }
 
-std::optional<FloatRect> arche::GetWorldArea(const GameObject& object)
+std::optional<FloatRect> tyche::GetWorldArea(const GameObject& object)
 {
 	std::optional<FloatRect> total{};
 	for (const auto& pComponent : object.GetComponents())
@@ -74,7 +74,7 @@ std::optional<FloatRect> arche::GetWorldArea(const GameObject& object)
 	return total;
 }
 
-std::optional<FloatRect> arche::GetScreenArea(const GameObject& object)
+std::optional<FloatRect> tyche::GetScreenArea(const GameObject& object)
 {
 	const auto area{ GetWorldArea(object) };
 	if (!area) return std::nullopt;
@@ -84,7 +84,7 @@ std::optional<FloatRect> arche::GetScreenArea(const GameObject& object)
 	return FloatRect{ topLeft.x, topLeft.y, size.x, size.y };
 }
 
-GameObject* arche::FindObjectAt(const Scene& scene, const glm::vec2& screenPosition)
+GameObject* tyche::FindObjectAt(const Scene& scene, const glm::vec2& screenPosition)
 {
 	for (GameObject* pObject : scene.GetRenderOrder() | std::views::reverse)
 	{

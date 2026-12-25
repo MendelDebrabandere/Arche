@@ -1,9 +1,9 @@
-# How Arche works
+# How Tyche works
 
 This page explains the main patterns in the engine and why they are there. Most of them come from [Game Programming Patterns](https://gameprogrammingpatterns.com) by Robert Nystrom.
 
 ## One frame
-`Arche::Run` in [`Arche.cpp`](../Arche/Arche.cpp) is the game loop. Every frame goes through the same steps:
+`Tyche::Run` in [`Tyche.cpp`](../Tyche/Tyche.cpp) is the game loop. Every frame goes through the same steps:
 
 ```mermaid
 flowchart LR
@@ -44,7 +44,7 @@ A component can create, destroy or move objects at any time, also while the scen
 The scene tests check each of these, and the ASan configuration checks that no deleted memory is used.
 
 ## Scenes in files
-A scene can be written in code, or in a text file that `LoadScene` reads. The file has the objects, their components and the values of those components, and [`SceneFile.h`](../Arche/Scene/SceneFile.h) explains how it looks. `SaveScene` writes the same file again.
+A scene can be written in code, or in a text file that `LoadScene` reads. The file has the objects, their components and the values of those components, and [`SceneFile.h`](../Tyche/Scene/SceneFile.h) explains how it looks. `SaveScene` writes the same file again.
 
 Two small things make that work:
 - **`DescribeProperties`**: a component lists what can be changed about it, each with a name. Loading, saving and the editor all use that same list, so nothing has to be written twice.
@@ -90,7 +90,7 @@ Listeners can add or remove listeners while they handle an event.
 A `FileWatcher` says which files in the data folder were saved. It looks at their times a few times per second, which costs next to nothing and works everywhere. What to do with a change is up to the game. `ResourceManager::Reload` puts the new picture inside the `Texture2D` that everyone already shares, so nobody has to know about it. `DialogueComponent::ReplaceScript` looks up the current step in the new script, and goes on from there. Both leave everything as it was when there is a mistake in the file. The example does this in `LiveReloadComponent`.
 
 ## Drawing
-**SDL stays inside the engine.** A game only sees Arche's own types, such as `Color`, `Rect`, `Key` and `Button`, and it never includes an SDL header. SDL is only used in the source files that talk to the computer: the renderer, textures, fonts, input, sound and `Platform`. Moving to another version or library then changes those files, and not every game.
+**SDL stays inside the engine.** A game only sees Tyche's own types, such as `Color`, `Rect`, `Key` and `Button`, and it never includes an SDL header. SDL is only used in the source files that talk to the computer: the renderer, textures, fonts, input, sound and `Platform`. Moving to another version or library then changes those files, and not every game.
 
 The game draws at its own resolution, such as 480 by 270. SDL shows that a whole number of times larger, so that every pixel stays a square of the same size. The camera is rounded to whole pixels too, separately from the objects. Without that, objects next to each other would shake while the camera moves.
 

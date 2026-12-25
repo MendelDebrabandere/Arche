@@ -4,9 +4,9 @@
 #include <string>
 #include <vector>
 
-#include "Arche/Scene/GameObject.h"
+#include "Tyche/Scene/GameObject.h"
 
-namespace arche
+namespace tyche
 {
 	// One value in a scene file. It stays right when the object itself is made again.
 	struct PropertyPath

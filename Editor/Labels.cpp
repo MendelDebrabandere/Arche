@@ -3,11 +3,11 @@
 #include <cctype>
 #include <typeinfo>
 
-#include "Arche/Scene/ComponentRegistry.h"
+#include "Tyche/Scene/ComponentRegistry.h"
 
-using namespace arche;
+using namespace tyche;
 
-std::string arche::GetLabel(const std::string& propertyName)
+std::string tyche::GetLabel(const std::string& propertyName)
 {
 	std::string label{ propertyName };
 	bool isStart{ true };
@@ -22,12 +22,12 @@ std::string arche::GetLabel(const std::string& propertyName)
 	return label;
 }
 
-std::string arche::GetLabel(const Component& component)
+std::string tyche::GetLabel(const Component& component)
 {
 	const std::string name{ ComponentRegistry::GetInstance().FindName(component) };
 	if (!name.empty()) return name;
 
-	// Visual Studio calls it "class arche::RainComponent"
+	// Visual Studio calls it "class tyche::RainComponent"
 	std::string type{ typeid(component).name() };
 	type.erase(0, type.find_last_of(": ") + 1);
 	constexpr const char* ending{ "Component" };
@@ -36,7 +36,7 @@ std::string arche::GetLabel(const Component& component)
 	return type;
 }
 
-std::string arche::GetLabel(const GameObject& object)
+std::string tyche::GetLabel(const GameObject& object)
 {
 	return object.GetName().empty() ? "Unnamed" : object.GetName();
 }

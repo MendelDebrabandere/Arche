@@ -3,15 +3,15 @@
 #include <algorithm>
 #include <cmath>
 
-#include "Arche/Core/Timer.h"
-#include "Arche/Effects/ParticleComponent.h"
-#include "Arche/Events/EventQueue.h"
-#include "Arche/Input/InputManager.h"
-#include "Arche/Physics/ColliderComponent.h"
-#include "Arche/Rendering/SpriteComponent.h"
-#include "Arche/Scene/GameObject.h"
+#include "Tyche/Core/Timer.h"
+#include "Tyche/Effects/ParticleComponent.h"
+#include "Tyche/Events/EventQueue.h"
+#include "Tyche/Input/InputManager.h"
+#include "Tyche/Physics/ColliderComponent.h"
+#include "Tyche/Rendering/SpriteComponent.h"
+#include "Tyche/Scene/GameObject.h"
 
-using namespace arche;
+using namespace tyche;
 
 void BatteryComponent::Update()
 {

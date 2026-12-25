@@ -1,13 +1,13 @@
 #include <functional>
 #include <string>
 
-#include "Arche/Scene/CameraComponent.h"
-#include "Arche/Scene/GameObjectHandle.h"
-#include "Arche/Scene/Scene.h"
-#include "Arche/Scene/SceneManager.h"
+#include "Tyche/Scene/CameraComponent.h"
+#include "Tyche/Scene/GameObjectHandle.h"
+#include "Tyche/Scene/Scene.h"
+#include "Tyche/Scene/SceneManager.h"
 #include "Test.h"
 
-using namespace arche;
+using namespace tyche;
 using namespace test;
 
 namespace

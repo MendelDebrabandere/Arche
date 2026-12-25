@@ -2,10 +2,10 @@
 
 #include <utility>
 
-#include "Arche/Effects/FadeComponent.h"
-#include "Arche/Scene/GameObject.h"
+#include "Tyche/Effects/FadeComponent.h"
+#include "Tyche/Scene/GameObject.h"
 
-using namespace arche;
+using namespace tyche;
 
 void TransitionComponent::Initialize()
 {

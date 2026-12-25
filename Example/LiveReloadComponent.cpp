@@ -2,12 +2,12 @@
 
 #include <exception>
 
-#include "Arche/Core/Platform.h"
-#include "Arche/Core/ResourceManager.h"
-#include "Arche/Core/Timer.h"
-#include "Arche/Dialogue/DialogueComponent.h"
+#include "Tyche/Core/Platform.h"
+#include "Tyche/Core/ResourceManager.h"
+#include "Tyche/Core/Timer.h"
+#include "Tyche/Dialogue/DialogueComponent.h"
 
-using namespace arche;
+using namespace tyche;
 
 LiveReloadComponent::LiveReloadComponent()
 	: m_Watcher{ ResourceManager::GetInstance().GetFullPath("") }

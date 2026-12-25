@@ -1,9 +1,9 @@
 #pragma once
 #include <functional>
 
-#include "Arche/Scene/Component.h"
+#include "Tyche/Scene/Component.h"
 
-namespace arche
+namespace tyche
 {
 	class FadeComponent;
 }
@@ -11,7 +11,7 @@ namespace arche
 /**
  * Hides the change from one place to another behind a black screen, which closes and opens like a drop
  */
-class TransitionComponent final : public arche::Component
+class TransitionComponent final : public tyche::Component
 {
 public:
 	void Initialize() override;
@@ -24,6 +24,6 @@ public:
 	bool IsBusy() const;
 
 private:
-	arche::FadeComponent* m_pFade{};
+	tyche::FadeComponent* m_pFade{};
 	std::function<void()> m_OnDark{};
 };

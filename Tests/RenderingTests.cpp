@@ -3,22 +3,22 @@
 #include <string>
 #include <vector>
 
-#include "Arche/Core/ResourceManager.h"
-#include "Arche/Core/Timer.h"
-#include "Arche/Effects/EmoteComponent.h"
-#include "Arche/Effects/FadeComponent.h"
-#include "Arche/Effects/LightComponent.h"
-#include "Arche/Physics/ColliderComponent.h"
-#include "Arche/Effects/ReflectionComponent.h"
-#include "Arche/Rendering/RenderOffset.h"
-#include "Arche/Rendering/Renderer.h"
-#include "Arche/Rendering/SpriteComponent.h"
-#include "Arche/Rendering/Texture2D.h"
-#include "Arche/Scene/Scene.h"
-#include "Arche/Text/BitmapFont.h"
+#include "Tyche/Core/ResourceManager.h"
+#include "Tyche/Core/Timer.h"
+#include "Tyche/Effects/EmoteComponent.h"
+#include "Tyche/Effects/FadeComponent.h"
+#include "Tyche/Effects/LightComponent.h"
+#include "Tyche/Physics/ColliderComponent.h"
+#include "Tyche/Effects/ReflectionComponent.h"
+#include "Tyche/Rendering/RenderOffset.h"
+#include "Tyche/Rendering/Renderer.h"
+#include "Tyche/Rendering/SpriteComponent.h"
+#include "Tyche/Rendering/Texture2D.h"
+#include "Tyche/Scene/Scene.h"
+#include "Tyche/Text/BitmapFont.h"
 #include "Test.h"
 
-using namespace arche;
+using namespace tyche;
 using namespace test;
 
 namespace
@@ -31,7 +31,7 @@ namespace
 	class RectComponent final : public Component
 	{
 	public:
-		arche::Color Color{};
+		tyche::Color Color{};
 
 		void Render() const override
 		{

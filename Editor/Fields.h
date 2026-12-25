@@ -2,9 +2,9 @@
 #include <optional>
 #include <string>
 
-#include "Arche/Scene/PropertyList.h"
+#include "Tyche/Scene/PropertyList.h"
 
-namespace arche
+namespace tyche
 {
 	// Returns true when someone is done typing. The hint shows up while it is empty.
 	bool ShowTextField(const char* label, const char* hint, std::string& text);

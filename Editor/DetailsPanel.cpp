@@ -3,13 +3,13 @@
 #include <algorithm>
 #include <imgui.h>
 
-#include "Arche/Scene/ComponentRegistry.h"
-#include "Arche/Scene/PropertyList.h"
+#include "Tyche/Scene/ComponentRegistry.h"
+#include "Tyche/Scene/PropertyList.h"
 #include "Editor/Fields.h"
 #include "Editor/Labels.h"
 #include "Editor/SceneEditor.h"
 
-using namespace arche;
+using namespace tyche;
 
 void DetailsPanel::Show(SceneEditor& editor)
 {

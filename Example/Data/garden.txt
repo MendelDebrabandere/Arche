@@ -1,4 +1,4 @@
-// What everyone says in the garden. The format is explained in Arche/Dialogue/DialogueScript.h,
+// What everyone says in the garden. The format is explained in Tyche/Dialogue/DialogueScript.h,
 // and the commands (the lines with @) and text styles (such as {rain this}) are in Garden.cpp.
 
 # start

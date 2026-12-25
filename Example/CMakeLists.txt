@@ -11,14 +11,14 @@ add_library(ExampleGame STATIC
 	PlatformerComponent.cpp
 	TransitionComponent.cpp
 )
-arche_set_options(ExampleGame)
-target_link_libraries(ExampleGame PUBLIC Arche::Arche)
+tyche_set_options(ExampleGame)
+target_link_libraries(ExampleGame PUBLIC Tyche::Tyche)
 
-arche_add_program(Example Main.cpp)
+tyche_add_program(Example Main.cpp)
 target_link_libraries(Example PRIVATE ExampleGame)
 
-arche_add_program(ExampleEditor EditorMain.cpp)
-target_link_libraries(ExampleEditor PRIVATE ExampleGame Arche::Editor)
+tyche_add_program(ExampleEditor EditorMain.cpp)
+target_link_libraries(ExampleEditor PRIVATE ExampleGame Tyche::Editor)
 # The editor changes the files in the source code. The copies next to the programs get those changes with the next build.
 target_compile_definitions(ExampleEditor PRIVATE EXAMPLE_DATA="${CMAKE_CURRENT_SOURCE_DIR}/Data/")
 

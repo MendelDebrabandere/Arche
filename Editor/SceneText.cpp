@@ -4,7 +4,7 @@
 #include <sstream>
 #include <stdexcept>
 
-using namespace arche;
+using namespace tyche;
 
 namespace
 {

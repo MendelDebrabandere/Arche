@@ -1,18 +1,18 @@
 #include <fstream>
 #include <sstream>
 
-#include "Arche/Core/ResourceManager.h"
-#include "Arche/Effects/LightComponent.h"
-#include "Arche/Effects/ShadowComponent.h"
-#include "Arche/Physics/ColliderComponent.h"
-#include "Arche/Rendering/SpriteComponent.h"
-#include "Arche/Scene/ComponentRegistry.h"
-#include "Arche/Scene/PropertyList.h"
-#include "Arche/Scene/Scene.h"
-#include "Arche/Scene/SceneFile.h"
+#include "Tyche/Core/ResourceManager.h"
+#include "Tyche/Effects/LightComponent.h"
+#include "Tyche/Effects/ShadowComponent.h"
+#include "Tyche/Physics/ColliderComponent.h"
+#include "Tyche/Rendering/SpriteComponent.h"
+#include "Tyche/Scene/ComponentRegistry.h"
+#include "Tyche/Scene/PropertyList.h"
+#include "Tyche/Scene/Scene.h"
+#include "Tyche/Scene/SceneFile.h"
 #include "Test.h"
 
-using namespace arche;
+using namespace tyche;
 using namespace test;
 
 namespace

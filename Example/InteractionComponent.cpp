@@ -3,13 +3,13 @@
 #include <cmath>
 #include <glm/geometric.hpp>
 
-#include "Arche/Core/Timer.h"
-#include "Arche/Rendering/Panel.h"
-#include "Arche/Scene/GameObject.h"
-#include "Arche/Text/BitmapFont.h"
+#include "Tyche/Core/Timer.h"
+#include "Tyche/Rendering/Panel.h"
+#include "Tyche/Scene/GameObject.h"
+#include "Tyche/Text/BitmapFont.h"
 #include "Style.h"
 
-using namespace arche;
+using namespace tyche;
 
 void InteractionComponent::Setup(const GameObject* pPlayer, float promptHeight, const std::function<bool()>& isBusy, const std::function<void()>& action)
 {

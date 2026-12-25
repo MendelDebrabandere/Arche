@@ -2,7 +2,7 @@
 #include <string>
 #include <glm/vec2.hpp>
 
-#include "Arche/Arche.h"
+#include "Tyche/Tyche.h"
 #include "Editor/DetailsPanel.h"
 #include "Editor/ImGuiLayer.h"
 #include "Editor/OutlinerPanel.h"
@@ -10,7 +10,7 @@
 #include "Editor/SceneEditor.h"
 #include "Editor/ViewportPanel.h"
 
-namespace arche
+namespace tyche
 {
 	/**
 	 * Runs a game inside a panel, with tools around it that change its scenes. It is a program of its own, next to the game:
@@ -47,7 +47,7 @@ namespace arche
 		void HandleShortcuts();
 
 		// In this order, because each one needs those before it until the end
-		Arche m_Engine;
+		Tyche m_Engine;
 		ImGuiLayer m_ImGui;
 		SceneEditor m_Scene{};
 		PlayMode m_PlayMode;

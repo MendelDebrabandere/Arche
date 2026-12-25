@@ -1,16 +1,16 @@
 #include <sstream>
 
-#include "Arche/Core/ResourceManager.h"
-#include "Arche/Core/Timer.h"
-#include "Arche/Physics/ColliderComponent.h"
-#include "Arche/Physics/PhysicsComponent.h"
-#include "Arche/Rendering/Renderer.h"
-#include "Arche/Rendering/TileMapComponent.h"
-#include "Arche/Scene/Scene.h"
-#include "Arche/Scene/SceneFile.h"
+#include "Tyche/Core/ResourceManager.h"
+#include "Tyche/Core/Timer.h"
+#include "Tyche/Physics/ColliderComponent.h"
+#include "Tyche/Physics/PhysicsComponent.h"
+#include "Tyche/Rendering/Renderer.h"
+#include "Tyche/Rendering/TileMapComponent.h"
+#include "Tyche/Scene/Scene.h"
+#include "Tyche/Scene/SceneFile.h"
 #include "Test.h"
 
-using namespace arche;
+using namespace tyche;
 using namespace test;
 
 namespace

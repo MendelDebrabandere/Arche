@@ -3,21 +3,21 @@
 #include <sstream>
 #include <stdexcept>
 
-#include "Arche/Core/ResourceManager.h"
-#include "Arche/Core/Timer.h"
-#include "Arche/Effects/ShadowComponent.h"
-#include "Arche/Events/EventQueue.h"
-#include "Arche/Rendering/SpriteComponent.h"
-#include "Arche/Scene/PropertyList.h"
-#include "Arche/Scene/Scene.h"
-#include "Arche/Scene/SceneFile.h"
-#include "Arche/Scene/SceneManager.h"
+#include "Tyche/Core/ResourceManager.h"
+#include "Tyche/Core/Timer.h"
+#include "Tyche/Effects/ShadowComponent.h"
+#include "Tyche/Events/EventQueue.h"
+#include "Tyche/Rendering/SpriteComponent.h"
+#include "Tyche/Scene/PropertyList.h"
+#include "Tyche/Scene/Scene.h"
+#include "Tyche/Scene/SceneFile.h"
+#include "Tyche/Scene/SceneManager.h"
 #include "Editor/Picking.h"
 #include "Editor/PlayMode.h"
 #include "Editor/SceneEditor.h"
 #include "Test.h"
 
-using namespace arche;
+using namespace tyche;
 using namespace test;
 
 namespace

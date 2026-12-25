@@ -2,15 +2,15 @@
 #include <variant>
 #include <vector>
 
-#include "Arche/Core/ResourceManager.h"
-#include "Arche/Core/Timer.h"
-#include "Arche/Dialogue/DialogueBoxComponent.h"
-#include "Arche/Dialogue/DialogueComponent.h"
-#include "Arche/Rendering/Renderer.h"
-#include "Arche/Scene/Scene.h"
+#include "Tyche/Core/ResourceManager.h"
+#include "Tyche/Core/Timer.h"
+#include "Tyche/Dialogue/DialogueBoxComponent.h"
+#include "Tyche/Dialogue/DialogueComponent.h"
+#include "Tyche/Rendering/Renderer.h"
+#include "Tyche/Scene/Scene.h"
 #include "Test.h"
 
-using namespace arche;
+using namespace tyche;
 using namespace test;
 
 namespace

@@ -1,5 +1,5 @@
 # A library, so that every game can make an editor out of its own code. See Example/EditorMain.cpp.
-add_library(ArcheEditor STATIC
+add_library(TycheEditor STATIC
 	DetailsPanel.cpp
 	EditHistory.cpp
 	Editor.cpp
@@ -14,10 +14,10 @@ add_library(ArcheEditor STATIC
 	SceneText.cpp
 	ViewportPanel.cpp
 )
-add_library(Arche::Editor ALIAS ArcheEditor)
+add_library(Tyche::Editor ALIAS TycheEditor)
 
-arche_set_options(ArcheEditor)
-target_link_libraries(ArcheEditor PUBLIC Arche::Arche PRIVATE imgui)
+tyche_set_options(TycheEditor)
+target_link_libraries(TycheEditor PUBLIC Tyche::Tyche PRIVATE imgui)
 
 # An editor is only for whoever has the source code, so it can use the font from there
-target_compile_definitions(ArcheEditor PRIVATE ARCHE_EDITOR_FONT="${PROJECT_SOURCE_DIR}/3rdParty/Roboto/Roboto-Medium.ttf")
+target_compile_definitions(TycheEditor PRIVATE TYCHE_EDITOR_FONT="${PROJECT_SOURCE_DIR}/3rdParty/Roboto/Roboto-Medium.ttf")

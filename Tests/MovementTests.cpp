@@ -1,16 +1,16 @@
 #include <initializer_list>
 
-#include "Arche/Core/Timer.h"
-#include "Arche/Movement/CrowdWalkerComponent.h"
-#include "Arche/Movement/GlideComponent.h"
-#include "Arche/Movement/HopComponent.h"
-#include "Arche/Movement/SwingComponent.h"
-#include "Arche/Movement/WalkComponent.h"
-#include "Arche/Rendering/SpriteComponent.h"
-#include "Arche/Scene/Scene.h"
+#include "Tyche/Core/Timer.h"
+#include "Tyche/Movement/CrowdWalkerComponent.h"
+#include "Tyche/Movement/GlideComponent.h"
+#include "Tyche/Movement/HopComponent.h"
+#include "Tyche/Movement/SwingComponent.h"
+#include "Tyche/Movement/WalkComponent.h"
+#include "Tyche/Rendering/SpriteComponent.h"
+#include "Tyche/Scene/Scene.h"
 #include "Test.h"
 
-using namespace arche;
+using namespace tyche;
 using namespace test;
 
 namespace

@@ -3,11 +3,11 @@
 #include <utility>
 #include <SDL3/SDL.h>
 
-#include "Arche/Core/Platform.h"
-#include "Arche/Input/InputManager.h"
+#include "Tyche/Core/Platform.h"
+#include "Tyche/Input/InputManager.h"
 #include "Test.h"
 
-using namespace arche;
+using namespace tyche;
 using namespace test;
 
 namespace

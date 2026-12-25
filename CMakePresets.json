@@ -52,7 +52,7 @@
 			"cacheVariables": {
 				"CMAKE_BUILD_TYPE": "Debug",
 				"CMAKE_CXX_FLAGS_DEBUG": "/Ob0 /Od",
-				"ARCHE_ASAN": "ON"
+				"TYCHE_ASAN": "ON"
 			}
 		},
 		{

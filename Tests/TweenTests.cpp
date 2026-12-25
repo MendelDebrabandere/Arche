@@ -1,7 +1,7 @@
-#include "Arche/Core/Tween.h"
+#include "Tyche/Core/Tween.h"
 #include "Test.h"
 
-using namespace arche;
+using namespace tyche;
 using namespace test;
 
 TEST("Every ease starts at its start, and gets to its end")

@@ -1,19 +1,19 @@
 #include "Garden.h"
 
-#include "Arche/Core/ResourceManager.h"
-#include "Arche/Core/Timer.h"
-#include "Arche/Dialogue/DialogueBoxComponent.h"
-#include "Arche/Dialogue/DialogueComponent.h"
-#include "Arche/Effects/ParticleComponent.h"
-#include "Arche/Effects/RainComponent.h"
-#include "Arche/Events/EventQueue.h"
-#include "Arche/Movement/CrowdWalkerComponent.h"
-#include "Arche/Movement/WalkComponent.h"
-#include "Arche/Rendering/SpriteComponent.h"
-#include "Arche/Scene/CameraComponent.h"
-#include "Arche/Scene/Scene.h"
-#include "Arche/Scene/SceneFile.h"
-#include "Arche/Scene/SceneManager.h"
+#include "Tyche/Core/ResourceManager.h"
+#include "Tyche/Core/Timer.h"
+#include "Tyche/Dialogue/DialogueBoxComponent.h"
+#include "Tyche/Dialogue/DialogueComponent.h"
+#include "Tyche/Effects/ParticleComponent.h"
+#include "Tyche/Effects/RainComponent.h"
+#include "Tyche/Events/EventQueue.h"
+#include "Tyche/Movement/CrowdWalkerComponent.h"
+#include "Tyche/Movement/WalkComponent.h"
+#include "Tyche/Rendering/SpriteComponent.h"
+#include "Tyche/Scene/CameraComponent.h"
+#include "Tyche/Scene/Scene.h"
+#include "Tyche/Scene/SceneFile.h"
+#include "Tyche/Scene/SceneManager.h"
 #include "BatteryComponent.h"
 #include "Controls.h"
 #include "InteractionComponent.h"
@@ -21,7 +21,7 @@
 #include "Style.h"
 #include "TransitionComponent.h"
 
-using namespace arche;
+using namespace tyche;
 
 namespace
 {

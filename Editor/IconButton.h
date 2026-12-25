@@ -1,6 +1,6 @@
 #pragma once
 
-namespace arche
+namespace tyche
 {
 	enum class Icon { Save, Select, Move, ShowAll, Play, Stop };
 

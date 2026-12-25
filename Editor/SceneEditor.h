@@ -4,11 +4,11 @@
 #include <set>
 #include <string>
 
-#include "Arche/Scene/GameObjectHandle.h"
+#include "Tyche/Scene/GameObjectHandle.h"
 #include "Editor/EditHistory.h"
 #include "Editor/SceneText.h"
 
-namespace arche
+namespace tyche
 {
 	class Scene;
 

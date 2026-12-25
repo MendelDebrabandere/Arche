@@ -3,7 +3,7 @@
 #include <cmath>
 #include <imgui.h>
 
-using namespace arche;
+using namespace tyche;
 
 namespace
 {
@@ -82,13 +82,13 @@ namespace
 	}
 }
 
-bool arche::ShowTextField(const char* label, const char* hint, std::string& text)
+bool tyche::ShowTextField(const char* label, const char* hint, std::string& text)
 {
 	ImGui::InputTextWithHint(label, hint, text.data(), text.capacity() + 1, ImGuiInputTextFlags_CallbackResize, ResizeText, &text);
 	return ImGui::IsItemDeactivatedAfterEdit();
 }
 
-std::optional<std::string> arche::ShowField(const PropertyList::Property& property)
+std::optional<std::string> tyche::ShowField(const PropertyList::Property& property)
 {
 	ImGui::SetNextItemWidth(-1.f);
 	if (!property.Choices.empty())

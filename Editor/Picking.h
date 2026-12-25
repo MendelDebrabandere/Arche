@@ -2,12 +2,12 @@
 #include <optional>
 #include <glm/vec2.hpp>
 
-#include "Arche/Core/Rect.h"
+#include "Tyche/Core/Rect.h"
 
 /**
  * Where objects are in the picture of the game, for clicking on them and drawing around them.
  */
-namespace arche
+namespace tyche
 {
 	class GameObject;
 	class Scene;

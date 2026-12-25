@@ -4,7 +4,7 @@
 #include <string>
 #include <glm/vec2.hpp>
 
-#include "Arche/Rendering/Color.h"
+#include "Tyche/Rendering/Color.h"
 
 /**
  * A small test framework, so that the tests need nothing but the engine.
@@ -29,11 +29,11 @@ namespace test
 
 	// These files are in the data folder of the tests, which is thrown away afterwards
 	void WriteText(const std::string& file, const std::string& text);
-	void WriteImage(const std::string& file, const glm::ivec2& size, const std::function<arche::Color(int x, int y)>& getColor);
+	void WriteImage(const std::string& file, const glm::ivec2& size, const std::function<tyche::Color(int x, int y)>& getColor);
 
 	// What the renderer has drawn so far
-	arche::Color GetPixel(int x, int y);
-	bool IsColor(const arche::Color& left, const arche::Color& right);
+	tyche::Color GetPixel(int x, int y);
+	bool IsColor(const tyche::Color& left, const tyche::Color& right);
 }
 
 #define TEST_JOIN_DIRECTLY(left, right) left##right

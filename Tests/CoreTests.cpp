@@ -1,15 +1,15 @@
 #include <memory>
 #include <SDL3/SDL.h>
 
-#include "Arche/Core/FileWatcher.h"
-#include "Arche/Core/ResourceManager.h"
-#include "Arche/Core/ServiceLocator.h"
-#include "Arche/Core/Timer.h"
-#include "Arche/Rendering/Texture2D.h"
-#include "Arche/Sound/SoundSystem.h"
+#include "Tyche/Core/FileWatcher.h"
+#include "Tyche/Core/ResourceManager.h"
+#include "Tyche/Core/ServiceLocator.h"
+#include "Tyche/Core/Timer.h"
+#include "Tyche/Rendering/Texture2D.h"
+#include "Tyche/Sound/SoundSystem.h"
 #include "Test.h"
 
-using namespace arche;
+using namespace tyche;
 using namespace test;
 
 TEST("Time adds up the frames")

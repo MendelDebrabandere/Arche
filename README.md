@@ -1,6 +1,8 @@
-# Arche
+# Tyche
 
-Arche is my own 2D game engine in C++20. It is small, clean, and built around the patterns from [Game Programming Patterns](https://gameprogrammingpatterns.com) by Robert Nystrom.
+Tyche is my own 2D game engine in C++20. It is small, clean, and built around the patterns from [Game Programming Patterns](https://gameprogrammingpatterns.com) by Robert Nystrom.
+
+*Tyche (TIE-kee) is the Greek goddess of chance. The Roman poet Lucretius wrote that atoms fell in straight lines until one of them swerved a little, by chance, and that the whole world came out of that.*
 
 ![The example: walking through a garden, talking to a robot, collecting batteries in a cellar and making it rain](Docs/example.gif)
 
@@ -52,9 +54,9 @@ The project has these parts, each with its own `CMakeLists.txt`:
 
 | Target | What it is |
 | --- | --- |
-| `Arche` | The engine, a static library |
+| `Tyche` | The engine, a static library |
 | `Example` | A small game that shows what the engine can do |
-| `ArcheEditor` | The editor, a library that only editor programs use |
+| `TycheEditor` | The editor, a library that only editor programs use |
 | `ExampleEditor` | The editor with the example in it |
 | `Tests` | Automatic tests for the engine. They run without a window, and end with an error when something is broken. |
 
@@ -81,24 +83,24 @@ Fern's garden is dry, and the rain machine has no batteries. The example is a fe
 Walk with the arrow keys or WASD, jump with up or space, and use things with E. F11 switches to full screen, and Escape ends it. The graphics were made for this example.
 
 ## Using it in a game
-1. Add this repository to your game's repository as a submodule named `Arche`.
+1. Add this repository to your game's repository as a submodule named `Tyche`.
 2. In your `CMakeLists.txt`, add the engine and make your program with it. That sets the include folders, the warnings and the libraries, and puts the DLLs next to the program:
 
    ```cmake
-   add_subdirectory(Arche)
-   arche_add_program(MyGame Main.cpp)
+   add_subdirectory(Tyche)
+   tyche_add_program(MyGame Main.cpp)
    ```
 
 3. Copy [`CMakePresets.json`](CMakePresets.json) from this repository, without the test steps.
 4. Create the engine and run it:
 
 ```cpp
-#include "Arche/Arche.h"
-#include "Arche/Core/ServiceLocator.h"
+#include "Tyche/Tyche.h"
+#include "Tyche/Core/ServiceLocator.h"
 
 ServiceLocator::InitDefault();
 
-Arche engine{ "../Data/", "My game", { 480, 270 } }; // the resolution the game draws at
+Tyche engine{ "../Data/", "My game", { 480, 270 } }; // the resolution the game draws at
 // Create your first scene here
 engine.Run();
 ```
@@ -106,7 +108,7 @@ engine.Run();
 The [example](Example) shows the rest: `Main.cpp` is all it takes to start.
 
 ## Where things are
-Every include starts with `Arche/`, so a game always shows what it takes from the engine.
+Every include starts with `Tyche/`, so a game always shows what it takes from the engine.
 
 | Folder | What is in it |
 | --- | --- |
@@ -121,17 +123,17 @@ Every include starts with `Arche/`, so a game always shows what it takes from th
 The editor needs the code of the game too, because that has its components. So put everything except `main` in a library, and make two programs with it: one that plays the game, and one that edits it.
 
 ```cmake
-set(ARCHE_EDITOR ON) # Before add_subdirectory(Arche)
+set(TYCHE_EDITOR ON) # Before add_subdirectory(Tyche)
 
 add_library(MyGame STATIC ...)
-arche_set_options(MyGame)
-target_link_libraries(MyGame PUBLIC Arche::Arche)
+tyche_set_options(MyGame)
+target_link_libraries(MyGame PUBLIC Tyche::Tyche)
 
-arche_add_program(MyGameEditor EditorMain.cpp)
-target_link_libraries(MyGameEditor PRIVATE MyGame Arche::Editor)
+tyche_add_program(MyGameEditor EditorMain.cpp)
+target_link_libraries(MyGameEditor PRIVATE MyGame Tyche::Editor)
 ```
 
-The start of the game goes in a class that inherits from `arche::Game`, so that the editor can make a new one each time someone presses Play. See [`ExampleGame.h`](Example/ExampleGame.h) and [`EditorMain.cpp`](Example/EditorMain.cpp).
+The start of the game goes in a class that inherits from `tyche::Game`, so that the editor can make a new one each time someone presses Play. See [`ExampleGame.h`](Example/ExampleGame.h) and [`EditorMain.cpp`](Example/EditorMain.cpp).
 
 Give the editor the `Data` folder of the source code instead of a copy next to the program, because it saves the scene files there.
 
@@ -171,4 +173,4 @@ GUARD: Everyone is waiting for you!
 `DialogueComponent` plays the file and `DialogueBoxComponent` shows it. The full format is explained in `DialogueScript.h`.
 
 ## History
-The engine started as Minigin, my project for the Programming 4 course at DAE, with a partial remake of Bubble Bobble as the game. That version is finished: play it from the [v1.1 release](https://github.com/MendelDebrabandere/Arche/releases/tag/v1.1), or read the code on the [Minigin-BubbleBobble branch](https://github.com/MendelDebrabandere/Arche/tree/Minigin-BubbleBobble).
+The engine started as Minigin, my project for the Programming 4 course at DAE, with a partial remake of Bubble Bobble as the game. That version is finished: play it from the [v1.1 release](https://github.com/MendelDebrabandere/Tyche/releases/tag/v1.1), or read the code on the [Minigin-BubbleBobble branch](https://github.com/MendelDebrabandere/Tyche/tree/Minigin-BubbleBobble).

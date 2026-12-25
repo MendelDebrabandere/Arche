@@ -3,9 +3,9 @@
 #include <memory>
 #include <string>
 
-#include "Arche/Core/Game.h"
+#include "Tyche/Core/Game.h"
 
-namespace arche
+namespace tyche
 {
 	// Makes a game that starts in this scene, such as "garden.scene"
 	using GameFactory = std::function<std::unique_ptr<Game>(const std::string& scene)>;

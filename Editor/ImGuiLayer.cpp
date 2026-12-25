@@ -6,10 +6,10 @@
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_sdlgpu3.h>
 
-#include "Arche/Core/Platform.h"
-#include "Arche/Rendering/Renderer.h"
+#include "Tyche/Core/Platform.h"
+#include "Tyche/Rendering/Renderer.h"
 
-using namespace arche;
+using namespace tyche;
 
 namespace
 {
@@ -96,7 +96,7 @@ namespace
 		style.WindowMenuButtonPosition = ImGuiDir_None;
 		style.ScaleAllSizes(scale);
 
-		ImGui::GetIO().Fonts->AddFontFromFileTTF(ARCHE_EDITOR_FONT);
+		ImGui::GetIO().Fonts->AddFontFromFileTTF(TYCHE_EDITOR_FONT);
 		style.FontSizeBase = 15.f;
 	}
 }

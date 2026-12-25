@@ -1,4 +1,4 @@
-arche_add_program(Tests
+tyche_add_program(Tests
 	CameraTests.cpp
 	CoreTests.cpp
 	DialogueTests.cpp
@@ -16,6 +16,6 @@ arche_add_program(Tests
 	TileMapTests.cpp
 	TweenTests.cpp
 )
-target_link_libraries(Tests PRIVATE Arche::Editor)
+target_link_libraries(Tests PRIVATE Tyche::Editor)
 
 add_test(NAME Tests COMMAND Tests)

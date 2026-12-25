@@ -5,7 +5,7 @@
 
 #include "Editor/EditHistory.h"
 
-namespace arche
+namespace tyche
 {
 	/**
 	 * A scene file as lines of text. It changes one value and leaves every other line alone, so comments, empty lines and the

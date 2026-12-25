@@ -3,12 +3,12 @@
 #include <numbers>
 #include <vector>
 
-#include "Arche/Scene/Camera.h"
-#include "Arche/Sound/Hearing.h"
-#include "Arche/Sound/MuffleFilter.h"
+#include "Tyche/Scene/Camera.h"
+#include "Tyche/Sound/Hearing.h"
+#include "Tyche/Sound/MuffleFilter.h"
 #include "Test.h"
 
-using namespace arche;
+using namespace tyche;
 using namespace test;
 
 namespace

@@ -3,13 +3,13 @@
 #include <algorithm>
 #include <imgui.h>
 
-#include "Arche/Scene/Scene.h"
-#include "Arche/Scene/SceneManager.h"
+#include "Tyche/Scene/Scene.h"
+#include "Tyche/Scene/SceneManager.h"
 #include "Editor/Fields.h"
 #include "Editor/Labels.h"
 #include "Editor/SceneEditor.h"
 
-using namespace arche;
+using namespace tyche;
 
 namespace
 {

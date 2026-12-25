@@ -1,7 +1,7 @@
 #pragma once
 #include <functional>
 
-namespace arche
+namespace tyche
 {
 	class GameObject;
 	class Scene;
@@ -26,9 +26,9 @@ private:
 	void AddPlayer();
 	void AddDoor(const std::function<void()>& onLeave);
 
-	void Collect(const arche::GameObject* pObject);
+	void Collect(const tyche::GameObject* pObject);
 
-	arche::Scene* m_pScene{};
+	tyche::Scene* m_pScene{};
 	PlatformerComponent* m_pPlayer{};
 	InteractionComponent* m_pDoor{};
 	TransitionComponent* m_pTransition{};

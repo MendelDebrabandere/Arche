@@ -1,7 +1,7 @@
 #pragma once
-#include "Arche/Scene/Component.h"
+#include "Tyche/Scene/Component.h"
 
-namespace arche
+namespace tyche
 {
 	class PhysicsComponent;
 	class SpriteComponent;
@@ -10,7 +10,7 @@ namespace arche
 /**
  * Runs and jumps, in a place seen from the side. Needs a sprite and physics on the same object.
  */
-class PlatformerComponent final : public arche::Component
+class PlatformerComponent final : public tyche::Component
 {
 public:
 	void Initialize() override;
@@ -24,8 +24,8 @@ public:
 private:
 	void Animate(bool isRunning);
 
-	arche::PhysicsComponent* m_pPhysics{};
-	arche::SpriteComponent* m_pSprite{};
+	tyche::PhysicsComponent* m_pPhysics{};
+	tyche::SpriteComponent* m_pSprite{};
 
 	float m_Input{};
 	bool m_IsFacingLeft{};

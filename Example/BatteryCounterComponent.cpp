@@ -2,13 +2,13 @@
 
 #include <string>
 
-#include "Arche/Core/Timer.h"
-#include "Arche/Events/EventQueue.h"
-#include "Arche/Rendering/RenderOffset.h"
+#include "Tyche/Core/Timer.h"
+#include "Tyche/Events/EventQueue.h"
+#include "Tyche/Rendering/RenderOffset.h"
 #include "BatteryComponent.h"
 #include "Style.h"
 
-using namespace arche;
+using namespace tyche;
 
 BatteryCounterComponent::BatteryCounterComponent()
 {

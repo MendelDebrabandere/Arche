@@ -2,10 +2,10 @@
 
 #include <utility>
 
-#include "Arche/Arche.h"
-#include "Arche/Core/Timer.h"
+#include "Tyche/Tyche.h"
+#include "Tyche/Core/Timer.h"
 
-using namespace arche;
+using namespace tyche;
 
 PlayMode::PlayMode(GameFactory createGame)
 	: m_CreateGame{ std::move(createGame) }
@@ -37,6 +37,6 @@ void PlayMode::Play(const std::string& scene)
 void PlayMode::Stop()
 {
 	m_pGame.reset();
-	Arche::Reset();
+	Tyche::Reset();
 	Time::GetInstance().SetPaused(true);
 }

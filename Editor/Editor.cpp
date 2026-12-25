@@ -5,11 +5,11 @@
 #include <imgui.h>
 #include <imgui_internal.h> // For the first layout of the panels
 
-#include "Arche/Input/InputManager.h"
-#include "Arche/Rendering/Renderer.h"
+#include "Tyche/Input/InputManager.h"
+#include "Tyche/Rendering/Renderer.h"
 #include "Editor/IconButton.h"
 
-using namespace arche;
+using namespace tyche;
 
 namespace
 {

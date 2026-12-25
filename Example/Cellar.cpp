@@ -1,10 +1,10 @@
 #include "Cellar.h"
 
-#include "Arche/Core/ResourceManager.h"
-#include "Arche/Physics/ColliderComponent.h"
-#include "Arche/Scene/Scene.h"
-#include "Arche/Scene/SceneFile.h"
-#include "Arche/Scene/SceneManager.h"
+#include "Tyche/Core/ResourceManager.h"
+#include "Tyche/Physics/ColliderComponent.h"
+#include "Tyche/Scene/Scene.h"
+#include "Tyche/Scene/SceneFile.h"
+#include "Tyche/Scene/SceneManager.h"
 #include "BatteryComponent.h"
 #include "BatteryCounterComponent.h"
 #include "Controls.h"
@@ -12,7 +12,7 @@
 #include "PlatformerComponent.h"
 #include "TransitionComponent.h"
 
-using namespace arche;
+using namespace tyche;
 
 Cellar::Cellar(const std::function<void()>& onLeave)
 	: m_pScene{ SceneManager::GetInstance().CreateScene("Cellar") }

@@ -1,12 +1,12 @@
 #include <algorithm>
 
-#include "Arche/Core/Timer.h"
-#include "Arche/Effects/ParticleComponent.h"
-#include "Arche/Rendering/Renderer.h"
-#include "Arche/Scene/Scene.h"
+#include "Tyche/Core/Timer.h"
+#include "Tyche/Effects/ParticleComponent.h"
+#include "Tyche/Rendering/Renderer.h"
+#include "Tyche/Scene/Scene.h"
 #include "Test.h"
 
-using namespace arche;
+using namespace tyche;
 using namespace test;
 
 namespace

@@ -3,7 +3,7 @@
 #include <initializer_list>
 #include <imgui.h>
 
-using namespace arche;
+using namespace tyche;
 
 namespace
 {
@@ -97,7 +97,7 @@ namespace
 	};
 }
 
-bool arche::ShowIconButton(Icon icon, const char* tooltip, bool isEnabled, bool isActive)
+bool tyche::ShowIconButton(Icon icon, const char* tooltip, bool isEnabled, bool isActive)
 {
 	const float size{ ImGui::GetFontSize() * 1.1f };
 	const ImVec2 padding{ ImGui::GetFontSize() * 0.5f, ImGui::GetFontSize() * 0.35f };

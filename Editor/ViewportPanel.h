@@ -2,9 +2,9 @@
 #include <optional>
 #include <glm/vec2.hpp>
 
-#include "Arche/Core/Rect.h"
+#include "Tyche/Core/Rect.h"
 
-namespace arche
+namespace tyche
 {
 	class GameObject;
 	class SceneEditor;

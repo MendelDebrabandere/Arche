@@ -2,7 +2,7 @@
 
 #include <algorithm>
 
-using namespace arche;
+using namespace tyche;
 
 EditHistory::EditHistory(const std::function<void(const PropertyPath&, const std::string&)>& apply)
 	: m_Apply{ apply }

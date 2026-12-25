@@ -1,5 +1,5 @@
 // Everything in the garden, as it is when the game starts. What everyone does is in Garden.cpp.
-// How this works is explained in Arche/Scene/SceneFile.h.
+// How this works is explained in Tyche/Scene/SceneFile.h.
 background_color 190 232 240 255
 
 // What is further away scrolls slower

@@ -12,12 +12,12 @@
 #include <SDL3/SDL_main.h>
 #include <SDL3_image/SDL_image.h>
 
-#include "Arche/Core/ResourceManager.h"
-#include "Arche/Core/ServiceLocator.h"
-#include "Arche/Input/InputManager.h"
-#include "Arche/Rendering/Renderer.h"
-#include "Arche/Scene/SceneManager.h"
-#include "Arche/Sound/SoundSystem.h"
+#include "Tyche/Core/ResourceManager.h"
+#include "Tyche/Core/ServiceLocator.h"
+#include "Tyche/Input/InputManager.h"
+#include "Tyche/Rendering/Renderer.h"
+#include "Tyche/Scene/SceneManager.h"
+#include "Tyche/Sound/SoundSystem.h"
 #include "Test.h"
 
 namespace
@@ -45,7 +45,7 @@ namespace
 
 	const std::filesystem::path& GetDataFolder()
 	{
-		static const std::filesystem::path folder{ std::filesystem::temp_directory_path() / ("ArcheTests" + std::to_string(SDL_GetPerformanceCounter())) };
+		static const std::filesystem::path folder{ std::filesystem::temp_directory_path() / ("TycheTests" + std::to_string(SDL_GetPerformanceCounter())) };
 		return folder;
 	}
 
@@ -64,17 +64,17 @@ namespace
 
 			constexpr glm::ivec2 resolution{ 160, 90 };
 			m_pWindow = SDL_CreateWindow("Tests", resolution.x, resolution.y, SDL_WINDOW_HIDDEN);
-			arche::Renderer::GetInstance().Init(m_pWindow, resolution);
+			tyche::Renderer::GetInstance().Init(m_pWindow, resolution);
 
 			std::filesystem::create_directories(GetDataFolder());
-			arche::ResourceManager::GetInstance().Init(GetDataFolder().string() + '/');
+			tyche::ResourceManager::GetInstance().Init(GetDataFolder().string() + '/');
 		}
 
 		~Engine()
 		{
-			arche::InputManager::GetInstance().Destroy();
-			arche::ResourceManager::GetInstance().Destroy();
-			arche::Renderer::GetInstance().Destroy();
+			tyche::InputManager::GetInstance().Destroy();
+			tyche::ResourceManager::GetInstance().Destroy();
+			tyche::Renderer::GetInstance().Destroy();
 			SDL_DestroyWindow(m_pWindow);
 			SDL_Quit();
 
@@ -90,13 +90,13 @@ namespace
 		// Every test starts with nothing in the engine
 		static void Reset()
 		{
-			arche::SceneManager::GetInstance().RemoveAllScenes();
-			arche::InputManager::GetInstance().RemoveAllInputs();
-			arche::ServiceLocator::RegisterSoundSystem(nullptr);
+			tyche::SceneManager::GetInstance().RemoveAllScenes();
+			tyche::InputManager::GetInstance().RemoveAllInputs();
+			tyche::ServiceLocator::RegisterSoundSystem(nullptr);
 			SDL_FlushEvents(SDL_EVENT_FIRST, SDL_EVENT_LAST);
 
-			arche::Renderer::GetInstance().SetCameraPosition({});
-			arche::Renderer::GetInstance().Clear();
+			tyche::Renderer::GetInstance().SetCameraPosition({});
+			tyche::Renderer::GetInstance().Clear();
 		}
 
 	private:
@@ -165,14 +165,14 @@ void test::WriteText(const std::string& file, const std::string& text)
 	std::ofstream{ GetDataFolder() / file, std::ios::binary } << text;
 }
 
-void test::WriteImage(const std::string& file, const glm::ivec2& size, const std::function<arche::Color(int x, int y)>& getColor)
+void test::WriteImage(const std::string& file, const glm::ivec2& size, const std::function<tyche::Color(int x, int y)>& getColor)
 {
 	SDL_Surface* pSurface{ SDL_CreateSurface(size.x, size.y, SDL_PIXELFORMAT_RGBA32) };
 	for (int y{}; y < size.y; ++y)
 	{
 		for (int x{}; x < size.x; ++x)
 		{
-			const arche::Color color{ getColor(x, y) };
+			const tyche::Color color{ getColor(x, y) };
 			SDL_WriteSurfacePixel(pSurface, x, y, color.r, color.g, color.b, color.a);
 		}
 	}
@@ -180,17 +180,17 @@ void test::WriteImage(const std::string& file, const glm::ivec2& size, const std
 	SDL_DestroySurface(pSurface);
 }
 
-arche::Color test::GetPixel(int x, int y)
+tyche::Color test::GetPixel(int x, int y)
 {
-	arche::Color color{};
+	tyche::Color color{};
 	const SDL_Rect pixel{ x, y, 1, 1 };
-	SDL_Surface* pSurface{ SDL_RenderReadPixels(arche::Renderer::GetInstance().GetSDLRenderer(), &pixel) };
+	SDL_Surface* pSurface{ SDL_RenderReadPixels(tyche::Renderer::GetInstance().GetSDLRenderer(), &pixel) };
 	SDL_ReadSurfacePixel(pSurface, 0, 0, &color.r, &color.g, &color.b, &color.a);
 	SDL_DestroySurface(pSurface);
 	return color;
 }
 
-bool test::IsColor(const arche::Color& left, const arche::Color& right)
+bool test::IsColor(const tyche::Color& left, const tyche::Color& right)
 {
 	return left.r == right.r && left.g == right.g && left.b == right.b;
 }

@@ -2,12 +2,12 @@
 #include <functional>
 #include <utility>
 
-#include "Arche/Input/Command.h"
+#include "Tyche/Input/Command.h"
 
 /**
  * A command that calls a function
  */
-class CallCommand final : public arche::Command
+class CallCommand final : public tyche::Command
 {
 public:
 	explicit CallCommand(std::function<void()> function) : m_Function{ std::move(function) } {}

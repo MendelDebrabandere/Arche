@@ -1,14 +1,14 @@
 #include <cmath>
 
-#include "Arche/Core/ResourceManager.h"
-#include "Arche/Core/Timer.h"
-#include "Arche/Rendering/Renderer.h"
-#include "Arche/Rendering/TextureComponent.h"
-#include "Arche/Scene/CameraComponent.h"
-#include "Arche/Scene/Scene.h"
+#include "Tyche/Core/ResourceManager.h"
+#include "Tyche/Core/Timer.h"
+#include "Tyche/Rendering/Renderer.h"
+#include "Tyche/Rendering/TextureComponent.h"
+#include "Tyche/Scene/CameraComponent.h"
+#include "Tyche/Scene/Scene.h"
 #include "Test.h"
 
-using namespace arche;
+using namespace tyche;
 using namespace test;
 
 namespace

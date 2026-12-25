@@ -2,12 +2,12 @@
 
 #include <memory>
 
-#include "Arche/Core/Platform.h"
-#include "Arche/Input/InputManager.h"
-#include "Arche/Rendering/Renderer.h"
+#include "Tyche/Core/Platform.h"
+#include "Tyche/Input/InputManager.h"
+#include "Tyche/Rendering/Renderer.h"
 #include "CallCommand.h"
 
-using namespace arche;
+using namespace tyche;
 
 namespace
 {

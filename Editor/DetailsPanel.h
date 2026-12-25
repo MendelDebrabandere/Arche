@@ -1,7 +1,7 @@
 #pragma once
 #include <string>
 
-namespace arche
+namespace tyche
 {
 	class GameObject;
 	class PropertyList;

@@ -6,15 +6,15 @@
 #include <glm/common.hpp>
 #include <imgui.h>
 
-#include "Arche/Rendering/Renderer.h"
-#include "Arche/Scene/PropertyList.h"
-#include "Arche/Scene/Scene.h"
-#include "Arche/Scene/SceneManager.h"
+#include "Tyche/Rendering/Renderer.h"
+#include "Tyche/Scene/PropertyList.h"
+#include "Tyche/Scene/Scene.h"
+#include "Tyche/Scene/SceneManager.h"
 #include "Editor/ImGuiLayer.h"
 #include "Editor/Picking.h"
 #include "Editor/SceneEditor.h"
 
-using namespace arche;
+using namespace tyche;
 
 namespace
 {
