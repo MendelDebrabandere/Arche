@@ -50,7 +50,12 @@ namespace
 		const ImGuiWindow* pViewport{ ImGui::FindWindowByName(ViewportPanel::Name) };
 		const ImGuiWindowSettings* pSettings{ findSettings(ViewportPanel::Name) };
 		const ImGuiID node{ pViewport ? pViewport->DockId : pSettings ? pSettings->DockId : 0 };
-		if (!ImGui::DockBuilderGetNode(node)) return;
+		const ImGuiDockNode* pNode{ ImGui::DockBuilderGetNode(node) };
+		if (!pNode) return;
+
+		// Before the first frame, a layout from the last time only knows what its size was
+		if (pNode->Size.x <= 0.f)
+			ImGui::DockBuilderSetNodeSize(node, pNode->SizeRef);
 
 		ImGuiID left{};
 		const ImGuiID right{ ImGui::DockBuilderSplitNode(node, ImGuiDir_Right, 0.4f, nullptr, &left) };
