@@ -12,6 +12,10 @@ int main(int, char*[])
 	{
 		tyche::Editor editor{ EXAMPLE_DATA, "Tyche editor: a garden without rain", ExampleGame::Resolution,
 			[](const std::string& scene) { return std::make_unique<ExampleGame>(scene); }, ExampleGame::StartScene };
+		editor.AddStory({
+			.Parts = { { "The garden", { Garden::DialogueFile } } },
+			.AddCast = Garden::AddCast,
+			.CreateGame = [](const tyche::StoryPosition& start) { return std::make_unique<ExampleGame>(start.Section, start.Step); } });
 		editor.Run();
 		return 0;
 	}

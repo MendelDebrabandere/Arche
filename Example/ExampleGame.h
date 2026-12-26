@@ -17,6 +17,8 @@ public:
 	static constexpr const char* StartScene{ Garden::SceneFile };
 
 	explicit ExampleGame(const std::string& scene = StartScene);
+	// In the garden, in the middle of a conversation
+	ExampleGame(const std::string& section, size_t step);
 
 private:
 	Garden m_Garden;

@@ -47,8 +47,8 @@ namespace tyche
 		// Call this during the update, because nobody can keep a line of the old script.
 		void ReplaceScript(DialogueScript script);
 
-		// Can also be used to leave a command that is still waiting
-		void Start(const std::string& section);
+		// Can also be used to leave a command that is still waiting. It can start in the middle, but not at the choices of a line.
+		void Start(const std::string& section, size_t step = 0);
 
 		// Plays another section first. When that ends without going anywhere else, what it interrupted starts again.
 		void Interrupt(const std::string& section);
@@ -72,6 +72,7 @@ namespace tyche
 		const DialogueChoices* GetChoices() const { return m_Choices.empty() ? nullptr : &m_Choices; }
 
 		const DialogueSpeaker& GetSpeaker(const std::string& name) const { return m_Speakers.at(name); }
+		const std::unordered_map<std::string, DialogueSpeaker>& GetSpeakers() const { return m_Speakers; }
 		// What to call this speaker right now
 		const std::string& GetName(const std::string& speaker) const;
 		const TextStyles& GetTextStyles() const { return m_TextStyles; }

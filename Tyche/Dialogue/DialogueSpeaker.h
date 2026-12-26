@@ -29,6 +29,9 @@ namespace tyche
 		std::unordered_map<std::string, PortraitMotion> Motions{}; // For each expression. It hops for the ones that aren't here.
 		bool IsOnLeft{};
 		bool CanBlink{ true };
+
+		// Of one face. It needs a picture with faces.
+		glm::ivec2 GetFaceSize() const;
 	};
 
 	// Short sounds that play while the text types itself. The same letter always has the same sound.

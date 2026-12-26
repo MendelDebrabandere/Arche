@@ -138,6 +138,8 @@ The editor is a program next to the game. Both use the same library with the cod
 
 **Every kind of file has its own `Document`.** The Content Browser gives a file to `DocumentTabs`, which makes the document that fits: a picture, a sound or text. A new kind of file only needs one more class. After saving, a file goes the same way as one that another program changed: the `FileWatcher` sees it, and the level, the thumbnails and the other tabs read it again. That is also why a text file that changed somewhere else is never written over.
 
+**The story editor works in the same way.** `DialogueText` keeps a story file as lines, just like `SceneText`, and knows what each line means because `DialogueScript` reads them. `StoryEditor` has all the files, which line is selected and its own `EditHistory`, but doesn't draw anything. The two panels only show it and tell it what someone did, so they never have to know about each other: a click on a block selects a section, and the script shows whatever is selected. `StoryGraph` finds a place for the blocks by itself. The further a section is from the start, the further it is to the right.
+
 **What only exists during the game isn't in the way.** Rain, text boxes and fades are made by code, so they aren't there while someone edits. A scene file is the beginning of a place, and everything that changes later is up to the game. When something happens later at a certain spot, the scene has a marker there: an object with a name and a position, and nothing to see. The code finds it by its name, and the editor draws it, so the spot can be moved without touching the code. In the garden, `machine_side` is where Fern walks to start the machine.
 
 ## Dialogue

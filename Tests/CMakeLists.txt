@@ -13,6 +13,7 @@ tyche_add_program(Tests
 	SceneFileTests.cpp
 	SceneTests.cpp
 	SoundTests.cpp
+	StoryTests.cpp
 	TileMapTests.cpp
 	TweenTests.cpp
 )

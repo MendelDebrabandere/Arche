@@ -29,6 +29,7 @@ namespace
 			case Icon::ShowAll: DrawShowAll(); break;
 			case Icon::Play: DrawTriangle({ 0.2f, 0.1f }, { 0.9f, 0.5f }, { 0.2f, 0.9f }, g_Green); break;
 			case Icon::Stop: DrawBox({ 0.15f, 0.15f }, { 0.85f, 0.85f }, g_Red); break;
+			case Icon::Story: DrawStory(); break;
 			case Icon::Folder: DrawFolder(); break;
 			case Icon::Scene: DrawScene(); break;
 			case Icon::Image: DrawImage(); break;
@@ -90,6 +91,15 @@ namespace
 				DrawBox({ 0.85f, y }, { 0.95f, y + 0.3f }, g_White);
 			}
 			DrawBox({ 0.35f, 0.35f }, { 0.65f, 0.65f }, g_White);
+		}
+
+		// What someone says
+		void DrawStory() const
+		{
+			DrawBox({ 0.05f, 0.12f }, { 0.95f, 0.72f }, g_White);
+			DrawTriangle({ 0.2f, 0.7f }, { 0.48f, 0.7f }, { 0.2f, 0.95f }, g_White);
+			DrawBox({ 0.2f, 0.27f }, { 0.8f, 0.35f }, g_Dark);
+			DrawBox({ 0.2f, 0.47f }, { 0.62f, 0.55f }, g_Dark);
 		}
 
 		void DrawFolder() const

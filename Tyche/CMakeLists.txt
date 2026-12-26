@@ -11,6 +11,7 @@ add_library(Tyche STATIC
 	Dialogue/DialogueComponent.cpp
 	Dialogue/DialogueMemory.cpp
 	Dialogue/DialogueScript.cpp
+	Dialogue/DialogueSpeaker.cpp
 	Effects/EmoteComponent.cpp
 	Effects/FadeComponent.cpp
 	Effects/LightComponent.cpp

@@ -3,7 +3,7 @@
 
 namespace tyche
 {
-	enum class Icon { Save, Add, Select, Move, ShowAll, Play, Stop, Folder, Scene, Image, Sound, Document };
+	enum class Icon { Save, Add, Select, Move, ShowAll, Play, Stop, Story, Folder, Scene, Image, Sound, Document };
 
 	// Drawn with simple shapes, so there is no picture to load
 	void DrawIcon(Icon icon, const glm::vec2& position, float size, bool isEnabled = true);

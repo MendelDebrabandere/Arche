@@ -3,6 +3,7 @@
 #include <cctype>
 #include <exception>
 #include <filesystem>
+#include <utility>
 #include <SDL3/SDL.h>
 #include <imgui.h>
 #include <imgui_internal.h> // For the first layout of the panels
@@ -39,6 +40,25 @@ namespace
 		ImGui::DockBuilderDockWindow(DetailsPanel::Name, bottom);
 		ImGui::DockBuilderFinish(dockSpace);
 	}
+
+	// The script on the right of the viewport, and the blocks behind it. Only the first time, just like the rest.
+	void AddStoryLayout(ImGuiID dockSpace)
+	{
+		const auto findSettings = [](const char* name) { return ImGui::FindWindowSettingsByID(ImHashStr(name)); };
+		if (findSettings(ScriptPanel::Name) || ImGui::FindWindowByName(ScriptPanel::Name)) return;
+
+		const ImGuiWindow* pViewport{ ImGui::FindWindowByName(ViewportPanel::Name) };
+		const ImGuiWindowSettings* pSettings{ findSettings(ViewportPanel::Name) };
+		const ImGuiID node{ pViewport ? pViewport->DockId : pSettings ? pSettings->DockId : 0 };
+		if (!ImGui::DockBuilderGetNode(node)) return;
+
+		ImGuiID left{};
+		const ImGuiID right{ ImGui::DockBuilderSplitNode(node, ImGuiDir_Right, 0.4f, nullptr, &left) };
+		ImGui::DockBuilderDockWindow(ViewportPanel::Name, left);
+		ImGui::DockBuilderDockWindow(StoryPanel::Name, left);
+		ImGui::DockBuilderDockWindow(ScriptPanel::Name, right);
+		ImGui::DockBuilderFinish(dockSpace);
+	}
 }
 
 Editor::Editor(const std::string& dataPath, const std::string& windowTitle, const glm::ivec2& resolution, const GameFactory& createGame, const std::string& scene)
@@ -60,6 +80,17 @@ Editor::~Editor()
 {
 	InputManager::GetInstance().SetEventListener({});
 	InputManager::GetInstance().SetEnabled(true);
+}
+
+void Editor::AddStory(const StorySettings& settings)
+{
+	m_pStory = std::make_unique<StoryEditor>(settings);
+}
+
+void Editor::SetShowingStory(bool isShowing)
+{
+	m_IsShowingStory = isShowing;
+	m_IsFocusingStory = isShowing;
 }
 
 void Editor::ListenToWindow()
@@ -99,7 +130,12 @@ void Editor::Run()
 		HandleShortcuts();
 		// Everything that happens while someone holds a field or an object is one step to undo
 		if (!ImGui::IsAnyItemActive())
+		{
 			m_Scene.EndStep();
+			if (m_pStory)
+				m_pStory->EndStep();
+		}
+		PlayStory();
 		m_ImGui.EndFrame();
 	}
 }
@@ -114,17 +150,38 @@ void Editor::TogglePlay()
 void Editor::ChangeMode()
 {
 	m_IsChangingMode = false;
-	if (m_PlayMode.IsPlaying())
-	{
+	const bool wasPlaying{ m_PlayMode.IsPlaying() };
+	if (wasPlaying)
 		StopPlaying();
-		return;
-	}
+	// Another line of the story starts the game again
+	if (!wasPlaying || m_StoryStart)
+		Play();
+}
+
+// Starts the game from the line that someone picked, once everything is saved, because the game reads the files
+void Editor::PlayStory()
+{
+	if (!m_pStory) return;
+
+	const std::optional<StoryPosition> start{ m_pStory->TakePlayRequest() };
+	if (!start || !Save()) return;
+
+	m_StoryStart = start;
+	TogglePlay();
+}
+
+void Editor::Play()
+{
+	const std::optional<StoryPosition> start{ std::exchange(m_StoryStart, std::nullopt) };
 
 	Renderer::GetInstance().SetScreen(m_GameResolution, 1); // A game can place things with this when it starts
 	m_Scene.SetLocked(true);
 	try
 	{
-		m_PlayMode.Play(m_Scene.GetFile());
+		if (start)
+			m_PlayMode.Play([this, &start] { return m_pStory->GetSettings().CreateGame(*start); });
+		else
+			m_PlayMode.Play(m_Scene.GetFile());
 	}
 	catch (const std::exception& error)
 	{
@@ -152,6 +209,7 @@ void Editor::StopPlaying()
 	m_PlayMode.Stop();
 	m_Scene.Reopen();
 	m_Scene.SetLocked(false);
+	m_IsFocusingStory = m_IsShowingStory;
 }
 
 // Whoever changed them: a tab in here, or another program
@@ -164,6 +222,8 @@ void Editor::ReloadChangedFiles()
 			ResourceManager::GetInstance().Reload(file);
 			m_ContentBrowser.Forget(file);
 			m_Documents.Reload(file);
+			if (m_pStory)
+				m_pStory->Reload(file);
 		}
 		catch (const std::exception& error)
 		{
@@ -182,6 +242,8 @@ bool Editor::Save()
 	try
 	{
 		m_Documents.Save();
+		if (m_pStory)
+			m_pStory->Save();
 	}
 	catch (const std::exception& error)
 	{
@@ -189,6 +251,11 @@ bool Editor::Save()
 		return false;
 	}
 	return m_Scene.Save();
+}
+
+bool Editor::HasUnsavedChanges() const
+{
+	return m_Scene.HasUnsavedChanges() || m_Documents.HasUnsavedChanges() || (m_pStory && m_pStory->HasUnsavedChanges());
 }
 
 void Editor::Close()
@@ -214,12 +281,15 @@ void Editor::ShowPanels()
 	const ImGuiID dockSpace{ ImGui::GetID("Panels") };
 	if (!ImGui::DockBuilderGetNode(dockSpace))
 		CreateLayout(dockSpace);
+	if (m_IsShowingStory)
+		AddStoryLayout(dockSpace);
 	ImGui::DockSpaceOverViewport(dockSpace);
 
 	m_Viewport.Show(m_Scene);
-	m_Outliner.Show(m_Scene);
-	m_Details.Show(m_Scene);
-	m_ContentBrowser.Show(m_Scene, m_Documents);
+	if (m_IsShowingStory)
+		ShowStoryPanels();
+	else
+		ShowScenePanels();
 	try
 	{
 		m_Documents.Show();
@@ -232,6 +302,22 @@ void Editor::ShowPanels()
 
 	// Typing in another panel may not make someone walk in the game
 	InputManager::GetInstance().SetEnabled(m_PlayMode.IsPlaying() && m_Viewport.IsFocused());
+}
+
+void Editor::ShowScenePanels()
+{
+	m_Outliner.Show(m_Scene);
+	m_Details.Show(m_Scene);
+	m_ContentBrowser.Show(m_Scene, m_Documents);
+}
+
+// The panels for the scene make room for these
+void Editor::ShowStoryPanels()
+{
+	m_StoryPanel.Show(*m_pStory);
+	m_Script.Show(*m_pStory, m_Documents);
+	if (std::exchange(m_IsFocusingStory, false))
+		ImGui::SetWindowFocus(StoryPanel::Name);
 }
 
 void Editor::ShowMenuBar()
@@ -249,14 +335,14 @@ void Editor::ShowMenuBar()
 	}
 	if (ImGui::BeginMenu("Edit"))
 	{
-		if (ImGui::MenuItem("Undo", "Ctrl+Z", false, m_Scene.CanUndo()))
-			m_Scene.Undo();
-		if (ImGui::MenuItem("Redo", "Ctrl+Y", false, m_Scene.CanRedo()))
-			m_Scene.Redo();
+		if (ImGui::MenuItem("Undo", "Ctrl+Z", false, m_IsShowingStory ? m_pStory->CanUndo() : m_Scene.CanUndo()))
+			m_IsShowingStory ? m_pStory->Undo() : m_Scene.Undo();
+		if (ImGui::MenuItem("Redo", "Ctrl+Y", false, m_IsShowingStory ? m_pStory->CanRedo() : m_Scene.CanRedo()))
+			m_IsShowingStory ? m_pStory->Redo() : m_Scene.Redo();
 		ImGui::Separator();
-		if (ImGui::MenuItem("Duplicate", "Ctrl+D", false, m_Scene.CanChangeSelected()))
+		if (ImGui::MenuItem("Duplicate", "Ctrl+D", false, !m_IsShowingStory && m_Scene.CanChangeSelected()))
 			m_Scene.Duplicate();
-		if (ImGui::MenuItem("Delete", "Delete", false, m_Scene.CanChangeSelected()))
+		if (ImGui::MenuItem("Delete", "Delete", false, !m_IsShowingStory && m_Scene.CanChangeSelected()))
 			m_Scene.Delete();
 		ImGui::EndMenu();
 	}
@@ -296,6 +382,13 @@ void Editor::ShowToolbar()
 		ImGui::SameLine();
 		if (ShowIconButton(Icon::Stop, "Stop (Alt+P)", isPlaying))
 			TogglePlay();
+
+		if (m_pStory)
+		{
+			ImGui::SameLine(0.f, gap);
+			if (ShowIconButton(Icon::Story, "Write the story, or go back to the scene", true, m_IsShowingStory))
+				SetShowingStory(!m_IsShowingStory);
+		}
 	}
 	ImGui::End();
 }
@@ -357,6 +450,12 @@ void Editor::HandleShortcuts()
 	if (ImGui::Shortcut(ImGuiMod_Alt | ImGuiKey_P, everywhere))
 		TogglePlay();
 
+	if (m_IsShowingStory)
+	{
+		HandleStoryShortcuts();
+		return;
+	}
+
 	// The rest is for the scene, and someone who is typing means the text
 	if (m_Documents.IsFocused() || ImGui::GetIO().WantTextInput) return;
 
@@ -368,4 +467,19 @@ void Editor::HandleShortcuts()
 		m_Scene.Duplicate();
 	if (ImGui::Shortcut(ImGuiKey_Delete, everywhere))
 		m_Scene.Delete();
+}
+
+void Editor::HandleStoryShortcuts()
+{
+	// Not in the game, and not for a file in a tab
+	if (!m_StoryPanel.IsFocused() && !m_Script.IsFocused()) return;
+
+	// These also work while someone is typing in the script
+	constexpr ImGuiInputFlags whileTyping{ ImGuiInputFlags_RouteGlobal | ImGuiInputFlags_RouteOverActive };
+	if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Z, whileTyping | ImGuiInputFlags_Repeat))
+		m_pStory->Undo();
+	if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Y, whileTyping | ImGuiInputFlags_Repeat))
+		m_pStory->Redo();
+	if (const auto pSection{ m_pStory->GetSection() }; pSection && ImGui::Shortcut(ImGuiKey_F5, whileTyping))
+		m_pStory->PlayFrom(m_pStory->GetSelected().value_or(pSection->Start + 1));
 }

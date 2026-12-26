@@ -25,8 +25,10 @@ namespace tyche
 		PlayMode& operator=(const PlayMode& other) = delete;
 		PlayMode& operator=(PlayMode&& other) = delete;
 
-		// Both remove every scene. When the game can't start, its error comes out of Play and nothing is playing.
+		// All of these remove every scene. When the game can't start, its error comes out of Play and nothing is playing.
 		void Play(const std::string& scene);
+		// For a game that starts somewhere else
+		void Play(const std::function<std::unique_ptr<Game>()>& createGame);
 		void Stop();
 		bool IsPlaying() const { return m_pGame != nullptr; }
 

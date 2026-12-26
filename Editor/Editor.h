@@ -1,4 +1,6 @@
 #pragma once
+#include <memory>
+#include <optional>
 #include <string>
 #include <glm/vec2.hpp>
 
@@ -11,6 +13,9 @@
 #include "Editor/OutlinerPanel.h"
 #include "Editor/PlayMode.h"
 #include "Editor/SceneEditor.h"
+#include "Editor/ScriptPanel.h"
+#include "Editor/StoryEditor.h"
+#include "Editor/StoryPanel.h"
 #include "Editor/ViewportPanel.h"
 
 namespace tyche
@@ -31,27 +36,36 @@ namespace tyche
 		Editor& operator=(const Editor& other) = delete;
 		Editor& operator=(Editor&& other) = delete;
 
+		// A mode for the conversations of the game, with a button to go there and back
+		void AddStory(const StorySettings& settings);
+		void SetShowingStory(bool isShowing);
+
 		void Run();
 
 	private:
 		void ListenToWindow();
 		void TogglePlay();
 		void ChangeMode();
+		void Play();
+		void PlayStory();
 		void UpdateGame();
 		void StopPlaying();
 		void ReloadChangedFiles();
 		void Close();
-		bool HasUnsavedChanges() const { return m_Scene.HasUnsavedChanges() || m_Documents.HasUnsavedChanges(); }
+		bool HasUnsavedChanges() const;
 		bool Save();
 		void RenderGame();
 
 		void ShowPanels();
+		void ShowScenePanels();
+		void ShowStoryPanels();
 		void ShowMenuBar();
 		void ShowToolbar();
 		void ShowAddMenu();
 		void ShowStatusBar() const;
 		void ShowCloseQuestion();
 		void HandleShortcuts();
+		void HandleStoryShortcuts();
 
 		// In this order, because each one needs those before it until the end
 		Tyche m_Engine;
@@ -65,6 +79,14 @@ namespace tyche
 		ContentBrowserPanel m_ContentBrowser;
 		DocumentTabs m_Documents{};
 		FileWatcher m_Watcher;
+
+		// Only for a game with conversations
+		std::unique_ptr<StoryEditor> m_pStory{};
+		StoryPanel m_StoryPanel{};
+		ScriptPanel m_Script{};
+		bool m_IsShowingStory{};
+		bool m_IsFocusingStory{}; // Brings the blocks to the front
+		std::optional<StoryPosition> m_StoryStart{}; // Where the game starts next, instead of in the scene
 
 		glm::ivec2 m_GameResolution{};
 		bool m_IsChangingMode{};

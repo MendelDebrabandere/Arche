@@ -75,11 +75,16 @@ namespace tyche
 		const DialogueSection& GetSection(const std::string& name) const;
 		const std::unordered_map<std::string, DialogueSection>& GetSections() const { return m_Sections; }
 
+		// For a section that isn't in a file. It replaces the one that has this name already.
+		void SetSection(const std::string& name, const DialogueSection& section) { m_Sections[name] = section; }
+
+		// These read one line. A choice is a line that starts with a ?, and a step is any other one.
+		static DialogueStep ParseStep(const std::string& line, const std::string& location = {});
+		static DialogueChoice ParseChoice(const std::string& line);
+
 	private:
 		void AddFile(const std::string& fullPath);
 
-		static DialogueStep ParseStep(const std::string& line, const std::string& location);
-		static DialogueChoice ParseChoice(const std::string& line);
 		static DialogueCommand ParseCommand(const std::string& line);
 		static DialogueLine ParseLine(const std::string& line);
 

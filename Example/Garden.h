@@ -28,11 +28,17 @@ class Garden final : public tyche::EventListener
 {
 public:
 	static constexpr const char* SceneFile{ "garden.scene" };
+	static constexpr const char* DialogueFile{ "garden.txt" };
 
 	explicit Garden(const std::function<void()>& onLeave);
 	~Garden() override;
 
 	void Enter();
+	// Goes on in the middle of the conversation, for the editor
+	void StartDialogue(const std::string& section, size_t step) const;
+
+	// Everyone who talks here, and the styles of their words
+	static void AddCast(tyche::DialogueComponent& dialogue);
 
 	void OnEvent(const tyche::Event& event) override;
 
@@ -43,7 +49,7 @@ private:
 	void AddHatch(const std::function<void()>& onLeave);
 	void AddWeather();
 	void AddDialogue();
-	void AddTextStyles();
+	static void AddTextStyles(tyche::DialogueComponent& dialogue);
 	void AddCommands();
 
 	tyche::WalkComponent* AddWalker(tyche::GameObject& object, int frameCount) const;

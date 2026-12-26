@@ -32,13 +32,6 @@ namespace
 	constexpr float g_SentencePause{ 10.f };
 	constexpr float g_LongPause{ 28.f };
 
-	constexpr int g_FaceColumns{ 3 };
-
-	glm::ivec2 GetFaceSize(const DialoguePortrait& portrait)
-	{
-		const glm::ivec2 sheetSize{ portrait.pFaces->GetSize() };
-		return { sheetSize.x / g_FaceColumns, sheetSize.y / static_cast<int>(portrait.Expressions.size()) };
-	}
 
 	// Moves a value between 0 and 1
 	void MoveTowards(float& value, bool isGoingUp, float speed)
@@ -468,7 +461,7 @@ void DialogueBoxComponent::RenderPortrait(const Slot& slot) const
 	if (!slot.pPortrait) return;
 	const DialoguePortrait& portrait{ *slot.pPortrait };
 
-	const glm::ivec2 size{ portrait.pBody ? glm::ivec2{ portrait.pBody->GetSize() } : GetFaceSize(portrait) };
+	const glm::ivec2 size{ portrait.pBody ? glm::ivec2{ portrait.pBody->GetSize() } : portrait.GetFaceSize() };
 
 	const glm::ivec2& screen{ Renderer::GetInstance().GetResolution() };
 	const float hidden{ static_cast<float>(size.x) * (1.f - GetEased(Ease::Out, slot.Slide)) };
@@ -506,7 +499,7 @@ void DialogueBoxComponent::RenderFace(const Slot& slot, const glm::vec2& positio
 			column = step / 2;
 	}
 
-	const glm::ivec2 size{ GetFaceSize(portrait) };
+	const glm::ivec2 size{ portrait.GetFaceSize() };
 	const Rect face{ column * size.x, slot.Expression * size.y, size.x, size.y };
 	Renderer::GetInstance().RenderTexture(*pFaces, position, face, style);
 }

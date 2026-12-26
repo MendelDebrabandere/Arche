@@ -2,6 +2,7 @@
 add_library(TycheEditor STATIC
 	ContentBrowserPanel.cpp
 	DetailsPanel.cpp
+	DialogueText.cpp
 	DocumentTabs.cpp
 	EditHistory.cpp
 	Editor.cpp
@@ -18,7 +19,13 @@ add_library(TycheEditor STATIC
 	SceneCommands.cpp
 	SceneEditor.cpp
 	SceneText.cpp
+	ScriptPanel.cpp
 	SoundDocument.cpp
+	StoryEditor.cpp
+	StoryGraph.cpp
+	StoryPanel.cpp
+	StyledTextView.cpp
+	StyleTags.cpp
 	TextDocument.cpp
 	TextFile.cpp
 	ViewportPanel.cpp

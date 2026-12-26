@@ -71,10 +71,10 @@ DialogueComponent::Bookmark DialogueComponent::FindAgain(const Bookmark& bookmar
 	return { &section, best == section.size() ? std::min(bookmark.Step, best) : best };
 }
 
-void DialogueComponent::Start(const std::string& section)
+void DialogueComponent::Start(const std::string& section, size_t step)
 {
 	m_Interrupted = {};
-	GoTo({ &m_Script.GetSection(section) });
+	GoTo({ &m_Script.GetSection(section), step });
 }
 
 void DialogueComponent::Interrupt(const std::string& section)

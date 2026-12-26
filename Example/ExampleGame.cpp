@@ -9,3 +9,9 @@ ExampleGame::ExampleGame(const std::string& scene)
 	else
 		m_Garden.Enter();
 }
+
+ExampleGame::ExampleGame(const std::string& section, size_t step)
+	: ExampleGame{ Garden::SceneFile }
+{
+	m_Garden.StartDialogue(section, step);
+}

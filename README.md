@@ -33,6 +33,7 @@ Tyche is my own 2D game engine in C++20. It is small, clean, and built around th
 - **Events** through an event queue, subjects and observers
 - **Sound** on its own thread, behind a service locator: sounds that play over each other, loops that fade into each other, and a volume each for music, ambience, effects and voices. A sound comes from where it is on the screen, can be a little higher or lower each time, and a loop can sound as if it is behind a wall
 - **An editor**, still young: click an object, change its values or drag it, add, copy or delete it, drag in a picture, undo that, save it to the scene file, and play the game right there. It is a program of its own, so a finished game doesn't contain it
+- **A story editor** in there: every conversation as blocks with arrows, and next to it the lines like a script. Rewrite them, pick a face or a style for some words, and play the game from that line
 - **Options for players**: pausing by letting no time go by, full screen, how fast text appears, and text and menus without movement
 
 [How it works](Docs/Architecture.md) explains the main patterns and why they are there, and what the engine doesn't do.
@@ -140,6 +141,8 @@ target_link_libraries(MyGameEditor PRIVATE MyGame Tyche::Editor)
 ```
 
 The start of the game goes in a class that inherits from `tyche::Game`, so that the editor can make a new one each time someone presses Play. See [`ExampleGame.h`](Example/ExampleGame.h) and [`EditorMain.cpp`](Example/EditorMain.cpp).
+
+A game with conversations can also give its text files to `AddStory`. Then there is a button to write them, and the game says how to start in the middle of one.
 
 Give the editor the `Data` folder of the source code instead of a copy next to the program, because it saves the scene files there.
 

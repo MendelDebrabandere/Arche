@@ -73,6 +73,11 @@ void Garden::Enter()
 	controls::OnPress({ Key::E, Key::Space }, [this] { Interact(); });
 }
 
+void Garden::StartDialogue(const std::string& section, size_t step) const
+{
+	m_pDialogue->Start(section, step);
+}
+
 void Garden::OnEvent(const Event& event)
 {
 	if (event.name != BatteryComponent::CollectedEvent) return;
@@ -153,15 +158,9 @@ void Garden::AddDialogue()
 	pObject->SetRenderLayer(RenderLayer::Interface);
 	m_pDialogue = pObject->AddComponent<DialogueComponent>();
 
-	const auto pPortrait{ std::make_shared<DialoguePortrait>() };
-	pPortrait->pFaces = ResourceManager::GetInstance().LoadTexture("fern_portrait.png");
-	pPortrait->Expressions = { "happy", "worried" };
-	m_pDialogue->AddSpeaker("FERN", { .Name = "Fern", .TextColor = style::Box.Text, .Accent = { 60, 127, 88, 255 }, .pPortrait = pPortrait });
-	m_pDialogue->AddSpeaker("NARRATOR", { .TextColor = style::Box.Text, .Accent = style::Box.Border });
-
-	AddTextStyles();
+	AddCast(*m_pDialogue);
 	AddCommands();
-	m_pDialogue->SetScript(DialogueScript{ { ResourceManager::GetInstance().GetFullPath("garden.txt") } });
+	m_pDialogue->SetScript(DialogueScript{ { ResourceManager::GetInstance().GetFullPath(DialogueFile) } });
 	m_pDialogue->Start("start");
 	GameObject* pLiveReload{ m_pScene->CreateGameObject() };
 	pLiveReload->SetName("live reload");
@@ -179,17 +178,27 @@ void Garden::AddDialogue()
 	m_pBox->SetStyle(look);
 }
 
-void Garden::AddTextStyles()
+void Garden::AddCast(DialogueComponent& dialogue)
 {
-	m_pDialogue->AddTextStyle("broken", { .Color = Color{ 200, 50, 50, 255 }, .Motion = TextMotion::Flicker, .Speed = 0.4f });
-	m_pDialogue->AddTextStyle("thanks", { .Color = Color{ 40, 140, 80, 255 }, .Motion = TextMotion::Bounce, .Speed = 0.6f });
-	m_pDialogue->AddTextStyle("rumble", { .Color = Color{ 198, 91, 60, 255 }, .Motion = TextMotion::Shake, .Speed = 0.6f });
-	m_pDialogue->AddTextStyle("rain", { .Color = Color{ 40, 110, 200, 255 }, .Motion = TextMotion::Wave });
+	const auto pPortrait{ std::make_shared<DialoguePortrait>() };
+	pPortrait->pFaces = ResourceManager::GetInstance().LoadTexture("fern_portrait.png");
+	pPortrait->Expressions = { "happy", "worried" };
+	dialogue.AddSpeaker("FERN", { .Name = "Fern", .TextColor = style::Box.Text, .Accent = { 60, 127, 88, 255 }, .pPortrait = pPortrait });
+	dialogue.AddSpeaker("NARRATOR", { .TextColor = style::Box.Text, .Accent = style::Box.Border });
+	AddTextStyles(dialogue);
+}
+
+void Garden::AddTextStyles(DialogueComponent& dialogue)
+{
+	dialogue.AddTextStyle("broken", { .Color = Color{ 200, 50, 50, 255 }, .Motion = TextMotion::Flicker, .Speed = 0.4f });
+	dialogue.AddTextStyle("thanks", { .Color = Color{ 40, 140, 80, 255 }, .Motion = TextMotion::Bounce, .Speed = 0.6f });
+	dialogue.AddTextStyle("rumble", { .Color = Color{ 198, 91, 60, 255 }, .Motion = TextMotion::Shake, .Speed = 0.6f });
+	dialogue.AddTextStyle("rain", { .Color = Color{ 40, 110, 200, 255 }, .Motion = TextMotion::Wave });
 
 	// The colors of the flowers
-	m_pDialogue->AddTextStyle("red", { .Color = Color{ 215, 60, 100, 255 }, .Motion = TextMotion::Wave });
-	m_pDialogue->AddTextStyle("yellow", { .Color = Color{ 205, 140, 0, 255 }, .Motion = TextMotion::Wave });
-	m_pDialogue->AddTextStyle("purple", { .Color = Color{ 135, 75, 200, 255 }, .Motion = TextMotion::Wave });
+	dialogue.AddTextStyle("red", { .Color = Color{ 215, 60, 100, 255 }, .Motion = TextMotion::Wave });
+	dialogue.AddTextStyle("yellow", { .Color = Color{ 205, 140, 0, 255 }, .Motion = TextMotion::Wave });
+	dialogue.AddTextStyle("purple", { .Color = Color{ 135, 75, 200, 255 }, .Motion = TextMotion::Wave });
 }
 
 // A command returns when the dialogue can go on, or nothing when it doesn't have to wait

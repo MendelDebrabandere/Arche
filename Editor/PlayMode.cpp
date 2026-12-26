@@ -21,11 +21,16 @@ PlayMode::~PlayMode()
 
 void PlayMode::Play(const std::string& scene)
 {
+	Play([this, &scene] { return m_CreateGame(scene); });
+}
+
+void PlayMode::Play(const std::function<std::unique_ptr<Game>()>& createGame)
+{
 	Stop();
 	Time::GetInstance().SetPaused(false);
 	try
 	{
-		m_pGame = m_CreateGame(scene);
+		m_pGame = createGame();
 	}
 	catch (...)
 	{
