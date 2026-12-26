@@ -183,4 +183,4 @@ GUARD: Everyone is waiting for you!
 `DialogueComponent` plays the file and `DialogueBoxComponent` shows it. The full format is explained in `DialogueScript.h`.
 
 ## History
-The engine started as Minigin, my project for the Programming 4 course at DAE, with a partial remake of Bubble Bobble as the game. That version is finished: play it from the [v1.1 release](https://github.com/MendelDebrabandere/Tyche/releases/tag/v1.1), or read the code on the [Minigin-BubbleBobble branch](https://github.com/MendelDebrabandere/Tyche/tree/Minigin-BubbleBobble).
+The engine started as Minigin, my project for the Programming 4 course at DAE, with a partial remake of Bubble Bobble as the game. That version is finished: play it from the [v1.1 release](https://github.com/MendelDebrabandere/Tyche/releases/tag/v1.1), or read [its code](https://github.com/MendelDebrabandere/Tyche/tree/v1.1).
