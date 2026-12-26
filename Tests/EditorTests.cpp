@@ -296,6 +296,24 @@ TEST("Objects can be added, copied and deleted, and all of that can be undone")
 	SceneManager::GetInstance().RemoveAllScenes();
 }
 
+TEST("An image becomes an object that stands on its position")
+{
+	WriteImage("block.png", { 10, 10 }, [](int, int) { return Color{ 255, 0, 0, 255 }; });
+	WriteScene(g_SceneText);
+	SceneEditor editor{};
+	editor.Open("edit.scene");
+	editor.AddImage("block.png", { 50.f, 60.f });
+
+	const GameObject* pBlock{ editor.GetSelected() };
+	CHECK(pBlock && pBlock->GetName() == "block" && GetPosition(*pBlock) == "50 65");
+	const auto area{ GetWorldArea(*pBlock) };
+	CHECK(area && area->x == 45.f && area->y == 55.f && area->w == 10.f && area->h == 10.f);
+
+	editor.AddImage("missing.png", {});
+	CHECK(editor.GetSelected() == pBlock && editor.GetMessage().find("missing.png") != std::string::npos);
+	SceneManager::GetInstance().RemoveAllScenes();
+}
+
 TEST("What can't be seen has a marker, unless it belongs to something that can")
 {
 	Scene scene{ "test" };

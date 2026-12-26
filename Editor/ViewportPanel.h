@@ -1,5 +1,6 @@
 #pragma once
 #include <optional>
+#include <string>
 #include <glm/common.hpp>
 #include <glm/vec2.hpp>
 
@@ -57,6 +58,7 @@ namespace tyche
 		glm::vec2 ShowPicture();
 		void MoveCamera(const glm::vec2& corner);
 		void HandleMouse(SceneEditor& editor, const glm::vec2& corner);
+		void HandleDrop(SceneEditor& editor, const glm::vec2& corner) const;
 		void HandleKeys(const SceneEditor& editor);
 		void ShowMarkers(const glm::vec2& corner) const;
 		GameObject* FindObject(const Scene& scene, const glm::vec2& mouse) const;
@@ -74,6 +76,7 @@ namespace tyche
 		bool m_IsFocused{};
 
 		// Only while editing
+		std::string m_File{}; // Another scene starts with everything in view
 		glm::vec2 m_CameraPosition{};
 		float m_Zoom{ 1.f };
 		bool m_IsShowingAll{ true }; // Until someone looks around, also when the panel gets another size

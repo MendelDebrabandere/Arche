@@ -1,5 +1,6 @@
 # A library, so that every game can make an editor out of its own code. See Example/EditorMain.cpp.
 add_library(TycheEditor STATIC
+	ContentBrowserPanel.cpp
 	DetailsPanel.cpp
 	EditHistory.cpp
 	Editor.cpp

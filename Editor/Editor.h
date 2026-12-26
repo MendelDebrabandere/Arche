@@ -3,6 +3,7 @@
 #include <glm/vec2.hpp>
 
 #include "Tyche/Tyche.h"
+#include "Editor/ContentBrowserPanel.h"
 #include "Editor/DetailsPanel.h"
 #include "Editor/ImGuiLayer.h"
 #include "Editor/OutlinerPanel.h"
@@ -56,6 +57,7 @@ namespace tyche
 		ViewportPanel m_Viewport;
 		OutlinerPanel m_Outliner{};
 		DetailsPanel m_Details{};
+		ContentBrowserPanel m_ContentBrowser{};
 
 		glm::ivec2 m_GameResolution{};
 		bool m_IsChangingMode{};

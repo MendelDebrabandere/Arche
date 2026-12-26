@@ -28,7 +28,7 @@ Tyche is my own 2D game engine in C++20. It is small, clean, and built around th
 - **Input** from the keyboard and any brand of controller through commands, also when it is connected later, the device that was used last to show the right buttons, and rumble
 - **Events** through an event queue, subjects and observers
 - **Sound** on its own thread, behind a service locator: sounds that play over each other, loops that fade into each other, and a volume each for music, ambience, effects and voices. A sound comes from where it is on the screen, can be a little higher or lower each time, and a loop can sound as if it is behind a wall
-- **An editor**, still young: click an object, change its values or drag it, add, copy or delete it, undo that, save it to the scene file, and play the game right there. It is a program of its own, so a finished game doesn't contain it
+- **An editor**, still young: click an object, change its values or drag it, add, copy or delete it, drag in a picture, undo that, save it to the scene file, and play the game right there. It is a program of its own, so a finished game doesn't contain it
 - **Options for players**: pausing by letting no time go by, full screen, how fast text appears, and text and menus without movement
 
 [How it works](Docs/Architecture.md) explains the main patterns and why they are there, and what the engine doesn't do.
@@ -153,7 +153,7 @@ Give the editor the `Data` folder of the source code instead of a copy next to t
 | Ctrl+S | Save |
 | Alt+P | Play, stop |
 
-While editing, there is only what the scene file has, as it is when the game starts. During Play, the Outliner also shows what the game makes in code, in gray. For what happens later at a certain spot, add a marker: a place with a name, which the code of the game can find.
+While editing, there is only what the scene file has, as it is when the game starts. During Play, the Outliner also shows what the game makes in code, in gray. The Content Browser has every file in the data folder: double-click a scene to open it, or drag an image into the Viewport to make an object of it. For what happens later at a certain spot, add a marker: a place with a name, which the code of the game can find.
 
 ## Writing dialogue
 A conversation is a text file. The game adds its own speakers and commands, and the engine tells you which line is wrong if there is a mistake.

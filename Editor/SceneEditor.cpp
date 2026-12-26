@@ -3,8 +3,10 @@
 #include <algorithm>
 #include <memory>
 #include <stdexcept>
+#include <glm/common.hpp>
 
 #include "Tyche/Core/ResourceManager.h"
+#include "Tyche/Rendering/Texture2D.h"
 #include "Tyche/Scene/ComponentRegistry.h"
 #include "Tyche/Scene/PropertyList.h"
 #include "Tyche/Scene/Scene.h"
@@ -149,6 +151,17 @@ void SceneEditor::Add(const std::string& name, const std::string& component, con
 	for (const auto& [property, value] : properties)
 		lines.push_back("\t\t" + property + " " + value);
 	Try([&] { AddBlock(it->second.CreateObject(lines)); });
+}
+
+void SceneEditor::AddImage(const std::string& file, const glm::vec2& position)
+{
+	Try([&]
+		{
+			// An object stands on its position, so that whoever is lower on the screen is drawn in front
+			const glm::vec2 size{ ResourceManager::GetInstance().LoadTexture(file)->GetSize() };
+			const glm::vec2 offset{ glm::floor(glm::vec2{ -size.x / 2.f, -size.y }) };
+			Add(std::filesystem::path{ file }.stem().string(), "Sprite", { { "texture", file }, { "offset", ToText(offset) } }, glm::round(position - offset - size / 2.f));
+		});
 }
 
 void SceneEditor::Duplicate()

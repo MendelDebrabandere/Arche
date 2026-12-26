@@ -13,6 +13,7 @@
 #include "Tyche/Scene/PropertyList.h"
 #include "Tyche/Scene/Scene.h"
 #include "Tyche/Scene/SceneManager.h"
+#include "Editor/ContentBrowserPanel.h"
 #include "Editor/ImGuiLayer.h"
 #include "Editor/Labels.h"
 #include "Editor/Picking.h"
@@ -66,6 +67,11 @@ void ViewportPanel::Show(SceneEditor& editor)
 {
 	const bool isVisible{ ImGui::Begin(Name, nullptr, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse) };
 	m_IsFocused = ImGui::IsWindowFocused();
+	if (m_File != editor.GetFile())
+	{
+		m_File = editor.GetFile();
+		ShowAll();
+	}
 	if (isVisible)
 	{
 		const glm::vec2 corner{ ShowPicture() };
@@ -73,6 +79,7 @@ void ViewportPanel::Show(SceneEditor& editor)
 		{
 			MoveCamera(corner);
 			HandleMouse(editor, corner);
+			HandleDrop(editor, corner);
 			HandleKeys(editor);
 			ShowMarkers(corner);
 			ShowSelection(editor, corner);
@@ -244,6 +251,16 @@ void ViewportPanel::DragObject(SceneEditor& editor, const glm::vec2& mouse) cons
 	// In whole pixels, because pixel art has nothing in between
 	const glm::vec2 position{ m_Drag->StartPosition + glm::round(mouse - m_Drag->StartMouse) * m_Drag->Axes };
 	editor.Change(*editor.GetSelected(), "", "position", ToText(position));
+}
+
+// An image from the content browser becomes an object
+void ViewportPanel::HandleDrop(SceneEditor& editor, const glm::vec2& corner) const
+{
+	if (!ImGui::BeginDragDropTarget()) return;
+
+	if (const ImGuiPayload* pPayload{ ImGui::AcceptDragDropPayload(ContentBrowserPanel::ImagePayload) })
+		editor.AddImage(static_cast<const char*>(pPayload->Data), glm::round(m_CameraPosition) + GetMouse(corner));
+	ImGui::EndDragDropTarget();
 }
 
 void ViewportPanel::HandleKeys(const SceneEditor& editor)

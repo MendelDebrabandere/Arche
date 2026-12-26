@@ -53,6 +53,8 @@ namespace tyche
 
 		// A new object with one component or none, which becomes selected. The properties are for the component.
 		void Add(const std::string& name, const std::string& component, const std::map<std::string, std::string>& properties, const glm::vec2& position);
+		// A new object that shows this image, with the middle of it at the position
+		void AddImage(const std::string& file, const glm::vec2& position);
 		// These work on the selected object
 		bool CanChangeSelected() const { return GetSelected() && CanEdit(*GetSelected()); }
 		void Duplicate();

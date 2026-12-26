@@ -18,7 +18,7 @@ namespace
 	constexpr const char* g_CloseQuestion{ "Save Changes?" };
 	constexpr const char* g_AddMenu{ "Add" };
 
-	// The viewport on the left, and the outliner above the details on the right. After that everyone can move them.
+	// The viewport above the files on the left, and the outliner above the details on the right. After that everyone can move them.
 	void CreateLayout(ImGuiID dockSpace)
 	{
 		ImGui::DockBuilderAddNode(dockSpace, ImGuiDockNodeFlags_DockSpace);
@@ -26,9 +26,12 @@ namespace
 
 		ImGuiID left{};
 		ImGuiID bottom{};
+		ImGuiID viewport{};
 		const ImGuiID right{ ImGui::DockBuilderSplitNode(dockSpace, ImGuiDir_Right, 0.25f, nullptr, &left) };
 		const ImGuiID top{ ImGui::DockBuilderSplitNode(right, ImGuiDir_Up, 0.4f, nullptr, &bottom) };
-		ImGui::DockBuilderDockWindow(ViewportPanel::Name, left);
+		const ImGuiID files{ ImGui::DockBuilderSplitNode(left, ImGuiDir_Down, 0.28f, nullptr, &viewport) };
+		ImGui::DockBuilderDockWindow(ViewportPanel::Name, viewport);
+		ImGui::DockBuilderDockWindow(ContentBrowserPanel::Name, files);
 		ImGui::DockBuilderDockWindow(OutlinerPanel::Name, top);
 		ImGui::DockBuilderDockWindow(DetailsPanel::Name, bottom);
 		ImGui::DockBuilderFinish(dockSpace);
@@ -173,6 +176,7 @@ void Editor::ShowPanels()
 	m_Viewport.Show(m_Scene);
 	m_Outliner.Show(m_Scene);
 	m_Details.Show(m_Scene);
+	m_ContentBrowser.Show(m_Scene);
 	ShowCloseQuestion();
 
 	// Typing in another panel may not make someone walk in the game
