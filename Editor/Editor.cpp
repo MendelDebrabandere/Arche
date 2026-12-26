@@ -6,10 +6,12 @@
 #include <imgui.h>
 #include <imgui_internal.h> // For the first layout of the panels
 
+#include "Tyche/Core/ResourceManager.h"
 #include "Tyche/Input/InputManager.h"
 #include "Tyche/Rendering/Renderer.h"
 #include "Tyche/Scene/ComponentRegistry.h"
 #include "Editor/IconButton.h"
+#include "Editor/SaveQuestion.h"
 
 using namespace tyche;
 
@@ -43,6 +45,7 @@ Editor::Editor(const std::string& dataPath, const std::string& windowTitle, cons
 	, m_ImGui{ m_Engine.GetWindow() }
 	, m_PlayMode{ createGame }
 	, m_Viewport{ resolution }
+	, m_Watcher{ dataPath }
 	, m_GameResolution{ resolution }
 {
 	SDL_MaximizeWindow(m_Engine.GetWindow());
@@ -86,6 +89,7 @@ void Editor::Run()
 
 		if (m_PlayMode.IsPlaying())
 			UpdateGame();
+		ReloadChangedFiles();
 		RenderGame();
 
 		m_ImGui.BeginFrame();
@@ -148,9 +152,46 @@ void Editor::StopPlaying()
 	m_Scene.SetLocked(false);
 }
 
+// Whoever changed them: a tab in here, or another program
+void Editor::ReloadChangedFiles()
+{
+	for (const std::string& file : m_Watcher.GetChanges(ImGui::GetIO().DeltaTime))
+	{
+		try
+		{
+			ResourceManager::GetInstance().Reload(file);
+			m_ContentBrowser.Forget(file);
+			m_Documents.Reload(file);
+		}
+		catch (const std::exception& error)
+		{
+			m_Scene.ShowError(error.what());
+		}
+
+		// A scene can also use other files, such as a tile map
+		if (GetFileKind(file) != FileKind::Image && !m_PlayMode.IsPlaying())
+			m_Scene.Reopen();
+	}
+}
+
+// Everything at once, so that there is never a file that someone forgot
+bool Editor::Save()
+{
+	try
+	{
+		m_Documents.Save();
+	}
+	catch (const std::exception& error)
+	{
+		m_Scene.ShowError(error.what());
+		return false;
+	}
+	return m_Scene.Save();
+}
+
 void Editor::Close()
 {
-	if (m_Scene.HasUnsavedChanges())
+	if (HasUnsavedChanges())
 		m_IsAskingToSave = true;
 	else
 		m_IsClosed = true;
@@ -176,7 +217,15 @@ void Editor::ShowPanels()
 	m_Viewport.Show(m_Scene);
 	m_Outliner.Show(m_Scene);
 	m_Details.Show(m_Scene);
-	m_ContentBrowser.Show(m_Scene);
+	m_ContentBrowser.Show(m_Scene, m_Documents);
+	try
+	{
+		m_Documents.Show();
+	}
+	catch (const std::exception& error)
+	{
+		m_Scene.ShowError(error.what());
+	}
 	ShowCloseQuestion();
 
 	// Typing in another panel may not make someone walk in the game
@@ -189,8 +238,8 @@ void Editor::ShowMenuBar()
 
 	if (ImGui::BeginMenu("File"))
 	{
-		if (ImGui::MenuItem("Save", "Ctrl+S", false, !m_Scene.IsLocked()))
-			m_Scene.Save();
+		if (ImGui::MenuItem("Save", "Ctrl+S"))
+			Save();
 		ImGui::Separator();
 		if (ImGui::MenuItem("Exit"))
 			Close();
@@ -220,8 +269,8 @@ void Editor::ShowToolbar()
 	{
 		const bool isPlaying{ m_PlayMode.IsPlaying() };
 		const float gap{ ImGui::GetFontSize() };
-		if (ShowIconButton(Icon::Save, "Save (Ctrl+S)", !isPlaying && m_Scene.HasUnsavedChanges()))
-			m_Scene.Save();
+		if (ShowIconButton(Icon::Save, "Save (Ctrl+S)", HasUnsavedChanges()))
+			Save();
 
 		ImGui::SameLine();
 		if (ShowIconButton(Icon::Add, "Add an object", !isPlaying))
@@ -279,7 +328,7 @@ void Editor::ShowStatusBar() const
 		constexpr ImVec4 red{ 1.f, 0.4f, 0.35f, 1.f };
 		ImGui::TextColored(red, "%s", m_Scene.GetMessage().c_str());
 
-		const char* pState{ m_Scene.HasUnsavedChanges() ? "Unsaved Changes" : "All Saved" };
+		const char* pState{ HasUnsavedChanges() ? "Unsaved Changes" : "All Saved" };
 		ImGui::SameLine(ImGui::GetWindowWidth() - ImGui::CalcTextSize(pState).x - ImGui::GetFontSize());
 		ImGui::TextUnformatted(pState);
 	}
@@ -292,38 +341,29 @@ void Editor::ShowCloseQuestion()
 		ImGui::OpenPopup(g_CloseQuestion);
 	m_IsAskingToSave = false;
 
-	const ImVec2 middle{ ImGui::GetMainViewport()->GetCenter() };
-	ImGui::SetNextWindowPos(middle, ImGuiCond_Appearing, { 0.5f, 0.5f });
-	if (!ImGui::BeginPopupModal(g_CloseQuestion, nullptr, ImGuiWindowFlags_AlwaysAutoResize)) return;
-
-	ImGui::TextUnformatted("Some changes aren't saved yet.");
-	if (ImGui::Button("Save"))
-	{
-		m_IsClosed = m_Scene.Save(); // When that fails, the status bar says why
-		ImGui::CloseCurrentPopup();
-	}
-	ImGui::SameLine();
-	if (ImGui::Button("Don't Save"))
+	// When saving fails, the status bar says why
+	const SaveAnswer answer{ ShowSaveQuestion(g_CloseQuestion, "Some changes aren't saved yet.") };
+	if (answer == SaveAnswer::DontSave || (answer == SaveAnswer::Save && Save()))
 		m_IsClosed = true;
-	ImGui::SameLine();
-	if (ImGui::Button("Cancel"))
-		ImGui::CloseCurrentPopup();
-	ImGui::EndPopup();
 }
 
 void Editor::HandleShortcuts()
 {
 	constexpr ImGuiInputFlags everywhere{ ImGuiInputFlags_RouteGlobal };
-	if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_S, everywhere) && !m_Scene.IsLocked())
-		m_Scene.Save();
+	if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_S, everywhere))
+		Save();
+	if (ImGui::Shortcut(ImGuiMod_Alt | ImGuiKey_P, everywhere))
+		TogglePlay();
+
+	// The rest is for the scene, and someone who is typing means the text
+	if (m_Documents.IsFocused() || ImGui::GetIO().WantTextInput) return;
+
 	if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Z, everywhere | ImGuiInputFlags_Repeat))
 		m_Scene.Undo();
 	if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_Y, everywhere | ImGuiInputFlags_Repeat))
 		m_Scene.Redo();
 	if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_D, everywhere))
 		m_Scene.Duplicate();
-	if (ImGui::Shortcut(ImGuiKey_Delete, everywhere) && !ImGui::GetIO().WantTextInput)
+	if (ImGui::Shortcut(ImGuiKey_Delete, everywhere))
 		m_Scene.Delete();
-	if (ImGui::Shortcut(ImGuiMod_Alt | ImGuiKey_P, everywhere))
-		TogglePlay();
 }

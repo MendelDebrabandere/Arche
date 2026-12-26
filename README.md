@@ -150,10 +150,10 @@ Give the editor the `Data` folder of the source code instead of a copy next to t
 | F | Show the selected object |
 | Ctrl+D, Delete | Copy or delete the selected object. The plus above the Viewport adds a new one. |
 | Ctrl+Z, Ctrl+Y | Undo, redo |
-| Ctrl+S | Save |
+| Ctrl+S | Save everything |
 | Alt+P | Play, stop |
 
-While editing, there is only what the scene file has, as it is when the game starts. During Play, the Outliner also shows what the game makes in code, in gray. The Content Browser has every file in the data folder: double-click a scene to open it, or drag an image into the Viewport to make an object of it. For what happens later at a certain spot, add a marker: a place with a name, which the code of the game can find.
+While editing, there is only what the scene file has, as it is when the game starts. During Play, the Outliner also shows what the game makes in code, in gray. The Content Browser has every file in the data folder: double-click a scene to open it, or drag an image into the Viewport to make an object of it. Images, sounds and text files open in a tab of their own, where text can also be changed. For what happens later at a certain spot, add a marker: a place with a name, which the code of the game can find.
 
 ## Writing dialogue
 A conversation is a text file. The game adds its own speakers and commands, and the engine tells you which line is wrong if there is a mistake.

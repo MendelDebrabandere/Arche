@@ -2,19 +2,27 @@
 add_library(TycheEditor STATIC
 	ContentBrowserPanel.cpp
 	DetailsPanel.cpp
+	DocumentTabs.cpp
 	EditHistory.cpp
 	Editor.cpp
 	Fields.cpp
+	FileKind.cpp
 	IconButton.cpp
+	ImageDocument.cpp
 	ImGuiLayer.cpp
 	Labels.cpp
 	OutlinerPanel.cpp
 	Picking.cpp
 	PlayMode.cpp
+	SaveQuestion.cpp
 	SceneCommands.cpp
 	SceneEditor.cpp
 	SceneText.cpp
+	SoundDocument.cpp
+	TextDocument.cpp
+	TextFile.cpp
 	ViewportPanel.cpp
+	Zoom.cpp
 )
 add_library(Tyche::Editor ALIAS TycheEditor)
 

@@ -4,12 +4,12 @@
 #include <exception>
 #include <filesystem>
 #include <tuple>
-#include <SDL3/SDL_misc.h>
 #include <glm/common.hpp>
 #include <imgui.h>
 
 #include "Tyche/Core/ResourceManager.h"
 #include "Tyche/Rendering/Texture2D.h"
+#include "Editor/DocumentTabs.h"
 #include "Editor/IconButton.h"
 #include "Editor/ImGuiLayer.h"
 #include "Editor/SceneEditor.h"
@@ -38,18 +38,11 @@ namespace
 	}
 }
 
-ContentBrowserPanel::ContentBrowserPanel()
-	: m_Watcher{ GetFullPath("") }
-{
-}
-
-ContentBrowserPanel::~ContentBrowserPanel() = default;
-
-void ContentBrowserPanel::Show(SceneEditor& editor)
+void ContentBrowserPanel::Show(SceneEditor& editor, DocumentTabs& documents)
 {
 	if (ImGui::Begin(Name))
 	{
-		Refresh(editor);
+		Refresh();
 		ShowPath();
 		ImGui::Separator();
 
@@ -64,7 +57,7 @@ void ContentBrowserPanel::Show(SceneEditor& editor)
 			{
 				if (column > 0)
 					ImGui::SameLine();
-				ShowItem(editor, item);
+				ShowItem(editor, documents, item);
 				column = (column + 1) % columns;
 			}
 		}
@@ -73,24 +66,10 @@ void ContentBrowserPanel::Show(SceneEditor& editor)
 	ImGui::End();
 }
 
-// Files can also change, come and go in another program
-void ContentBrowserPanel::Refresh(SceneEditor& editor)
+// Files can also come and go in another program
+void ContentBrowserPanel::Refresh()
 {
-	const float deltaTime{ ImGui::GetIO().DeltaTime };
-	for (const std::string& file : m_Watcher.GetChanges(deltaTime))
-	{
-		m_Thumbnails.erase(file);
-		try
-		{
-			ResourceManager::GetInstance().Reload(file);
-		}
-		catch (const std::exception& error)
-		{
-			editor.ShowError(error.what());
-		}
-	}
-
-	m_TimeLeft -= deltaTime;
+	m_TimeLeft -= ImGui::GetIO().DeltaTime;
 	if (m_TimeLeft > 0.f) return;
 
 	constexpr float secondsBetween{ 1.f };
@@ -105,20 +84,12 @@ void ContentBrowserPanel::ReadFolder()
 	for (const auto& entry : std::filesystem::directory_iterator{ ToPath(GetFullPath(m_Folder)), error })
 	{
 		const std::string name{ ToString(entry.path().filename()) };
-		const Kind kind{ entry.is_directory(error) ? Kind::Folder : GetKind(ToString(entry.path().extension())) };
+		const FileKind kind{ entry.is_directory(error) ? FileKind::Folder : GetFileKind(name) };
 		m_Items.push_back({ m_Folder.empty() ? name : m_Folder + "/" + name, name, kind });
 	}
 
 	// The kinds in their own order: folders, then scenes, and so on
-	std::ranges::sort(m_Items, {}, [](const Item& item) { return std::tie(item.Type, item.Label); });
-}
-
-ContentBrowserPanel::Kind ContentBrowserPanel::GetKind(const std::string& extension)
-{
-	if (extension == ".scene") return Kind::Scene;
-	if (extension == ".png" || extension == ".jpg" || extension == ".bmp") return Kind::Image;
-	if (extension == ".wav" || extension == ".ogg" || extension == ".mp3" || extension == ".flac") return Kind::Sound;
-	return Kind::Other;
+	std::ranges::sort(m_Items, {}, [](const Item& item) { return std::tie(item.Kind, item.Label); });
 }
 
 // Every folder on the way is a button to go back there
@@ -149,7 +120,7 @@ void ContentBrowserPanel::ShowPath()
 	}
 }
 
-void ContentBrowserPanel::ShowItem(SceneEditor& editor, const Item& item)
+void ContentBrowserPanel::ShowItem(SceneEditor& editor, DocumentTabs& documents, const Item& item)
 {
 	const float size{ GetTileSize() };
 	const float margin{ ImGui::GetFontSize() * 0.5f };
@@ -162,7 +133,7 @@ void ContentBrowserPanel::ShowItem(SceneEditor& editor, const Item& item)
 
 	const bool isDoubleClicked{ ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) };
 	ImGui::SetItemTooltip("%s", item.Label.c_str());
-	if (item.Type == Kind::Image && !editor.IsLocked() && ImGui::BeginDragDropSource())
+	if (item.Kind == FileKind::Image && !editor.IsLocked() && ImGui::BeginDragDropSource())
 	{
 		ImGui::SetDragDropPayload(ImagePayload, item.File.c_str(), item.File.size() + 1);
 		ImGui::TextUnformatted(item.Label.c_str());
@@ -170,7 +141,7 @@ void ContentBrowserPanel::ShowItem(SceneEditor& editor, const Item& item)
 	}
 
 	const glm::vec2 room{ size - margin * 2.f };
-	const Texture2D* pThumbnail{ item.Type == Kind::Image ? GetThumbnail(item.File) : nullptr };
+	const Texture2D* pThumbnail{ item.Kind == FileKind::Image ? GetThumbnail(item.File) : nullptr };
 	if (pThumbnail)
 	{
 		// As large as it fits, and small pixel art only whole times larger
@@ -183,7 +154,7 @@ void ContentBrowserPanel::ShowItem(SceneEditor& editor, const Item& item)
 	{
 		constexpr Icon icons[]{ Icon::Folder, Icon::Scene, Icon::Image, Icon::Sound, Icon::Document };
 		const float iconSize{ room.x * 0.7f };
-		DrawIcon(icons[static_cast<int>(item.Type)], corner + margin + (room - iconSize) / 2.f, iconSize);
+		DrawIcon(icons[static_cast<int>(item.Kind)], corner + margin + (room - iconSize) / 2.f, iconSize);
 	}
 
 	// A long name ends before the next tile, and the tooltip has all of it
@@ -193,23 +164,29 @@ void ContentBrowserPanel::ShowItem(SceneEditor& editor, const Item& item)
 	ImGui::GetWindowDrawList()->AddText(nullptr, 0.f, text, ImGui::GetColorU32(ImGuiCol_Text), item.Label.c_str(), nullptr, 0.f, &room4);
 
 	if (isDoubleClicked)
-		Open(editor, item);
+		Open(editor, documents, item);
 }
 
-void ContentBrowserPanel::Open(SceneEditor& editor, const Item& item)
+void ContentBrowserPanel::Open(SceneEditor& editor, DocumentTabs& documents, const Item& item)
 {
-	if (item.Type == Kind::Folder)
+	if (item.Kind == FileKind::Folder)
 	{
 		m_Folder = item.File;
 		ReadFolder();
 	}
-	else if (item.Type == Kind::Scene)
+	else if (item.Kind != FileKind::Scene)
 	{
-		if (!editor.IsLocked())
-			editor.Open(item.File);
+		try
+		{
+			documents.Open(item.File);
+		}
+		catch (const std::exception& error)
+		{
+			editor.ShowError(error.what());
+		}
 	}
-	else if (!SDL_OpenURL(("file:///" + ToString(std::filesystem::absolute(ToPath(GetFullPath(item.File))))).c_str()))
-		editor.ShowError("There is no program to open " + item.Label);
+	else if (!editor.IsLocked())
+		editor.Open(item.File);
 }
 
 const Texture2D* ContentBrowserPanel::GetThumbnail(const std::string& file)

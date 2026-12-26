@@ -4,16 +4,17 @@
 #include <string>
 #include <vector>
 
-#include "Tyche/Core/FileWatcher.h"
+#include "Editor/FileKind.h"
 
 namespace tyche
 {
+	class DocumentTabs;
 	class SceneEditor;
 	class Texture2D;
 
 	/**
-	 * Every file in the data folder. A double click opens a scene here, and any other file in its own program. An image can be
-	 * dragged into the viewport.
+	 * Every file in the data folder. A double click opens a scene in the viewport, and any other file in a tab of its own.
+	 * An image can be dragged into the viewport.
 	 */
 	class ContentBrowserPanel final
 	{
@@ -22,40 +23,29 @@ namespace tyche
 		// What is being dragged. The data is the file, seen from the data folder.
 		static constexpr const char* ImagePayload{ "Image" };
 
-		ContentBrowserPanel();
-		~ContentBrowserPanel();
-
-		ContentBrowserPanel(const ContentBrowserPanel& other) = delete;
-		ContentBrowserPanel(ContentBrowserPanel&& other) = delete;
-		ContentBrowserPanel& operator=(const ContentBrowserPanel& other) = delete;
-		ContentBrowserPanel& operator=(ContentBrowserPanel&& other) = delete;
-
-		void Show(SceneEditor& editor);
+		void Show(SceneEditor& editor, DocumentTabs& documents);
+		// The next time it shows this file, it reads it again
+		void Forget(const std::string& file) { m_Thumbnails.erase(file); }
 
 	private:
-		enum class Kind { Folder, Scene, Image, Sound, Other };
-
 		struct Item
 		{
 			std::string File{}; // Seen from the data folder, such as "Places/street.png"
 			std::string Label{};
-			Kind Type{};
+			FileKind Kind{};
 		};
 
-		static Kind GetKind(const std::string& extension);
-
-		void Refresh(SceneEditor& editor);
+		void Refresh();
 		void ReadFolder();
 		void ShowPath();
-		void ShowItem(SceneEditor& editor, const Item& item);
-		void Open(SceneEditor& editor, const Item& item);
+		void ShowItem(SceneEditor& editor, DocumentTabs& documents, const Item& item);
+		void Open(SceneEditor& editor, DocumentTabs& documents, const Item& item);
 		// Nullptr when the file isn't a picture after all
 		const Texture2D* GetThumbnail(const std::string& file);
 
 		std::string m_Folder{}; // Empty for the data folder itself
 		std::vector<Item> m_Items{};
 		std::map<std::string, std::shared_ptr<Texture2D>> m_Thumbnails{};
-		FileWatcher m_Watcher;
 		float m_TimeLeft{};
 	};
 }

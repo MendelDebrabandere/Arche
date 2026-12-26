@@ -3,8 +3,10 @@
 #include <glm/vec2.hpp>
 
 #include "Tyche/Tyche.h"
+#include "Tyche/Core/FileWatcher.h"
 #include "Editor/ContentBrowserPanel.h"
 #include "Editor/DetailsPanel.h"
+#include "Editor/DocumentTabs.h"
 #include "Editor/ImGuiLayer.h"
 #include "Editor/OutlinerPanel.h"
 #include "Editor/PlayMode.h"
@@ -37,7 +39,10 @@ namespace tyche
 		void ChangeMode();
 		void UpdateGame();
 		void StopPlaying();
+		void ReloadChangedFiles();
 		void Close();
+		bool HasUnsavedChanges() const { return m_Scene.HasUnsavedChanges() || m_Documents.HasUnsavedChanges(); }
+		bool Save();
 		void RenderGame();
 
 		void ShowPanels();
@@ -58,6 +63,8 @@ namespace tyche
 		OutlinerPanel m_Outliner{};
 		DetailsPanel m_Details{};
 		ContentBrowserPanel m_ContentBrowser{};
+		DocumentTabs m_Documents{};
+		FileWatcher m_Watcher;
 
 		glm::ivec2 m_GameResolution{};
 		bool m_IsChangingMode{};

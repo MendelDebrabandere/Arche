@@ -15,6 +15,8 @@
 #include "Editor/Picking.h"
 #include "Editor/PlayMode.h"
 #include "Editor/SceneEditor.h"
+#include "Editor/TextDocument.h"
+#include "Editor/Zoom.h"
 #include "Test.h"
 
 using namespace tyche;
@@ -312,6 +314,39 @@ TEST("An image becomes an object that stands on its position")
 	editor.AddImage("missing.png", {});
 	CHECK(editor.GetSelected() == pBlock && editor.GetMessage().find("missing.png") != std::string::npos);
 	SceneManager::GetInstance().RemoveAllScenes();
+}
+
+TEST("A text file keeps the ends of its lines, and never loses what another program did")
+{
+	WriteScene("one\r\ntwo\r\n");
+	TextDocument document{ "edit.scene" };
+	CHECK(document.GetText() == "one\ntwo\n" && !document.HasUnsavedChanges());
+
+	document.SetText("one\nthree\n");
+	CHECK(document.HasUnsavedChanges());
+	document.Save();
+	CHECK(!document.HasUnsavedChanges() && ReadText("edit.scene") == "one\r\nthree\r\n");
+
+	WriteScene("another\n");
+	document.Reload();
+	CHECK(document.GetText() == "another\n");
+
+	document.SetText("mine\n");
+	WriteScene("theirs\n");
+	document.Reload();
+	CHECK(document.GetText() == "mine\n");
+	CHECK_THROWS(document.Save(), "edit.scene was changed by another program");
+	CHECK(ReadText("edit.scene") == "theirs\n");
+
+	WriteScene(std::string{ "a\0b", 3 });
+	CHECK_THROWS(TextDocument{ "edit.scene" }, "The editor can't show edit.scene");
+}
+
+TEST("Zooming goes in steps, and stops at the ends")
+{
+	CHECK(GetNextZoom(1.f, 1.f) == 1.5f && GetNextZoom(1.f, -1.f) == 0.75f);
+	CHECK(GetNextZoom(1.7f, 1.f) == 2.f && GetNextZoom(1.7f, -1.f) == 1.5f); // After fitting something
+	CHECK(GetNextZoom(g_LargestZoom, 1.f) == g_LargestZoom && GetNextZoom(g_SmallestZoom, -1.f) == g_SmallestZoom);
 }
 
 TEST("What can't be seen has a marker, unless it belongs to something that can")

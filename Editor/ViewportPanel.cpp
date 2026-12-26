@@ -1,7 +1,6 @@
 #include "Editor/ViewportPanel.h"
 
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <ranges>
 #include <string>
@@ -18,14 +17,12 @@
 #include "Editor/Labels.h"
 #include "Editor/Picking.h"
 #include "Editor/SceneEditor.h"
+#include "Editor/Zoom.h"
 
 using namespace tyche;
 
 namespace
 {
-	// The smallest one still fits in the largest texture of a graphics card
-	constexpr std::array g_Zooms{ 0.25f, 0.5f, 0.75f, 1.f, 1.5f, 2.f, 3.f, 4.f, 6.f, 8.f };
-
 	constexpr ImU32 g_SelectionColor{ IM_COL32(255, 170, 30, 255) };
 	constexpr ImU32 g_MarkerColor{ IM_COL32(255, 255, 255, 255) };
 	constexpr ImU32 g_OutlineColor{ IM_COL32(20, 20, 20, 255) };
@@ -136,7 +133,7 @@ void ViewportPanel::FitCamera(const FloatRect& area)
 	constexpr float margin{ 1.05f };
 	const glm::vec2 size{ area.w, area.h };
 	const glm::vec2 fit{ m_Room / glm::max(size * margin, glm::vec2{ 1.f }) };
-	m_Zoom = std::clamp(std::min(fit.x, fit.y), g_Zooms.front(), g_Zooms.back());
+	m_Zoom = std::clamp(std::min(fit.x, fit.y), g_SmallestZoom, g_LargestZoom);
 	m_CameraPosition = glm::vec2{ area.x, area.y } + (size - m_Room / m_Zoom) / 2.f;
 }
 
@@ -165,9 +162,7 @@ void ViewportPanel::MoveCamera(const glm::vec2& corner)
 
 	if (!ImGui::IsItemHovered() || io.MouseWheel == 0.f) return;
 
-	const auto next{ std::ranges::upper_bound(g_Zooms, m_Zoom) };
-	const auto same{ std::ranges::lower_bound(g_Zooms, m_Zoom) };
-	const float zoom{ io.MouseWheel > 0.f ? (next == g_Zooms.end() ? g_Zooms.back() : *next) : (same == g_Zooms.begin() ? g_Zooms.front() : *std::prev(same)) };
+	const float zoom{ GetNextZoom(m_Zoom, io.MouseWheel) };
 
 	// What is below the mouse stays there
 	const glm::vec2 mouse{ FromImGui(ImGui::GetMousePos()) - corner };

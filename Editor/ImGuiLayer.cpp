@@ -2,6 +2,7 @@
 
 #include <stdexcept>
 #include <SDL3/SDL.h>
+#include <glm/common.hpp>
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_sdlgpu3.h>
@@ -96,7 +97,13 @@ namespace
 		style.WindowMenuButtonPosition = ImGuiDir_None;
 		style.ScaleAllSizes(scale);
 
-		ImGui::GetIO().Fonts->AddFontFromFileTTF(TYCHE_EDITOR_FONT);
+		// The code font comes with ImGui, and Roboto has the letters that it misses
+		ImFontAtlas* pFonts{ ImGui::GetIO().Fonts };
+		pFonts->AddFontFromFileTTF(TYCHE_EDITOR_FONT);
+		pFonts->AddFontDefaultVector();
+		ImFontConfig missing{};
+		missing.MergeMode = true;
+		pFonts->AddFontFromFileTTF(TYCHE_EDITOR_FONT, 0.f, &missing);
 		style.FontSizeBase = 15.f;
 	}
 }
@@ -192,8 +199,14 @@ void ImGuiLayer::ShowPixelArt(SDL_Texture* pTexture, const glm::vec2& position, 
 	const ImGuiPlatformIO& platform{ ImGui::GetPlatformIO() };
 	ImDrawList* pDrawList{ ImGui::GetWindowDrawList() };
 
-	const bool isSharp{ size == glm::vec2{ pTexture->w, pTexture->h } };
+	const glm::vec2 scale{ size / glm::vec2{ pTexture->w, pTexture->h } };
+	const bool isSharp{ scale == glm::round(scale) };
 	pDrawList->AddCallback(isSharp ? platform.DrawCallback_SetSamplerNearest : platform.DrawCallback_SetSamplerLinear);
 	pDrawList->AddImage(reinterpret_cast<ImTextureID>(pGPUTexture), { position.x, position.y }, { position.x + size.x, position.y + size.y });
 	pDrawList->AddCallback(platform.DrawCallback_SetSamplerLinear);
+}
+
+ImFont* ImGuiLayer::GetCodeFont()
+{
+	return ImGui::GetIO().Fonts->Fonts[1]; // The first one is for everything else
 }

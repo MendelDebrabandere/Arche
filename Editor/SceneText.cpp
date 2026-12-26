@@ -1,24 +1,14 @@
 #include "Editor/SceneText.h"
 
-#include <fstream>
 #include <sstream>
 #include <stdexcept>
+
+#include "Editor/TextFile.h"
 
 using namespace tyche;
 
 namespace
 {
-	std::string ReadFile(const std::filesystem::path& file)
-	{
-		std::ifstream stream{ file, std::ios::binary };
-		if (!stream)
-			throw std::runtime_error("Failed to open the scene " + file.string());
-
-		std::ostringstream text{};
-		text << stream.rdbuf();
-		return text.str();
-	}
-
 	// An empty line or a comment belongs to nothing
 	bool HasContent(const std::string& line)
 	{
@@ -52,7 +42,7 @@ namespace
 
 SceneText::SceneText(const std::filesystem::path& file)
 	: m_File{ file }
-	, m_SavedText{ ReadFile(file) }
+	, m_SavedText{ ReadTextFile(file) }
 {
 	if (m_SavedText.find("\r\n") != std::string::npos)
 		m_LineEnd = "\r\n";
@@ -192,11 +182,7 @@ void SceneText::Save()
 		throw std::runtime_error(m_File.filename().string() + " was changed by another program, so it isn't saved");
 
 	const std::string text{ GetText() };
-	std::ofstream stream{ m_File, std::ios::binary };
-	stream << text;
-	stream.close();
-	if (!stream)
-		throw std::runtime_error("Failed to save " + m_File.string());
+	WriteTextFile(m_File, text);
 	m_SavedText = text;
 }
 

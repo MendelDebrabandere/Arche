@@ -3,6 +3,8 @@
 #include <cmath>
 #include <imgui.h>
 
+#include "Editor/ImGuiLayer.h"
+
 using namespace tyche;
 
 namespace
@@ -14,6 +16,25 @@ namespace
 			auto& text{ *static_cast<std::string*>(pData->UserData) };
 			text.resize(static_cast<size_t>(pData->BufTextLen));
 			pData->Buf = text.data();
+		}
+		return 0;
+	}
+
+	struct TextArea
+	{
+		std::string& Text;
+		int& Cursor;
+	};
+
+	int UpdateTextArea(ImGuiInputTextCallbackData* pData)
+	{
+		auto& area{ *static_cast<TextArea*>(pData->UserData) };
+		if (pData->EventFlag == ImGuiInputTextFlags_CallbackAlways)
+			area.Cursor = pData->CursorPos;
+		else
+		{
+			pData->UserData = &area.Text;
+			ResizeText(pData);
 		}
 		return 0;
 	}
@@ -86,6 +107,18 @@ bool tyche::ShowTextField(const char* label, const char* hint, std::string& text
 {
 	ImGui::InputTextWithHint(label, hint, text.data(), text.capacity() + 1, ImGuiInputTextFlags_CallbackResize, ResizeText, &text);
 	return ImGui::IsItemDeactivatedAfterEdit();
+}
+
+void tyche::ShowTextArea(const char* label, std::string& text, int& cursor, const glm::vec2& size, bool isWrapping)
+{
+	ImGuiInputTextFlags flags{ ImGuiInputTextFlags_AllowTabInput | ImGuiInputTextFlags_CallbackResize | ImGuiInputTextFlags_CallbackAlways };
+	if (isWrapping)
+		flags |= ImGuiInputTextFlags_WordWrap;
+
+	TextArea area{ text, cursor };
+	ImGui::PushFont(ImGuiLayer::GetCodeFont(), 0.f);
+	ImGui::InputTextMultiline(label, text.data(), text.capacity() + 1, { size.x, size.y }, flags, UpdateTextArea, &area);
+	ImGui::PopFont();
 }
 
 std::optional<std::string> tyche::ShowField(const PropertyList::Property& property)

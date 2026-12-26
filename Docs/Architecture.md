@@ -136,6 +136,8 @@ The editor is a program next to the game. Both use the same library with the cod
 
 **No panel knows a component by name.** The Details panel shows what `DescribeProperties` lists, and picks a field by the type of each value. A component of a game shows up there by itself once it is in the `ComponentRegistry`.
 
+**Every kind of file has its own `Document`.** The Content Browser gives a file to `DocumentTabs`, which makes the document that fits: a picture, a sound or text. A new kind of file only needs one more class. After saving, a file goes the same way as one that another program changed: the `FileWatcher` sees it, and the level, the thumbnails and the other tabs read it again. That is also why a text file that changed somewhere else is never written over.
+
 **What only exists during the game isn't in the way.** Rain, text boxes and fades are made by code, so they aren't there while someone edits. A scene file is the beginning of a place, and everything that changes later is up to the game. When something happens later at a certain spot, the scene has a marker there: an object with a name and a position, and nothing to see. The code finds it by its name, and the editor draws it, so the spot can be moved without touching the code. In the garden, `machine_side` is where Fern walks to start the machine.
 
 ## Dialogue

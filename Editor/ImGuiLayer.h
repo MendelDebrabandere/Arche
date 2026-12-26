@@ -2,6 +2,7 @@
 #include <string>
 #include <glm/vec2.hpp>
 
+struct ImFont;
 struct SDL_GPUDevice;
 struct SDL_Texture;
 struct SDL_Window;
@@ -33,6 +34,9 @@ namespace tyche
 		// Every pixel stays a sharp square when the size is a whole number of times larger. Otherwise the edges are a little soft,
 		// because some pixels would be wider than others.
 		static void ShowPixelArt(SDL_Texture* pTexture, const glm::vec2& position, const glm::vec2& size);
+
+		// Every letter is as wide, which makes files easier to read
+		static ImFont* GetCodeFont();
 
 	private:
 		void Render() const;
