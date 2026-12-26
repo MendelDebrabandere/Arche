@@ -22,6 +22,7 @@ namespace tyche
 
 		void Update() override;
 		void Render() const override;
+		void DescribeProperties(PropertyList& properties) override;
 
 	private:
 		struct Drop

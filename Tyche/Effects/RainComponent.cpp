@@ -1,7 +1,10 @@
 #include "Tyche/Effects/RainComponent.h"
 
+#include <algorithm>
+
 #include "Tyche/Core/Timer.h"
 #include "Tyche/Rendering/Renderer.h"
+#include "Tyche/Scene/PropertyList.h"
 
 using namespace tyche;
 
@@ -71,6 +74,12 @@ void RainComponent::Render() const
 		renderer.RenderRect({ x - spread, y, 1, 1 }, nearColor);
 		renderer.RenderRect({ x + spread, y, 1, 1 }, nearColor);
 	}
+}
+
+void RainComponent::DescribeProperties(PropertyList& properties)
+{
+	properties.Add("ground", m_Ground, [this](const FloatRect& ground) { Start(ground, static_cast<int>(m_Drops.size())); });
+	properties.Add("drops", static_cast<int>(m_Drops.size()), [this](int dropCount) { Start(m_Ground, std::max(dropCount, 0)); });
 }
 
 void RainComponent::Respawn(Drop& drop)

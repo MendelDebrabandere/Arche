@@ -4,6 +4,7 @@
 
 #include "Tyche/Effects/LightComponent.h"
 #include "Tyche/Effects/ParticleComponent.h"
+#include "Tyche/Effects/RainComponent.h"
 #include "Tyche/Effects/ReflectionComponent.h"
 #include "Tyche/Effects/ShadowComponent.h"
 #include "Tyche/Physics/ColliderComponent.h"
@@ -22,6 +23,7 @@ ComponentRegistry::ComponentRegistry()
 	Register<LightComponent>("Light");
 	Register<ParticleComponent>("Particles");
 	Register<PhysicsComponent>("Physics");
+	Register<RainComponent>("Rain");
 	Register<ReflectionComponent>("Reflection");
 	Register<ShadowComponent>("Shadow");
 	Register<SpriteComponent>("Sprite");

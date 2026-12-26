@@ -3,6 +3,7 @@
 
 #include "Tyche/Core/ResourceManager.h"
 #include "Tyche/Effects/LightComponent.h"
+#include "Tyche/Effects/RainComponent.h"
 #include "Tyche/Effects/ShadowComponent.h"
 #include "Tyche/Physics/ColliderComponent.h"
 #include "Tyche/Rendering/SpriteComponent.h"
@@ -87,6 +88,16 @@ TEST("A scene file creates objects with components and children")
 	CHECK(pNest->GetParent() == pTree);
 	CHECK(!pNest->IsVisible());
 	CHECK_THROWS(scene.Find("house"), "house");
+}
+
+TEST("It rains in a scene file")
+{
+	Scene scene{ "test" };
+	Load(scene, "object rain\n\tcomponent Rain\n\t\tground 0 100 200 40\n\t\tdrops 30\n");
+
+	PropertyList properties{};
+	scene.Find("rain")->GetComponent<RainComponent>()->DescribeProperties(properties);
+	CHECK(properties.Find("ground")->Text == "0 100 200 40" && properties.Find("drops")->Text == "30");
 }
 
 TEST("Objects can share a name")
