@@ -10,6 +10,10 @@ Tyche is my own 2D game engine in C++20. It is small, clean, and built around th
 
 *The [example](Example) in this repository. Everything in it runs on the features below.*
 
+![The editor: moving a tree, undoing that, moving the robot next to Fern, and pressing Play to talk](Docs/editor.gif)
+
+*The same garden in the [editor](#making-an-editor-for-a-game).*
+
 ## What it does
 - **Scenes** made of game objects, components and parent-child transforms
 - **Scene files**: objects and their components in a readable text file, which can be loaded and saved, also with the components of your own game
