@@ -62,7 +62,7 @@ namespace tyche
 		ViewportPanel m_Viewport;
 		OutlinerPanel m_Outliner{};
 		DetailsPanel m_Details{};
-		ContentBrowserPanel m_ContentBrowser{};
+		ContentBrowserPanel m_ContentBrowser;
 		DocumentTabs m_Documents{};
 		FileWatcher m_Watcher;
 

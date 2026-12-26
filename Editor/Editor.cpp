@@ -2,6 +2,7 @@
 
 #include <cctype>
 #include <exception>
+#include <filesystem>
 #include <SDL3/SDL.h>
 #include <imgui.h>
 #include <imgui_internal.h> // For the first layout of the panels
@@ -45,6 +46,7 @@ Editor::Editor(const std::string& dataPath, const std::string& windowTitle, cons
 	, m_ImGui{ m_Engine.GetWindow() }
 	, m_PlayMode{ createGame }
 	, m_Viewport{ resolution }
+	, m_ContentBrowser{ std::filesystem::path{ scene }.parent_path().generic_string() }
 	, m_Watcher{ dataPath }
 	, m_GameResolution{ resolution }
 {

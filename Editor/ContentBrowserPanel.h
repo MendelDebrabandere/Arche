@@ -23,6 +23,9 @@ namespace tyche
 		// What is being dragged. The data is the file, seen from the data folder.
 		static constexpr const char* ImagePayload{ "Image" };
 
+		// The folder to start in, seen from the data folder
+		explicit ContentBrowserPanel(const std::string& folder) : m_Folder{ folder } {}
+
 		void Show(SceneEditor& editor, DocumentTabs& documents);
 		// The next time it shows this file, it reads it again
 		void Forget(const std::string& file) { m_Thumbnails.erase(file); }
